@@ -27,6 +27,8 @@
       <h2 class="mov__h2">{{ 'Revisa el retiro' | t }}</h2>
 
       <app-collapsible-select [label]="'Almacén' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" (picked)="setBodega($event)" />
+      <!-- EB-09 — ubicación de origen (solo si el almacén tiene más de una) -->
+      <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación de origen" [selectedId]="ubicacionId()" (picked)="setUbicacion($event)" (nombre)="ubicacionNombre.set($event)" />
 
       <!-- W8 — destino: ¿hacia dónde va? -->
       <app-collapsible-select [label]="'¿Hacia dónde va?' | t" icon="📍" [options]="obraOptions()" [selectedId]="destinoId()" (picked)="destinoId.set($event)" />

@@ -11,6 +11,17 @@ export const moduleGuard = (modulo: string): CanActivateFn => {
   };
 };
 
+/**
+ * EB F5 — gate de ruta por `esTecnologia()` (espejo de `sgc.es_tecnologia()`, POR ROL). Antes la
+ * pantalla de agentes solo se redirigía a sí misma en el constructor; ahora el router ni la carga.
+ * El gate real sigue siendo la RLS del servidor (tareas del Ingeniero: solo admin).
+ */
+export const tecnologiaGuard: CanActivateFn = () => {
+  const ctx = inject(UserContextService);
+  const router = inject(Router);
+  return ctx.esTecnologia() ? true : router.createUrlTree(['/403']);
+};
+
 /** AY11 — gate por CUALQUIERA de varios módulos (ej. crear-ruta = flota O ingeniería:
  *  el referente de movimiento planifica sin tener el módulo flota completo). */
 export const moduleAnyGuard = (modulos: string[]): CanActivateFn => {

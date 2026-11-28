@@ -22,6 +22,8 @@
         <p class="conteo__hint" role="alert">{{ 'Hay un conteo que no se ha podido enviar. El stock no cambia hasta que se envíe. Revisa Pendientes de envío.' | t }}</p>
       }
       <app-collapsible-select [label]="'Almacén' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" [searchable]="true" [searchPlaceholder]="'Buscar almacén…' | t" (picked)="onBodega($event)" />
+      <!-- EB-09 — conteo por ubicación (obligatorio si el almacén tiene más de una; por defecto la principal) -->
+      <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación a contar" [selectedId]="ubicacionId()" (picked)="onUbicacion($event)" />
 
       @if (bodegaId()) {
         <!-- DT-T1 — Odoo manda el stock en este almacén: solo informa, no bloquea Guardar -->

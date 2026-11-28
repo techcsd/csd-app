@@ -3,9 +3,9 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8524 textos medidos en 295 pantallas)
-- Textos con t(): 8523 · sin t(): 1
-- Pantallas `enforce:true`: 252 de 295
+- **English: 99.98%** · **Kreyòl: 99.98%** (8545 textos medidos en 296 pantallas)
+- Textos con t(): 8544 · sin t(): 1
+- Pantallas `enforce:true`: 252 de 296
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
@@ -143,7 +143,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/tecnologia-inventario | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia-inventario/equipo-detalle | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia-inventario/equipo-form | 92 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/agentes | 33 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/tecnologia/agentes | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/compras-tec | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/cotizaciones | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/cotizaciones/cotizacion-detalle | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -163,7 +163,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/checklists-historial | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/combustible | 185 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/combustible-log | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduce-detalle | 112 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduce-detalle | 115 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-externo | 104 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-transferencias | 53 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces | 97 | 0 | 0 | 0 | 100% | 100% | ✅ |

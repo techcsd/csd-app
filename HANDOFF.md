@@ -1,5 +1,20 @@
 # HANDOFF — CSD App
 
+## 28-nov-2026 — Ronda EB (PROMPT-159, lado app) — SIN VERSIONAR, rama `feature/eb-app-f0`
+
+**En dev / En prod:** **En dev:** nada todavía (PR abierto a `dev`, sin mergear: no se probó en navegador/teléfono). **En prod:** nada. Sin bump de versión, sin APK/AAB, sin tocar tiendas (se necesita tu OK para versionar).
+**Hecho (código, build verde + `ng test` 122):**
+- **F1 Ubicaciones de almacén (EB-09/11):** `InventarioService.ubicacionesBodega` + `stockPorUbicacion` (RPC `stock_por_bodega_ubicacion`, caché con hora «a las HH:MM» offline), `stockArticuloBodega(…, ubicacionId)`, selector compartido `app-ubicacion-select` (solo aparece con >1 ubicación; por defecto la principal) en Salida, Entrada (recepción libre) y Conteo (`conteo_fisico_abrir(p_ubicacion_id)`; teórico por ubicación). Almacén sin subdivisiones = idéntico a hoy. Tests: `inventario-ubicaciones.spec.ts` (caso ARNES 26+4=30).
+- **F2 Conduce (EB-17/13):** botón **Imprimir** en el detalle (nativo: hoja de compartir; PWA: iframe+print, cae a descarga); estado `pendiente_ubicacion_obra` con motivo claro (detrás de capacidad: lo escribe SGC).
+- **F3 Cuarentena (EB-14):** fuera de la UI de la app (retiros, apoyo de transporte); `en_cuarentena` queda solo como valor de dato del servidor con la etiqueta «Recibido en almacén». La app no recibía/disponía retiros (eso es web), así que no hubo flujo que reescribir.
+- **F4 Errores:** E-08 canal `seguimiento-posiciones` con nombre fijo → único por suscripción (causa real del «cannot add postgres_changes callbacks»); E-02/E-03 reporte único por sesión+causa (antes uno por flush), sesión/transitorio = `info`. **Ya resueltos (evidencia):** E-01 timeout adaptativo (DM-25, `permissions.service.ts:153`), E-04 rewrite de `vercel.json` excluye rutas con punto, E-05 auto-reparación + precache atómico 2.73.3, E-07 helper DU1 (2.71.6, 0 `outbox.where(tipo_op)` restantes). El cierre en SGC (`errores_recientes`) lo hace SGC-F9.
+- **F5 Agentes:** vista de **solo lectura** de Ingeniero/Guardián (esperan decisión / trabajando ahora) en Tecnología › Agentes; PR de agentes (`pr_url`) ya NO se aprueban desde la app; `tecnologiaGuard` en la ruta (antes solo redirección en el constructor); aviso push `agente_ingeniero*` abre esa vista.
+**NO probado:** nada en navegador/teléfono; ningún RPC nuevo contra Supabase (el MCP supabase no conectó; no sé qué SQL EB está aplicado en dev/prod). Imprimir por iframe en Safari iOS probablemente cae a descarga.
+**Gaps con SGC (contrato):** `registrar_salida_app`/`registrar_entrada_app` no traen `p_ubicacion_*` en SGC@dev (solo la columna + trigger): la app los manda solo con ubicación elegida → fallará con PGRST202 en un almacén con >1 ubicaciones hasta que SGC los añada (hoy ningún almacén tiene subdivisiones). Faltan en SGC: estado `pendiente_ubicacion_obra`, push `agente_ingeniero*`, origen=obra en conduce de la app.
+**Contradicción a decidir:** el prompt dice que csd-app no auto-promueve; `docs/AGENTES-APP.md` dice que la PWA sí (decisión 26-nov). No se tocó.
+
+---
+
 ## 26-nov-2026 — Hotfix requisición duplicada — v2.73.4 PUBLICADA EN PROD
 
 **En dev / En prod:** 2.73.4 en ambos (PR #137 código, #138 dev→main, `release-check` 4/4, APK en bucket prod, `publicada=true`, `minima` sin tocar, 2.73.3 despublicada). OK de Xaviel («tienes mi OK. --yes»). #84 (`/reparar.html`) también mergeado a dev.

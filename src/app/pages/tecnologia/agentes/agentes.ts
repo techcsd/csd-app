@@ -21,6 +21,7 @@ import {
   AgenteEvento,
   AgenteEventoEstado,
   AgenteHallazgo,
+  IngenieroTarea,
   AgenteInformeDiario,
 } from '../../../core/models/agentes.model';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -100,6 +101,12 @@ export class AgentesPage implements OnDestroy {
   agentes = signal<Agente[]>([]);
   eventos = signal<AgenteEvento[]>([]);
   hallazgos = signal<AgenteHallazgo[]>([]);
+  /** EB F5 — agentes de código (Ingeniero/Guardián), solo lectura. */
+  tareasCodigo = signal<IngenieroTarea[]>([]);
+  /** Lo que espera una decisión humana (necesita_humano o zona roja en revisión). */
+  esperanDecision = computed(() => this.tareasCodigo().filter((t) => t.estado === 'necesita_humano' || (t.zona_roja && t.estado === 'en_revision')));
+  /** En curso ahora (tarea actual de cada agente). */
+  enCurso = computed(() => this.tareasCodigo().filter((t) => ['analizando', 'plan_listo', 'en_codigo', 'en_revision'].includes(t.estado)));
   acciones = signal<AgenteAccion[]>([]);
   aprobaciones = signal<AgenteAprobacion[]>([]);
   informe = signal<AgenteInformeDiario | null>(null);
@@ -131,6 +138,16 @@ export class AgentesPage implements OnDestroy {
     });
   });
 
+  /** EB F5 — etiqueta en español simple del estado de una tarea del Ingeniero. */
+  estadoTarea(e: string): string {
+    const m: Record<string, string> = {
+      nueva: 'Nueva', analizando: 'Analizando', plan_listo: 'Plan listo', en_codigo: 'Escribiendo código',
+      en_revision: 'En revisión del Guardián', en_dev: 'En pruebas (dev)', en_prod: 'En producción',
+      rechazada: 'Rechazada', necesita_humano: 'Necesita a una persona', revertida: 'Revertida', propuesta: 'Propuesta',
+    };
+    return this.i18n.t(m[e] ?? e);
+  }
+
   acciones7dias = computed(() => this.acciones().filter((a) => !a.deshecha_en));
 
   get online(): boolean {
@@ -160,6 +177,7 @@ export class AgentesPage implements OnDestroy {
       await Promise.all([
         this.cargarEventos(),
         this.cargarHallazgos(),
+        this.cargarTareasCodigo(),
         this.cargarAcciones(),
         this.cargarAprobaciones(),
         this.cargarInforme(),
@@ -177,6 +195,14 @@ export class AgentesPage implements OnDestroy {
       this.eventos.set(await this.service.ultimosEventos());
     } catch {
       /* best-effort — el punto de estado se queda "sin eventos" */
+    }
+  }
+
+  private async cargarTareasCodigo(): Promise<void> {
+    try {
+      this.tareasCodigo.set(await this.service.tareasIngeniero());
+    } catch {
+      /* best-effort */
     }
   }
 

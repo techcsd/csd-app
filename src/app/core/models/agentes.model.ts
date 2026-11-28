@@ -48,6 +48,26 @@ export interface AgenteAccion {
   creado_en: string;
 }
 
+/**
+ * EB F5 — tarea del Ingeniero (agente de código). Solo lectura en la app: RLS `is_admin()`,
+ * por eso un no-admin recibe [] aunque llegue por URL. Estados/columnas de `sgc.agente_ingeniero_tareas`.
+ */
+export type IngenieroEstado =
+  | 'nueva' | 'analizando' | 'plan_listo' | 'en_codigo' | 'en_revision' | 'en_dev' | 'en_prod'
+  | 'rechazada' | 'necesita_humano' | 'revertida' | 'propuesta';
+
+export interface IngenieroTarea {
+  id: string;
+  titulo: string;
+  estado: IngenieroEstado;
+  repo: 'sgc' | 'csd-app';
+  severidad: 'baja' | 'media' | 'alta' | 'critica';
+  zona_roja: boolean;
+  pr_url: string | null;
+  motivo: string | null;
+  updated_at: string;
+}
+
 export interface AgenteAprobacion {
   id: string;
   agente_id: string | null;

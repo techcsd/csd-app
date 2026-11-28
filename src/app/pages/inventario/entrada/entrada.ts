@@ -20,6 +20,7 @@ import { ShareSheet } from '../../../shared/ui/share-sheet/share-sheet';
 import { QtyInput } from '../../../shared/ui/qty-input/qty-input';
 import type { ExportDoc } from '../../../core/services/export.service';
 import { formatFechaMedia } from '../../../core/util/fecha';
+import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { MotionService } from '../../../core/services/motion.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -45,7 +46,7 @@ interface EntradaDraft {
   selector: 'app-entrada',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecimalPipe, SelectorCategorias, CollapsibleSelect, ConfirmDialog, PhotoSlot, SignaturePad, WizardFooter, ShareSheet, QtyInput, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, DecimalPipe, SelectorCategorias, CollapsibleSelect, UbicacionSelect, ConfirmDialog, PhotoSlot, SignaturePad, WizardFooter, ShareSheet, QtyInput, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './entrada.html',
   styleUrl: '../salida/salida.scss',
 })
@@ -203,6 +204,14 @@ export class EntradaPage implements OnDestroy {
   // W8 — stock en vivo (informativo).
   setBodega(id: string): void {
     this.bodegaId.set(id);
+    this.ubicacionId.set(null); // EB-09
+    void this.refreshStocks();
+  }
+
+  /** EB-09 — ubicación de destino (recepción libre; solo si el almacén tiene >1). */
+  ubicacionId = signal<string | null>(null);
+  setUbicacion(id: string | null): void {
+    this.ubicacionId.set(id);
     void this.refreshStocks();
   }
   async refreshStocks(): Promise<void> {
@@ -215,7 +224,7 @@ export class EntradaPage implements OnDestroy {
     this.stockLoading.set(true);
     try {
       const entries = await Promise.all(
-        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega)] as const),
+        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega, this.ubicacionId())] as const),
       );
       this.stockMap.set(Object.fromEntries(entries));
     } finally {
@@ -316,6 +325,7 @@ export class EntradaPage implements OnDestroy {
         });
       } else {
         await this.inventario.enqueueEntrada({
+          ubicacionDestinoId: this.ubicacionId(),
           bodegaId: this.bodegaId(),
           referencia: this.referenciaEfectiva(),
           // B3/U25 — cuando el origen es "Otro", ese texto libre alimenta otros_valores.
