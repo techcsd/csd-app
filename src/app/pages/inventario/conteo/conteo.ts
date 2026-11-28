@@ -7,6 +7,7 @@ import { BigConfirm } from '../../../shared/ui/big-confirm/big-confirm';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { CollapsibleSelect } from '../../../shared/ui/collapsible-select/collapsible-select';
 import { ArticuloPicker } from '../../../shared/ui/articulo-picker/articulo-picker';
+import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { InventarioService } from '../../../core/services/inventario.service';
@@ -44,7 +45,7 @@ const SIN_CATEGORIA_KEY = 'sin';
   selector: 'app-conteo',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Skeleton, FormsModule, BigConfirm, ConfirmDialog, CollapsibleSelect, ArticuloPicker, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [Skeleton, FormsModule, BigConfirm, ConfirmDialog, CollapsibleSelect, UbicacionSelect, ArticuloPicker, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './conteo.html',
   styleUrl: './conteo.scss',
 })
@@ -286,7 +287,39 @@ export class ConteoPage {
     void this.router.navigate(['/inventario/conteos']);
   }
 
+  /** EB-09 — ubicación contada (NULL = el almacén completo; solo válido sin subdivisiones). */
+  ubicacionId = signal<string | null>(null);
+
+  /**
+   * EB-09 — al elegir ubicación, el «teórico» de cada artículo es el de ESA ubicación (el servidor
+   * hace lo mismo al aplicar). Concurrencia acotada para no saturar con listas largas.
+   */
+  async onUbicacion(id: string | null): Promise<void> {
+    if (id === this.ubicacionId()) return;
+    this.ubicacionId.set(id);
+    const bodega = this.bodegaId();
+    if (!id || !bodega) return;
+    const base = this.existencias();
+    const nuevo: Record<string, number> = {};
+    this.loading.set(true);
+    try {
+      for (let i = 0; i < base.length; i += 8) {
+        await Promise.all(
+          base.slice(i, i + 8).map(async (e) => {
+            const s = await this.inventario.stockArticuloBodega(e.articulo_id, bodega, id);
+            nuevo[e.articulo_id] = s ? s.cantidad : e.cantidad;
+          }),
+        );
+      }
+      this.existencias.set(base.map((e) => ({ ...e, cantidad: nuevo[e.articulo_id] ?? e.cantidad })));
+      this.contado.set({ ...nuevo });
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
   async onBodega(id: string): Promise<void> {
+    this.ubicacionId.set(null); // EB-09
     this.bodegaId.set(id);
     this.colapsadas.set(new Set());
     if (!id) return;
@@ -356,6 +389,7 @@ export class ConteoPage {
     try {
       await this.inventario.aplicarConteoFisico({
         bodegaId: this.bodegaId(),
+        ubicacionId: this.ubicacionId(),
         items: this.cambios(),
         motivo: this.motivo().trim() || this.i18n.t('Conteo físico desde la app'),
       });

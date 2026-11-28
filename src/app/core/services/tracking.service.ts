@@ -367,7 +367,11 @@ export class TrackingService {
               const code = (error as { code?: string }).code ?? null;
               const msg = (error as { message?: string }).message ?? String(error);
               const esPermiso = /not.?authoriz|denied|permission/i.test(`${code ?? ''} ${msg}`);
-              this.errors.report(esPermiso ? 'info' : 'tracking', 'watcher nativo devolvió error', { code, message: msg });
+              // EB/E-02 — el watcher repite el mismo error en cada callback: se reporta UNA vez por
+              // sesión y causa (no en bucle), y un permiso quitado es decisión del usuario → info.
+              if (this.primeraVezEnSesion(`watcher:${code ?? ''}:${msg}`)) {
+                this.errors.report(esPermiso ? 'info' : 'tracking', 'watcher nativo devolvió error', { code, message: msg });
+              }
               return;
             }
             if (!location) return;
@@ -613,6 +617,14 @@ export class TrackingService {
     return 'transitorio';
   }
 
+  /** EB — true solo la 1ª vez que se ve esta clave en la sesión (evita reportar en bucle). */
+  private readonly vistosSesion = new Set<string>();
+  private primeraVezEnSesion(clave: string): boolean {
+    if (this.vistosSesion.has(clave)) return false;
+    this.vistosSesion.add(clave);
+    return true;
+  }
+
   private async flush(): Promise<void> {
     if (!this.net.online()) return;
     if (this.flushing) {
@@ -652,15 +664,20 @@ export class TrackingService {
             permanente = e instanceof PermanentSyncError;
             kind = e instanceof PermanentSyncError ? e.kind : null;
           }
-          this.errors.report('tracking', 'registrar_posiciones rechazó el lote', {
-            code: error.code,
-            message: error.message,
-            lote: lote.length,
-            permanente,
-            kind,
-            // F2 — causa legible para separar sesión / RLS / carga inválida / transitorio.
-            causa: this.causaRechazoLote(error, permanente, kind),
-          });
+          // EB/E-03 — causa legible y reporte ÚNICO por sesión y causa (antes: uno por flush y por
+          // lote → 240 reportes de la misma firma). Sesión vencida y fallos transitorios se reintentan
+          // solos: son 'info', no un fallo del sistema; RLS y carga inválida sí son 'tracking'.
+          const causa = this.causaRechazoLote(error, permanente, kind);
+          if (this.primeraVezEnSesion(`lote:${causa}:${error.code ?? ''}`)) {
+            this.errors.report(causa === 'sesion' || causa === 'transitorio' ? 'info' : 'tracking', 'registrar_posiciones rechazó el lote', {
+              code: error.code,
+              message: error.message,
+              lote: lote.length,
+              permanente,
+              kind,
+              causa,
+            });
+          }
           if (!permanente) return; // transitorio (incl. 401 ya refrescado arriba): conserva el buffer
 
           // DM-26 — 'permiso' (RLS) no tiene "intento 3" que lo vaya a arreglar: es un

@@ -1,0 +1,133 @@
+import { TestBed } from '@angular/core/testing';
+import { describe, expect, it, vi } from 'vitest';
+import { CatalogService } from '../sync/catalog.service';
+import { SyncService } from '../sync/sync.service';
+import { InventarioService } from './inventario.service';
+import { SupabaseService } from './supabase.service';
+
+const B = 'b0000000-0000-0000-0000-000000000001';
+const A = 'a0000000-0000-0000-0000-000000000001';
+const U1 = 'u0000000-0000-0000-0000-000000000001';
+const U2 = 'u0000000-0000-0000-0000-000000000002';
+
+type Res = { data: unknown; error: { code?: string; message?: string } | null };
+
+function montar(rpcs: Record<string, Res>, cache: unknown = null, fetchedAt: number | null = null) {
+  const llamadas: { fn: string; args: Record<string, unknown> }[] = [];
+  const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
+    llamadas.push({ fn, args });
+    return rpcs[fn] ?? { data: null, error: null };
+  });
+  // mismo contrato que CatalogService.refreshDetailed: si el loader falla, devuelve la caché
+  const catalog = {
+    refresh: vi.fn(),
+    fetchedAt: vi.fn(async () => fetchedAt),
+    refreshDetailed: vi.fn(async (_t: string, loader: () => Promise<unknown>) => {
+      try {
+        return { data: await loader(), failed: false, fromCache: false };
+      } catch {
+        return { data: cache, failed: true, fromCache: cache !== null };
+      }
+    }),
+  };
+  TestBed.configureTestingModule({
+    providers: [
+      InventarioService,
+      { provide: SupabaseService, useValue: { client: { rpc } } },
+      { provide: CatalogService, useValue: catalog },
+      { provide: SyncService, useValue: { register: vi.fn() } },
+    ],
+  });
+  return { s: TestBed.inject(InventarioService), llamadas };
+}
+
+const fila = (id: string | null, nombre: string, cantidad: number, principal = false, implicita = false) => ({
+  ubicacion_id: id,
+  odoo_location_id: 1,
+  nombre,
+  ruta: null,
+  principal,
+  cantidad,
+  implicita,
+});
+
+describe('InventarioService.stockPorUbicacion (EB-09)', () => {
+  it('la cifra del almacén = suma de sus ubicaciones (caso ARNES: 26 + 4 = 30)', async () => {
+    const { s, llamadas } = montar({
+      stock_por_bodega_ubicacion: { data: [fila(U1, 'WH/Almacén principal', 26, true), fila(U2, 'TA/Existencias', 4)], error: null },
+    });
+    const r = await s.stockPorUbicacion(A, B);
+    expect(r?.total).toBe(30);
+    expect(r?.filas).toHaveLength(2);
+    expect(r?.desdeCache).toBe(false);
+    expect(llamadas[0]).toEqual({ fn: 'stock_por_bodega_ubicacion', args: { p_articulo: A, p_bodega: B } });
+  });
+
+  it('almacén sin subdivisiones: 1 fila implícita con el total (igual que hoy)', async () => {
+    const { s } = montar({ stock_por_bodega_ubicacion: { data: [fila(null, 'Bodega Central', 12, true, true)], error: null } });
+    const r = await s.stockPorUbicacion(A, B);
+    expect(r?.total).toBe(12);
+    expect(r?.filas[0].implicita).toBe(true);
+  });
+
+  it('cantidades numéricas como texto (numeric de Postgres) se convierten', async () => {
+    const { s } = montar({ stock_por_bodega_ubicacion: { data: [{ ...fila(U1, 'x', 0), cantidad: '7.50' }], error: null } });
+    expect((await s.stockPorUbicacion(A, B))?.total).toBe(7.5);
+  });
+
+  it('offline/error: usa la caché y avisa la hora (no se muestra como cifra actual)', async () => {
+    const guardado = [fila(U1, 'WH/Almacén principal', 26, true)];
+    const hora = new Date('2026-11-28T10:30:00').getTime();
+    const { s } = montar({ stock_por_bodega_ubicacion: { data: null, error: { code: '500', message: 'boom' } } }, guardado, hora);
+    const r = await s.stockPorUbicacion(A, B);
+    expect(r?.desdeCache).toBe(true);
+    expect(r?.at).toBe(hora);
+    expect(r?.total).toBe(26);
+  });
+
+  it('error sin caché: null (la UI muestra «sin verificar»)', async () => {
+    const { s } = montar({ stock_por_bodega_ubicacion: { data: null, error: { code: 'PGRST202', message: 'nf' } } });
+    expect(await s.stockPorUbicacion(A, B)).toBeNull();
+  });
+
+  it('sin artículo o sin bodega: null sin llamar al servidor', async () => {
+    const { s, llamadas } = montar({});
+    expect(await s.stockPorUbicacion('', B)).toBeNull();
+    expect(await s.stockPorUbicacion(A, '')).toBeNull();
+    expect(llamadas).toHaveLength(0);
+  });
+});
+
+describe('InventarioService.stockArticuloBodega con ubicación (EB-09)', () => {
+  it('con ubicación elegida devuelve la cifra de ESA ubicación', async () => {
+    const { s } = montar({
+      stock_por_bodega_ubicacion: { data: [fila(U1, 'WH/Almacén principal', 26, true), fila(U2, 'TA/Existencias', 4)], error: null },
+    });
+    expect((await s.stockArticuloBodega(A, B, U2))?.cantidad).toBe(4);
+    expect((await s.stockArticuloBodega(A, B, U1))?.cantidad).toBe(26);
+  });
+  it('ubicación sin fila → 0 (no la tiene)', async () => {
+    const { s } = montar({ stock_por_bodega_ubicacion: { data: [fila(U1, 'x', 5)], error: null } });
+    expect((await s.stockArticuloBodega(A, B, U2))?.cantidad).toBe(0);
+  });
+  it('sin ubicación: camino clásico (stock_articulo_bodega), sin tocar el contrato nuevo', async () => {
+    const { s, llamadas } = montar({ stock_articulo_bodega: { data: [{ cantidad: 9, unidad: 'u' }], error: null } });
+    expect(await s.stockArticuloBodega(A, B)).toEqual({ cantidad: 9, unidad: 'u' });
+    expect(llamadas.map((l) => l.fn)).toEqual(['stock_articulo_bodega']);
+  });
+});
+
+describe('InventarioService.aplicarConteoFisico con ubicación (EB-09)', () => {
+  const ITEMS = [{ articulo_id: A, cantidad_contada: 5 }];
+  it('sin ubicación: abrir NO manda p_ubicacion_id (firma de siempre)', async () => {
+    const { s, llamadas } = montar({ conteo_fisico_abrir: { data: 'C1', error: null }, conteo_fisico_aplicar: { data: { ajustados: 1 }, error: null } });
+    await s.aplicarConteoFisico({ bodegaId: B, items: ITEMS, motivo: 'm' });
+    expect(llamadas[0].fn).toBe('conteo_fisico_abrir');
+    expect('p_ubicacion_id' in llamadas[0].args).toBe(false);
+  });
+  it('con ubicación: abrir manda p_ubicacion_id', async () => {
+    const { s, llamadas } = montar({ conteo_fisico_abrir: { data: 'C1', error: null }, conteo_fisico_aplicar: { data: { ajustados: 1 }, error: null } });
+    await s.aplicarConteoFisico({ bodegaId: B, ubicacionId: U2, items: ITEMS, motivo: 'm' });
+    expect(llamadas[0].args['p_ubicacion_id']).toBe(U2);
+  });
+});

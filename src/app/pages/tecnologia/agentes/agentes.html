@@ -60,6 +60,11 @@
                 }
                 <p class="agentes__aprob-hint">{{ '"Aprobar para dev" solo marca el estado — el merge real a main lo decides tú en GitHub.' | t }}</p>
 
+                <!-- EB F5 — un PR de agente de código NO se aprueba desde la app (regla 18): solo en la web -->
+                @if (a.pr_url) {
+                  <p class="agentes__aprob-hint">{{ 'Este cambio de código se decide en la web (regla 18). Aquí es solo lectura.' | t }}</p>
+                } @else {
+
                 <textarea
                   class="field agentes__aprob-nota"
                   rows="2"
@@ -79,6 +84,7 @@
                     {{ 'Descartar' | t }}
                   </button>
                 </div>
+                }
               </div>
             }
           </div>
@@ -86,6 +92,34 @@
           <p class="agentes__muted">{{ 'Nada esperando tu OK.' | t }}</p>
         }
       </section>
+
+      <!-- EB F5 — Agentes de código (Ingeniero y Guardián): SOLO LECTURA. Promover/aprobar se hace en la web. -->
+      @if (tareasCodigo().length) {
+        <section class="agentes__sec">
+          <h2 class="agentes__h2">{{ 'Agentes de código' | t }}</h2>
+          <p class="agentes__aprob-hint">{{ 'Solo lectura: aquí ves qué hacen el Ingeniero y el Guardián. Aprobar o promover se hace en la web.' | t }}</p>
+          <h3 class="agentes__h2">{{ 'Esperan tu decisión' | t }} ({{ esperanDecision().length }})</h3>
+          @for (t of esperanDecision(); track t.id) {
+            <div class="agentes__hallazgo">
+              <app-estado-chip [label]="estadoTarea(t.estado)" tono="warning" />
+              <span class="agentes__hallazgo-titulo">{{ t.titulo }}</span>
+              @if (t.motivo) { <span class="agentes__fila-resumen">{{ t.motivo }}</span> }
+            </div>
+          } @empty {
+            <p class="agentes__muted">{{ 'Nada espera tu decisión.' | t }}</p>
+          }
+          <h3 class="agentes__h2">{{ 'Trabajando ahora' | t }} ({{ enCurso().length }})</h3>
+          @for (t of enCurso(); track t.id) {
+            <div class="agentes__hallazgo">
+              <app-estado-chip [label]="estadoTarea(t.estado)" tono="info" />
+              <span class="agentes__hallazgo-titulo">{{ t.titulo }}</span>
+              <span class="agentes__fila-resumen">{{ t.repo }} · {{ relativo(t.updated_at) }}</span>
+            </div>
+          } @empty {
+            <p class="agentes__muted">{{ 'Ninguna tarea en curso.' | t }}</p>
+          }
+        </section>
+      }
 
       <!-- Lo que arreglaron solos -->
       <section class="agentes__sec">

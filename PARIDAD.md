@@ -1416,6 +1416,14 @@ empezara — nada quedó detrás de bandera por falta de backend.
 Mismo mecanismo en web y app: edge `conduce-qr` (emitir/resolver), token `<tipo>.<id>.<exp>.<firma>` (+ legado del conduce), destino `/d/:token`. App: escáner propio (nativo ML Kit / PWA BarcodeDetector+jsqr) y `app-doc-qr`; web: `ConduceQrService`. Divergencia deliberada: la app NO tiene pantalla de detalle de `solicitud_compra` (mensaje «se atiende desde la computadora»). El QR no otorga permisos: la pantalla destino y la RLS deciden.
 
 
+## Ronda EB (28-nov-2026) — ubicaciones, imprimir, cuarentena, descarga, agentes
+- **Ubicaciones dentro de un almacén (EB-09):** web y app consumen el mismo contrato (`stock_por_bodega_ubicacion`, `bodega_ubicaciones`); cifra de almacén = suma de ubicaciones. App: selector en Salida/Entrada/Conteo solo con >1 ubicación; caché con hora offline. **Bloqueado en SGC:** `registrar_salida_app`/`registrar_entrada_app` sin `p_ubicacion_*`.
+- **Imprimir conduce (EB-17):** web = botón en detalle/lista/resultado; app = junto a «Descargar PDF» (nativo: hoja de compartir del sistema; PWA: diálogo de impresión).
+- **Obra como ubicación / «pendiente de ubicación de obra» (EB-12/13):** la app muestra el estado cuando SGC lo emita; no crea ubicaciones (eso lo hace Chai en Odoo).
+- **Cuarentena (EB-14):** retirada de la app; web/SGC la deprecan sin DROP (`inventario_cuarentena_activa=false`).
+- **Descarga de foto (nota 10):** defecto solo de la web (`Lightbox` con `<a download>` cross-origin). **No aplica a la app**: `photo-viewer` no tiene botón de descarga.
+- **Agentes de código:** gestión = Oficina 3D solo web (admin); app = solo lectura + guard de ruta + sin aprobar PR. Divergencia sobre auto-promoción: ver HANDOFF 28-nov.
+
 ## Ronda EA (24-nov-2026) — Proveedores de Tecnología, Dev notes, agentes
 - **Proveedores de Tecnología (EA1):** web = módulo completo (alta/edición, contactos, trabajos, facturas, IA de facturas); **app = solo lectura + contacto** (DEFAULT EA-09): lista con buscador único (RPC `buscar_tec_proveedores`), ficha Resumen/Contactos/Trabajos/Facturas, Llamar/WhatsApp/Correo. Divergencia deliberada: sin alta/edición en la app («Edita en la web»). Offline: solo la última lista (se filtra local por nombre/servicio/etiqueta/contacto; las palabras de trabajos/cotizaciones solo buscan en línea). Permiso `tecnologia.proveedores` (Tecnología opera; Compras y admin solo ven).
 - **Personal de obra · fotos por IA (EA2):** la importación con IA es **solo web**. Las fotos que adjunta se guardan en el mismo bucket `personal-obra` y tabla `personal_obra_fotos` (`personal_id`, `tipo`, `foto_path`); la app las muestra en expediente/carnet **sin cambios**. No existe columna de origen/confianza, así que la app no puede rotular «asignada automáticamente · confianza» (hueco en el padre si se quisiera).

@@ -1,0 +1,10 @@
+<!-- EB-09 — solo con más de una ubicación en el almacén -->
+@if (mostrar()) {
+  <app-collapsible-select
+    [label]="label() | t"
+    icon=""
+    [options]="opciones()"
+    [selectedId]="selectedId() ?? ''"
+    (picked)="onPicked($event)"
+  />
+}

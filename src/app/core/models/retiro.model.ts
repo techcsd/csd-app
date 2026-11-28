@@ -84,7 +84,7 @@ export const RETIRO_ESTADO_LABEL: Record<RetiroEstado, string> = {
   pendiente: 'Pendiente',
   aprobada: 'Aprobada',
   en_retiro: 'En retiro',
-  en_cuarentena: 'En cuarentena',
+  en_cuarentena: 'Recibido en almacén',
   dispuesta: 'Dispuesta',
   rechazada: 'Rechazada',
   cancelada: 'Cancelada',

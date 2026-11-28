@@ -1,10 +1,10 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8524,
-  "conT": 8523,
+  "literales": 8545,
+  "conT": 8544,
   "sinT": 1,
-  "pantallas": 295,
+  "pantallas": 296,
   "byScreen": {
     "": {
       "conT": 21,
@@ -1135,7 +1135,7 @@
       "ht": 100
     },
     "pages/tecnologia/agentes": {
-      "conT": 33,
+      "conT": 51,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1295,7 +1295,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-detalle": {
-      "conT": 112,
+      "conT": 115,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2271,6 +2271,14 @@
       "ht": 100
     },
     "shared/ui/trayectoria-map": {
+      "conT": 0,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/ubicacion-select": {
       "conT": 0,
       "sinT": 0,
       "faltaEn": 0,

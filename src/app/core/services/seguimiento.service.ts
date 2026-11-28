@@ -158,7 +158,10 @@ export class SeguimientoService {
   suscribir(onChange: (row: UltimaPosRealtime | null) => void): void {
     this.desuscribir();
     this.channel = this.supabase.client
-      .channel('seguimiento-posiciones')
+      // EB-25/E-08 — nombre ÚNICO por suscripción: con un nombre fijo, re-suscribir antes de que termine
+      // el `removeChannel` anterior devuelve el canal viejo ya suscrito y supabase-js lanza
+      // «cannot add postgres_changes callbacks … after subscribe()».
+      .channel(`seguimiento-posiciones-${crypto.randomUUID()}`)
       .on(
         'postgres_changes',
         { event: '*', schema: 'sgc', table: 'chofer_ultima_posicion' },

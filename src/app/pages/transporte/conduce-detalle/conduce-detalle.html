@@ -49,7 +49,7 @@
 
         <div class="doc__estado">
           <span class="doc__chip" [appEstadoPulse]="faseLabel()" [class.doc__chip--inc]="incompleto()">{{ faseLabel() }}</span>
-          @if (syncLabel()) { <span class="doc__chip" [class.doc__chip--inc]="syncEstado() === 'incierto' || syncEstado() === 'error'">{{ syncLabel() }}</span> }
+          @if (syncLabel()) { <span class="doc__chip" [class.doc__chip--inc]="syncEstado() === 'incierto' || syncEstado() === 'error' || syncEstado() === 'pendiente_ubicacion_obra' || syncEstado() === 'pendiente_ubicacion'">{{ syncLabel() }}</span> }
           @if (d.es_prueba) { <span class="doc__chip doc__chip--test">{{ 'PRUEBA' | t }}</span> }
         </div>
 
@@ -59,6 +59,8 @@
             @if (generando()) { {{ 'Generando…' | t }} } @else { 📤 {{ 'Compartir' | t }} }
           </button>
           <button type="button" class="btn-ghost" [disabled]="generando()" (click)="descargar()">⬇️ {{ 'Descargar PDF' | t }}</button>
+          <!-- EB-17 — imprimir (paridad con la web) -->
+          <button type="button" class="btn-ghost" [disabled]="generando()" (click)="imprimir()">{{ 'Imprimir' | t }}</button>
         </div>
 
         <!-- DX7 — QR del conduce: quien lo recibe lo escanea con «Escanear» y va directo a recibirlo -->

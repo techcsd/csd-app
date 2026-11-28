@@ -205,6 +205,12 @@ export class ConduceDetallePage {
       case 'pendiente':
       case 'degradado':
         return this.i18n.t('Guardado. Se registrará solo en el sistema contable.');
+      // EB-13 — la obra de destino aún no tiene ubicación en el sistema contable: NO va al tránsito
+      // genérico en silencio; se queda esperando a que Tecnología la vincule. Detrás de capacidad:
+      // el estado lo escribe SGC (PROMPT-158 F3); hasta entonces nunca llega.
+      case 'pendiente_ubicacion_obra':
+      case 'pendiente_ubicacion':
+        return this.i18n.t('Pendiente de ubicación de obra: la obra aún no está vinculada en el sistema contable. Tecnología la vincula y el conduce sigue solo.');
       case 'incierto':
       case 'error':
         return this.i18n.t('Odoo no responde; tu conduce quedó guardado y se enviará solo. Si sigue así, avisa a Tecnología.');
@@ -490,6 +496,25 @@ export class ConduceDetallePage {
       await this.pdf.compartir(d);
     } catch (e) {
       this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo compartir el conduce.'));
+    } finally {
+      this.generando.set(false);
+    }
+  }
+
+  /** EB-17 — imprimir el conduce (paridad con la web). */
+  async imprimir(): Promise<void> {
+    const d = this.detalle();
+    if (!d) return;
+    if (!this.network.online()) {
+      this.toast.error(this.i18n.t('Necesitas conexión para generar el PDF del conduce.'));
+      return;
+    }
+    if (this.generando()) return;
+    this.generando.set(true);
+    try {
+      await this.pdf.imprimir(d);
+    } catch (e) {
+      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo imprimir el conduce.'));
     } finally {
       this.generando.set(false);
     }

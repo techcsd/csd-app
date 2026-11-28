@@ -239,6 +239,40 @@ export class ConducePdfService {
     this.webDownload(blob, filename);
   }
 
+  /**
+   * EB-17 — IMPRIMIR. Nativo: hoja de compartir del sistema (incluye «Imprimir»). PWA: diálogo de
+   * impresión del navegador sobre un iframe oculto con el PDF (sin pestaña vacía); si el navegador
+   * no deja imprimir el iframe (p. ej. Safari iOS), cae a la descarga.
+   */
+  async imprimir(d: ConduceDetalle, rotulo?: string): Promise<void> {
+    if (Capacitor.isNativePlatform()) {
+      await this.compartir(d, rotulo);
+      return;
+    }
+    const blob = await this.blob(d, rotulo);
+    const url = URL.createObjectURL(blob);
+    const frame = document.createElement('iframe');
+    frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
+    const limpiar = (): void => {
+      frame.remove();
+      URL.revokeObjectURL(url);
+    };
+    await new Promise<void>((resolve) => {
+      frame.onload = () => {
+        try {
+          frame.contentWindow?.focus();
+          frame.contentWindow?.print();
+        } catch {
+          this.webDownload(blob, `${d.numero}.pdf`);
+        }
+        resolve();
+      };
+      frame.src = url;
+      document.body.appendChild(frame);
+    });
+    setTimeout(limpiar, 120_000);
+  }
+
   /** Descargar/guardar el PDF. Native: Documents; Web: descarga del navegador. */
   async descargar(d: ConduceDetalle, rotulo?: string): Promise<string> {
     const filename = `${d.numero}.pdf`;

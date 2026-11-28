@@ -69,7 +69,39 @@ export interface MaterialACargo {
   cantidad: number;
 }
 
+/** EB-09 — sub-almacén (ubicación de Odoo) dentro de un almacén. */
+export interface UbicacionBodega {
+  id: string;
+  bodega_id: string;
+  nombre: string;
+  ruta: string | null;
+  principal: boolean;
+  activa: boolean;
+}
+
+/** EB-09 — fila de `stock_por_bodega_ubicacion` (contrato SGC). `implicita` = almacén sin subdivisiones. */
+export interface StockUbicacionRow {
+  ubicacion_id: string | null;
+  odoo_location_id: number | null;
+  nombre: string;
+  ruta: string | null;
+  principal: boolean;
+  cantidad: number;
+  implicita: boolean;
+}
+
+export interface StockUbicaciones {
+  filas: StockUbicacionRow[];
+  /** Suma de las ubicaciones = la cifra del almacén (igual que la web). */
+  total: number;
+  /** Epoch ms de la consulta (si viene de caché, de cuando se guardó). */
+  at: number | null;
+  desdeCache: boolean;
+}
+
 export interface SalidaCaptura {
+  /** EB-09 — ubicación de ORIGEN (solo si el almacén tiene >1). NULL = la de la bodega. */
+  ubicacionOrigenId?: string | null;
   bodegaId: string;
   proyectoId: string | null;
   motivo: string | null;
@@ -80,6 +112,8 @@ export interface SalidaCaptura {
 }
 
 export interface EntradaCaptura {
+  /** EB-09 — ubicación de DESTINO (solo recepción libre y almacén con >1). NULL = la de la bodega. */
+  ubicacionDestinoId?: string | null;
   bodegaId: string;
   referencia: string | null;
   /** B3/U25 — texto libre cuando el origen es "Otro" (se guarda en otros_valores). */
@@ -331,6 +365,8 @@ export class InventarioService {
    */
   async aplicarConteoFisico(input: {
     bodegaId: string;
+    /** EB-09 — ubicación contada; el servidor EXIGE una cuando el almacén tiene >1. */
+    ubicacionId?: string | null;
     items: { articulo_id: string; cantidad_contada: number }[];
     motivo: string;
   }): Promise<{ ajustados: number }> {
@@ -360,7 +396,11 @@ export class InventarioService {
     let id: string;
     let reanudado = false;
     try {
-      id = (await paso('conteo_fisico_abrir', { p_bodega_id: input.bodegaId, p_ciego: false })) as string;
+      id = (await paso('conteo_fisico_abrir', {
+        p_bodega_id: input.bodegaId,
+        p_ciego: false,
+        ...(input.ubicacionId ? { p_ubicacion_id: input.ubicacionId } : {}),
+      })) as string;
     } catch (e) {
       // Un intento anterior (misma persona, se cortó la señal entre cerrar y aplicar) dejó un conteo
       // «contado» sin aplicar. Si trae EXACTAMENTE lo que se está aplicando ahora, se reanuda: solo falta aplicar.
@@ -779,8 +819,16 @@ export class InventarioService {
   async stockArticuloBodega(
     articuloId: string,
     bodegaId: string,
+    ubicacionId: string | null = null,
   ): Promise<{ cantidad: number; unidad: string } | null> {
     if (!articuloId || !bodegaId) return null;
+    // EB-09 — con ubicación elegida, la cifra es la de ESA ubicación (la unidad sale del RPC clásico).
+    if (ubicacionId) {
+      const s = await this.stockPorUbicacion(articuloId, bodegaId);
+      if (!s) return null;
+      const fila = s.filas.find((f) => f.ubicacion_id === ubicacionId);
+      return { cantidad: fila?.cantidad ?? 0, unidad: '' };
+    }
     try {
       const { data, error } = await this.supabase.client.rpc('stock_articulo_bodega', {
         p_articulo_id: articuloId,
@@ -793,6 +841,50 @@ export class InventarioService {
     } catch {
       return null;
     }
+  }
+
+  /**
+   * EB-09 — ubicaciones activas de un almacén (sub-almacenes de Odoo: p. ej. Central = 3 por tipo
+   * de material). Lectura directa de `bodega_ubicaciones` (RLS: autenticados). TODO(contrato SGC):
+   * si la tabla aún no está desplegada devuelve [] → el almacén se comporta exactamente como
+   * antes (1 ubicación implícita). Read-through offline.
+   */
+  async ubicacionesBodega(bodegaId: string): Promise<UbicacionBodega[]> {
+    if (!bodegaId) return [];
+    const data = await this.catalog.refresh<UbicacionBodega[]>(`bodega_ubicaciones:${bodegaId}`, async () => {
+      const { data, error } = await this.supabase.client
+        .from('bodega_ubicaciones')
+        .select('id, bodega_id, nombre, ruta, principal, activa')
+        .eq('bodega_id', bodegaId)
+        .eq('activa', true)
+        .order('principal', { ascending: false })
+        .order('nombre');
+      if (error) throw new Error(error.message);
+      return (data as UbicacionBodega[]) ?? [];
+    });
+    return data ?? [];
+  }
+
+  /**
+   * EB-09 — stock de un artículo POR UBICACIÓN de un almacén (RPC `stock_por_bodega_ubicacion`).
+   * La cifra del almacén = suma de sus ubicaciones. Sin subdivisiones, el servidor devuelve UNA
+   * fila implícita con el total (idéntico a hoy). Devuelve también la hora de la consulta
+   * (`at`) y si viene de caché, para no mostrar un total viejo como actual estando offline.
+   */
+  async stockPorUbicacion(articuloId: string, bodegaId: string): Promise<StockUbicaciones | null> {
+    if (!articuloId || !bodegaId) return null;
+    const clave = `stock_ubic:${bodegaId}:${articuloId}`;
+    const r = await this.catalog.refreshDetailed<StockUbicacionRow[]>(clave, async () => {
+      const { data, error } = await this.supabase.client.rpc('stock_por_bodega_ubicacion', {
+        p_articulo: articuloId,
+        p_bodega: bodegaId,
+      });
+      if (error) throw new Error(error.message);
+      return ((data as StockUbicacionRow[]) ?? []).map((x) => ({ ...x, cantidad: Number(x.cantidad ?? 0) }));
+    });
+    if (!r.data) return null;
+    const at = r.fromCache ? await this.catalog.fetchedAt(clave) : Date.now();
+    return { filas: r.data, total: r.data.reduce((s, x) => s + x.cantidad, 0), at, desdeCache: r.fromCache };
   }
 
   /**
@@ -997,6 +1089,7 @@ export class InventarioService {
         proyecto_id: input.proyectoId,
         motivo: input.motivo,
         items: input.items,
+        ubicacion_origen_id: input.ubicacionOrigenId ?? null,
         capturado_en,
       },
       fotos: this.fotoOf(id, input.foto, input.firma),
@@ -1489,12 +1582,15 @@ export class InventarioService {
         p_foto_path: photoPaths['evidencia'] ?? null,
         p_capturado_en: payload['capturado_en'],
         p_firma_path: photoPaths['firma'] ?? null, // AF10
+        // EB-09 — solo viaja cuando hay ubicación elegida (almacén con >1); sin ella, la firma de siempre.
+        ...(payload['ubicacion_origen_id'] ? { p_ubicacion_origen_id: payload['ubicacion_origen_id'] } : {}),
       });
       if (error) throwSyncError(error);
     });
 
     this.sync.register('inv_entrada', async (payload, photoPaths) => {
       const { error } = await this.supabase.client.rpc('registrar_entrada_app', {
+        ...(payload['ubicacion_destino_id'] ? { p_ubicacion_destino_id: payload['ubicacion_destino_id'] } : {}),
         p_id: payload['id'],
         p_bodega_id: payload['bodega_id'],
         p_referencia: payload['referencia'] ?? null,
