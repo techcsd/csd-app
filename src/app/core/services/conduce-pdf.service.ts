@@ -250,6 +250,15 @@ export class ConducePdfService {
       return;
     }
     const blob = await this.blob(d, rotulo);
+    // Móvil/PWA (probado en Chrome Android): un iframe con PDF no imprime, cae a descarga. La hoja de
+    // compartir del sistema SÍ ofrece «Imprimir». Escritorio: iframe + print().
+    const movil = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    const file = new File([blob], `${d.numero}.pdf`, { type: 'application/pdf' });
+    const nav = navigator as Navigator & { canShare?: (x: unknown) => boolean };
+    if (movil && nav.canShare?.({ files: [file] }) && navigator.share) {
+      await navigator.share({ files: [file], title: d.numero } as ShareData);
+      return;
+    }
     const url = URL.createObjectURL(blob);
     const frame = document.createElement('iframe');
     frame.style.cssText = 'position:fixed;width:0;height:0;border:0;visibility:hidden';
