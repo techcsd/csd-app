@@ -6,4 +6,4 @@
 - Resultado: OK con las salvedades de arriba (cambio acotado a 2 pantallas, aditivo y con tests).
 - Fecha: 2026-11-29
 
-**OK de Xaviel** (2026-11-29): «haz todo lo pendiente… push a dev, testea y si todo sale bien, push a prod… sin pausas… tienes mi ok y mi --yes».
+**OK de Xaviel** (2026-11-29): autorizó terminar la ronda, subir a dev, probar y, si todo sale bien, subir a prod sin esperar mensajes suyos: «tienes mi ok y mi --yes».
