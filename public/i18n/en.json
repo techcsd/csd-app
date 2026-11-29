@@ -6127,5 +6127,14 @@
   "Revertida": "Reverted",
   "Propuesta": "Proposal",
   "Este cambio de código pasa por los guardianes y se decide en la web. Aquí es solo lectura.": "This code change goes through the guardians and is decided on the web. Here it is read-only.",
-  "La ubicación que elegiste ya no está activa en este almacén. Tu registro sigue guardado aquí, no se perdió. Avisa a Tecnología para reactivarla, o usa «Ver contenido» → Duplicar y elige otra ubicación.": "The location you chose is no longer active in this warehouse. Your record is still saved here, nothing was lost. Ask Technology to reactivate it, or use “View content” → Duplicate and choose another location."
+  "La ubicación que elegiste ya no está activa en este almacén. Tu registro sigue guardado aquí, no se perdió. Avisa a Tecnología para reactivarla, o usa «Ver contenido» → Duplicar y elige otra ubicación.": "The location you chose is no longer active in this warehouse. Your record is still saved here, nothing was lost. Ask Technology to reactivate it, or use “View content” → Duplicate and choose another location.",
+  "Borrador de mantenimiento de vehículo": "Vehicle maintenance draft",
+  "Borrador de bitácora de obra": "Site log draft",
+  "Borrador de equipo tecnológico": "Technology equipment draft",
+  "Cambio de situación de equipo": "Equipment status change",
+  "Reasignación de equipo": "Equipment reassignment",
+  "Nuevo tipo de equipo": "New equipment type",
+  "Lote de equipos tecnológicos": "Technology equipment batch",
+  "Cifra guardada a las": "Figure saved at",
+  "Se actualiza al reconectar.": "It updates when you reconnect."
 }
