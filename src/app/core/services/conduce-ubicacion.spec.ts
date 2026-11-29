@@ -112,6 +112,10 @@ describe('aprobarRequisicion: ubicación de origen (EB-09)', () => {
     const b = montar({ aprobar_requisicion: { data: null, error: null } });
     await b.solicitudes.aprobarRequisicion({ ...input, ubicacionOrigenId: UBIC });
     expect(b.llamadas.map((l) => l.fn)).toEqual(['aprobar_requisicion']);
+    // …y lo avisa: la ubicación elegida no se descarta en silencio (queda para el conduce de despacho)
+    const rb = await b.solicitudes.aprobarRequisicion({ ...input, ubicacionOrigenId: UBIC });
+    expect(rb.ubicacionPendiente).toBe(true);
+    expect(rb.errorUbicacion).toBeNull();
   });
   it('si fijar falla, la aprobación YA ocurrió: NO lanza y devuelve el motivo', async () => {
     const { solicitudes } = montar({

@@ -6137,5 +6137,6 @@
   "Lote de equipos tecnológicos": "Technology equipment batch",
   "Cifra guardada a las": "Figure saved at",
   "Se actualiza al reconectar.": "It updates when you reconnect.",
-  "La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.": "The requisition was approved, but the source location could not be set. Tell Technology."
+  "La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.": "The requisition was approved, but the source location could not be set. Tell Technology.",
+  "La ubicación de origen se elige al despachar: queda en Por despachar.": "The source location is chosen when you dispatch: it stays in To dispatch."
 }
