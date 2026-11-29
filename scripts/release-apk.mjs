@@ -46,9 +46,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-29';
 
-const TITULO = 'Aviso claro de la ubicación al aprobar una requisición';
+const TITULO = 'Ubicación de origen precargada al despachar una requisición';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Solicitudes', d: 'Si eliges una ubicación al aprobar una requisición que queda por despachar, la app te avisa que se elige al despachar en vez de ignorarla.' },
+  { t: 'nuevo', m: 'Solicitudes', d: 'La ubicación de origen que eliges al aprobar una requisición se precarga (con su almacén) al despacharla desde este mismo teléfono.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

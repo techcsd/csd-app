@@ -24,6 +24,7 @@ import { SyncService } from '../../../core/sync/sync.service';
 import { CapturedPhoto } from '../../../core/services/camera.service';
 import { InventarioService, ObraOrigen } from '../../../core/services/inventario.service';
 import { ConducesService, Despachante, AlmacenDestino, ReceptorDisponible } from '../../../core/services/conduces.service';
+import { SolicitudesService } from '../../../core/services/solicitudes.service';
 import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -92,6 +93,7 @@ interface ConduceDraft {
 export class GenerarConducePage implements OnDestroy {
   private inventario = inject(InventarioService);
   private conduces = inject(ConducesService);
+  private solicitudes = inject(SolicitudesService);
   private vehiculos = inject(VehiculosService);
   private i18n = inject(I18nService);
   private usoSvc = inject(VehiculoUsoService);
@@ -829,6 +831,12 @@ export class GenerarConducePage implements OnDestroy {
         this.conduces.requisicionTieneDespachos(id),
       ]);
       this.despachosPrevios.set(previos);
+      // Precarga el almacén + la ubicación que se eligieron al APROBAR (guardados en este dispositivo).
+      const guardada = await this.solicitudes.ubicacionDespacho(id);
+      if (guardada && this.bodegas().some((b) => b.id === guardada.bodegaId)) {
+        this.bodegaId.set(guardada.bodegaId);
+        this.ubicacionId.set(guardada.ubicacionId); // el selector la respeta si sigue activa; si no, cae a la principal
+      }
       const lineas: CartLinea[] = avance
         .filter((r) => r.articulo_id && Number(r.pendiente) > 0)
         .map((r) => {
@@ -1158,6 +1166,7 @@ export class GenerarConducePage implements OnDestroy {
         receptorNombre: this.destinoTipo() === 'obra' ? this.receptorNombre() : null,
       });
       this.conduceCreadoId.set(nid); // AO4 — para "Ver / compartir conduce" en el éxito
+      if (this.origenRequisicionId) void this.solicitudes.olvidarUbicacionDespacho(this.origenRequisicionId);
       void this.autosave.discard(this.clave); // AE9 — borrador cumplido
       this.hoja.set('exito');
       // CJ2 — celebración "conduce creado" (papel a la carpeta). Offline = corta.

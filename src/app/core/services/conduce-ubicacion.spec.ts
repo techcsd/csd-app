@@ -16,7 +16,10 @@ type Res = { data: unknown; error: { code?: string; message?: string } | null };
 const SALIDA = 's0000000-0000-0000-0000-000000000001';
 const UBIC = 'u0000000-0000-0000-0000-000000000001';
 
+const almacen = new Map<string, string>(); // LocalStore simulado
+
 function montar(rpcs: Record<string, Res> = {}) {
+  almacen.clear();
   const llamadas: { fn: string; args: Record<string, unknown> }[] = [];
   const handlers: Record<string, (p: Record<string, unknown>, f: Record<string, string>) => Promise<void>> = {};
   const rpc = vi.fn(async (fn: string, args: Record<string, unknown>) => {
@@ -47,7 +50,14 @@ function montar(rpcs: Record<string, Res> = {}) {
         },
       },
       { provide: I18nService, useValue: { t: (s: string) => s } },
-      { provide: LocalStore, useValue: {} },
+      {
+        provide: LocalStore,
+        useValue: {
+          get: async (k: string) => almacen.get(k) ?? null,
+          set: async (k: string, v: string) => void almacen.set(k, v),
+          remove: async (k: string) => void almacen.delete(k),
+        },
+      },
       { provide: AudioNotasService, useValue: {} },
       { provide: AyudanteService, useValue: {} },
     ],
@@ -116,6 +126,10 @@ describe('aprobarRequisicion: ubicación de origen (EB-09)', () => {
     const rb = await b.solicitudes.aprobarRequisicion({ ...input, ubicacionOrigenId: UBIC });
     expect(rb.ubicacionPendiente).toBe(true);
     expect(rb.errorUbicacion).toBeNull();
+    // …y se recuerda (almacén + ubicación) para PRECARGARLA al despachar; al emitir el conduce se olvida
+    expect(await b.solicitudes.ubicacionDespacho('r1')).toEqual({ bodegaId: 'b1', ubicacionId: UBIC });
+    await b.solicitudes.olvidarUbicacionDespacho('r1');
+    expect(await b.solicitudes.ubicacionDespacho('r1')).toBeNull();
   });
   it('si fijar falla, la aprobación YA ocurrió: NO lanza y devuelve el motivo', async () => {
     const { solicitudes } = montar({
