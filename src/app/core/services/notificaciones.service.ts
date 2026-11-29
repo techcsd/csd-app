@@ -445,6 +445,10 @@ export function notifAppRoute(n: {
   // mostraría). El padre aún no manda `referencia_id` de la nota; si lo hace en
   // una ronda futura, esto puede saltar directo a `/tecnologia/dev-notes/<id>`.
   if (n.tipo === 'agente_pendientes') return '/tecnologia/dev-notes';
+  // EB F5 — el Ingeniero/Guardián quedó bloqueado o necesita a una persona: el aviso (canal de
+  // notificaciones existente; lo emite SGC, `tipo` que empieza por `agente_ingeniero`) abre la
+  // vista de solo lectura de agentes.
+  if (typeof n.tipo === 'string' && n.tipo.startsWith('agente_ingeniero')) return '/tecnologia/agentes';
   if (n.tipo === 'wa_recordatorio') {
     return `/compa?q=${encodeURIComponent('¿Qué me falta de los grupos?')}`;
   }

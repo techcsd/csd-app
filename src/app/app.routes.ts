@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { pinGuard } from './core/guards/pin.guard';
-import { moduleGuard, moduleAnyGuard, roleAnyGuard, submoduleGuard, moduleOrSubmoduleGuard, obraGuard, proyectosGestionGuard, flotaElevadoGuard, noConducesPrivadoGuard } from './core/guards/module.guard';
+import { moduleGuard, moduleAnyGuard, roleAnyGuard, submoduleGuard, moduleOrSubmoduleGuard, obraGuard, proyectosGestionGuard, flotaElevadoGuard, noConducesPrivadoGuard, tecnologiaGuard } from './core/guards/module.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -1108,7 +1108,7 @@ export const routes: Routes = [
     // ver `sql/2026-11-01-df2-agentes.sql` del SGC); esta ruta solo decide si se
     // pinta el tile, mismo patrón que compras-aprobar/cotizaciones de abajo.
     path: 'tecnologia/agentes',
-    canActivate: [authGuard, pinGuard],
+    canActivate: [authGuard, pinGuard, tecnologiaGuard],
     loadComponent: () => import('./pages/tecnologia/agentes/agentes').then((m) => m.AgentesPage),
   },
   {

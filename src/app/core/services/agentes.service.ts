@@ -7,6 +7,7 @@ import {
   AgenteEvento,
   AgenteHallazgo,
   AgenteInformeDiario,
+  IngenieroTarea,
 } from '../models/agentes.model';
 
 /**
@@ -23,6 +24,20 @@ export class AgentesService {
     const { data, error } = await this.supabase.client.from('agentes').select('*').order('clave');
     if (error) throw new Error(error.message);
     return (data ?? []) as Agente[];
+  }
+
+  /**
+   * EB F5 — tareas recientes del Ingeniero/Guardián (solo lectura). La RLS de la tabla es `is_admin()`:
+   * quien no es admin recibe []. Si el contrato aún no está desplegado, degrada a [].
+   */
+  async tareasIngeniero(): Promise<IngenieroTarea[]> {
+    const { data, error } = await this.supabase.client
+      .from('agente_ingeniero_tareas')
+      .select('id, titulo, estado, repo, severidad, zona_roja, pr_url, motivo, updated_at')
+      .order('updated_at', { ascending: false })
+      .limit(20);
+    if (error) return [];
+    return (data ?? []) as IngenieroTarea[];
   }
 
   /** Último evento de cada agente (estado en vivo + "última acción"). */

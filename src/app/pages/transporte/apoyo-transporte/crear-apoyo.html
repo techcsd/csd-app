@@ -131,7 +131,7 @@
       />
       <label class="capo__check">
         <input type="checkbox" [ngModel]="esDanado()" (ngModelChange)="esDanado.set($event)" />
-        <span>{{ 'Es material dañado que vuelve al almacén (cuarentena).' | t }}</span>
+        <span>{{ 'Es material dañado que vuelve del apoyo (se descarta o se devuelve al proveedor).' | t }}</span>
       </label>
       @if (esDanado()) {
         <p class="capo__hint">{{ 'Se generará un borrador de retiro para que almacén lo complete.' | t }}</p>

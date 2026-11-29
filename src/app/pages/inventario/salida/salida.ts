@@ -18,6 +18,7 @@ import { BorradorService } from '../../../core/services/borrador.service';
 import { ArticuloCat, Bodega, CartLinea, CategoriaInv } from '../../../core/models/inventario.model';
 import { ShareSheet } from '../../../shared/ui/share-sheet/share-sheet';
 import { QtyInput } from '../../../shared/ui/qty-input/qty-input';
+import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import type { ExportDoc } from '../../../core/services/export.service';
@@ -46,7 +47,7 @@ type StockInfo = { cantidad: number; unidad: string } | null;
   selector: 'app-salida',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecimalPipe, SelectorCategorias, CollapsibleSelect, ConfirmDialog, PhotoSlot, SignaturePad, WizardFooter, ShareSheet, QtyInput, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, DecimalPipe, SelectorCategorias, CollapsibleSelect, UbicacionSelect, ConfirmDialog, PhotoSlot, SignaturePad, WizardFooter, ShareSheet, QtyInput, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './salida.html',
   styleUrl: './salida.scss',
 })
@@ -86,6 +87,9 @@ export class SalidaPage implements OnDestroy {
   destinoId = signal('');
   // W8 — stock en vivo por artículo (mapa articulo_id → info) + estado de carga.
   stockMap = signal<Record<string, StockInfo>>({});
+  /** EB-09 — ubicación de origen elegida (NULL = la del almacén) y su nombre para rotular el stock. */
+  ubicacionId = signal<string | null>(null);
+  ubicacionNombre = signal<string>('');
   stockLoading = signal(false);
 
   bodegaOptions = computed(() => this.bodegas().map((b) => ({ id: b.id, label: b.nombre })));
@@ -93,7 +97,10 @@ export class SalidaPage implements OnDestroy {
     { id: '', label: this.i18n.t('Consumo en obra (sin destino)') },
     ...this.obras().map((o) => ({ id: o.id, label: o.nombre })),
   ]);
-  bodegaNombre = computed(() => this.bodegas().find((b) => b.id === this.bodegaId())?.nombre ?? this.i18n.t('el almacén'));
+  bodegaNombre = computed(() => {
+    const b = this.bodegas().find((x) => x.id === this.bodegaId())?.nombre ?? this.i18n.t('el almacén');
+    return this.ubicacionNombre() ? `${b} · ${this.ubicacionNombre()}` : b;
+  });
 
   grupos = computed<GrupoResumen[]>(() => {
     const nombre = new Map(this.categorias().map((c) => [c.id, c.nombre]));
@@ -185,7 +192,7 @@ export class SalidaPage implements OnDestroy {
     this.stockLoading.set(true);
     try {
       const entries = await Promise.all(
-        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega)] as const),
+        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega, this.ubicacionId())] as const),
       );
       this.stockMap.set(Object.fromEntries(entries));
     } finally {
@@ -272,6 +279,14 @@ export class SalidaPage implements OnDestroy {
   /** W8 — al cambiar de almacén en el resumen, re-consultar el stock. */
   setBodega(id: string): void {
     this.bodegaId.set(id);
+    this.ubicacionId.set(null); // EB-09 — la ubicación pertenece al almacén anterior
+    this.ubicacionNombre.set('');
+    void this.refreshStocks();
+  }
+
+  /** EB-09 — ubicación de origen (solo si el almacén tiene >1). */
+  setUbicacion(id: string | null): void {
+    this.ubicacionId.set(id);
     void this.refreshStocks();
   }
 
@@ -312,6 +327,7 @@ export class SalidaPage implements OnDestroy {
         }
       }
       await this.inventario.enqueueSalida({
+        ubicacionOrigenId: this.ubicacionId(),
         bodegaId: this.bodegaId(),
         proyectoId: this.destinoId() || null, // W8 — destino (obra) si se eligió
         motivo: this.notas().trim() || 'Consumo en obra',

@@ -44,11 +44,16 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-11-26';
+const RELEASED_AT = '2026-11-28';
 
-const TITULO = 'Requisiciones: ya no reaparece la anterior';
+const TITULO = 'Ubicaciones de almacén, imprimir conduce y menos avisos de GPS';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Solicitudes', d: 'Al crear una requisición nueva ya no aparece la anterior que ya habías enviado, así no se duplican.' },
+  { t: 'nuevo', m: 'Inventario', d: 'Si un almacén tiene varias ubicaciones, ahora eliges de cuál sale o a cuál entra el material (salida, entrada y conteo), y ves cuánto hay en cada una.' },
+  { t: 'nuevo', m: 'Conduces', d: 'Nuevo botón Imprimir en el conduce, junto a Compartir y Descargar PDF.' },
+  { t: 'mejora', m: 'Retiros', d: 'El material dañado ya no pasa por cuarentena: se descarta o se devuelve al proveedor.' },
+  { t: 'arreglo', m: 'Ubicación', d: 'Menos avisos repetidos de error de GPS cuando la ubicación está apagada o sin permiso.' },
+  { t: 'arreglo', m: 'Seguimiento', d: 'El mapa de seguimiento ya no falla al volver a entrar a la pantalla.' },
+  { t: 'mejora', m: 'Tecnología', d: 'Los administradores ven en la app qué hacen el Ingeniero y el Guardián (solo lectura).' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

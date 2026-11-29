@@ -17,7 +17,7 @@ import { MOTION_DIRECTIVES } from '../../../shared/motion';
 
 /**
  * BG4 — "Mis retiros": el ingeniero ve el estado de sus solicitudes de retiro
- * (pendiente / aprobada / en retiro / cuarentena / dispuesta / rechazada), mismo
+ * (pendiente / aprobada / en retiro / recibido / dispuesta / rechazada), mismo
  * patrón que "Mis requisiciones".
  */
 @Component({
