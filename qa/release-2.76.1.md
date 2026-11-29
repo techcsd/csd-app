@@ -6,4 +6,4 @@
 - Qué NO se probó: el APK de prod en el teléfono; fijar la ubicación al despachar una requisición desde la UI (hoy el despacho abre el wizard de Crear conduce con origen Bodega Central y sin precargar la ubicación); el push real del aviso del Ingeniero; GPS en segundo plano; iOS; un almacén real con subdivisiones (Odoo hoy tiene una ubicación por almacén).
 - Efectos en dev: ubicaciones de prueba creadas y borradas; 1 salida y 2 requisiciones de prueba marcadas es_prueba.
 - Resultado: OK en dev con las salvedades de arriba.
-- OK de Xaviel (2026-11-29): autorizó subir a prod esta versión.
+**OK de Xaviel** (2026-11-29): autorizó subir a prod esta versión.
