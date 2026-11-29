@@ -5979,7 +5979,6 @@
   "Nada espera tu decisión.": "Anyen pa ap tann desizyon ou.",
   "Trabajando ahora": "Ap travay kounye a",
   "Ninguna tarea en curso.": "Pa gen okenn travay k ap fèt.",
-  "Este cambio de código se decide en la web (regla 18). Aquí es solo lectura.": "Se sou wèb la yo deside chanjman kòd sa a (règ 18). Isit la se lekti sèlman.",
   "Analizando": "Ap analize",
   "Plan listo": "Plan pare",
   "Escribiendo código": "Ap ekri kòd",
@@ -5988,5 +5987,7 @@
   "En producción": "An pwodiksyon",
   "Necesita a una persona": "Bezwen yon moun",
   "Revertida": "Anile",
-  "Propuesta": "Pwopozisyon"
+  "Propuesta": "Pwopozisyon",
+  "Este cambio de código pasa por los guardianes y se decide en la web. Aquí es solo lectura.": "Chanjman kòd sa a pase nan men gadyen yo epi yo deside sou wèb la. Isit la se lekti sèlman.",
+  "La ubicación que elegiste ya no está activa en este almacén. Tu registro sigue guardado aquí, no se perdió. Avisa a Tecnología para reactivarla, o usa «Ver contenido» → Duplicar y elige otra ubicación.": "Kote ou te chwazi a pa aktif ankò nan depo sa a. Dosye ou a toujou sere isit la, anyen pa pèdi. Mande Teknoloji reaktive l, oswa itilize « Wè kontni » → Double epi chwazi yon lòt kote."
 }

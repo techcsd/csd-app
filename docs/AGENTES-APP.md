@@ -1,6 +1,11 @@
 # Agentes (Ingeniero + Guardianes) en csd-app — EA3 · F4
 
-Estado: **activo en dev** (26-nov-2026); promoción a prod activa cuando existen los secrets de `agentes-prod`.
+Estado: **activo en dev** (26-nov-2026). **Decisión de Xaviel confirmada el 28-nov-2026: la promoción de los PR de agentes es AUTOMÁTICA tanto en SGC como en csd-app** (la PWA se promueve sola como la web; sin humano). Lo único que NUNCA es automático: publicar APK/AAB y tocar tiendas (zona roja). Estado verificado 28-nov: workflow `agente-promocion.yml` presente; Environments `agentes-dev` y `agentes-prod` con sus secrets creados; las corridas hasta hoy salen `skipped` (PR que no son de agentes). **Aún no hubo una promoción real de una tarea de csd-app.**
+
+### Qué falta para que el carril sea seguro (28-nov)
+1. **Protección de ramas NO aplicada:** `main` y `dev` salen `protected:false` (GitHub API). Sin ella, `ci-agente`/`g1-determinista`/`g2-guardian` no son checks obligatorios en GitHub (la decisión G1+G2 vive solo en `decidir.mjs`). Acción de Xaviel (el bot no es admin del repo): aplicar `.github/branch-protection-dev.json` y el de `main` **añadiendo** esos 3 contextos a `required_status_checks.contexts` (hoy solo `build-prod`); mantener `required_approving_review_count: 0`.
+2. **Primera promoción real sin verificar** (reversión automática y `max_prod_por_dia` incluidos).
+3. **Límite honesto ya documentado:** sin smoke e2e en este carril; la verificación posterior es health + deployment.
 El cerebro (cola, despacho, runner, prompts, guardianes, pantalla «Cambios del Ingeniero») vive en **SGC** (PROMPT-156). Aquí solo se conecta este repo.
 Contrato y flujo completos: SGC `docs/AGENTES-INGENIERO.md` y `docs/AGENTES-INGENIERO-RUNNER.md`.
 

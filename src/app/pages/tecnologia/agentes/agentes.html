@@ -62,7 +62,7 @@
 
                 <!-- EB F5 — un PR de agente de código NO se aprueba desde la app (regla 18): solo en la web -->
                 @if (a.pr_url) {
-                  <p class="agentes__aprob-hint">{{ 'Este cambio de código se decide en la web (regla 18). Aquí es solo lectura.' | t }}</p>
+                  <p class="agentes__aprob-hint">{{ 'Este cambio de código pasa por los guardianes y se decide en la web. Aquí es solo lectura.' | t }}</p>
                 } @else {
 
                 <textarea

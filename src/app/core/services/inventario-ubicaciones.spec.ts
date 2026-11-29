@@ -131,3 +131,22 @@ describe('InventarioService.aplicarConteoFisico con ubicación (EB-09)', () => {
     expect(llamadas[0].args['p_ubicacion_id']).toBe(U2);
   });
 });
+
+// EB — el error de ubicación inactiva/ajena (check_violation 23514) tiene mensaje claro y el registro se conserva
+import { esErrorUbicacion } from '../util/outbox-categoria';
+import { outboxCategoria } from '../util/outbox-categoria';
+describe('esErrorUbicacion / categoría (EB)', () => {
+  it('reconoce el texto real del servidor (sin tilde) y variantes', () => {
+    expect(esErrorUbicacion('La ubicacion de origen no pertenece al almacen de origen del conduce o esta inactiva.')).toBe(true);
+    expect(esErrorUbicacion('La ubicacion de destino no pertenece al almacen de la entrada o esta inactiva.')).toBe(true);
+    expect(esErrorUbicacion('La ubicación está inactiva')).toBe(true);
+  });
+  it('no confunde otros errores', () => {
+    expect(esErrorUbicacion('violates check constraint foo')).toBe(false);
+    expect(esErrorUbicacion(null)).toBe(false);
+    expect(esErrorUbicacion('Solo hay 3 unidades')).toBe(false);
+  });
+  it('23514 sigue siendo «sistema»: se conserva y no ofrece Descartar', () => {
+    expect(outboxCategoria({ estado: 'error', error_kind: 'referencia', error_code: '23514', error_campo: undefined, permanente: true })).toBe('sistema');
+  });
+});
