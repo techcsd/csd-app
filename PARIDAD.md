@@ -1416,6 +1416,10 @@ empezara — nada quedó detrás de bandera por falta de backend.
 Mismo mecanismo en web y app: edge `conduce-qr` (emitir/resolver), token `<tipo>.<id>.<exp>.<firma>` (+ legado del conduce), destino `/d/:token`. App: escáner propio (nativo ML Kit / PWA BarcodeDetector+jsqr) y `app-doc-qr`; web: `ConduceQrService`. Divergencia deliberada: la app NO tiene pantalla de detalle de `solicitud_compra` (mensaje «se atiende desde la computadora»). El QR no otorga permisos: la pantalla destino y la RLS deciden.
 
 
+## Ronda EB cierre (29-nov-2026) — app 2.75.0
+- **Stock por ubicación:** web y app leen `stock_por_bodega_ubicacion`; la app lo muestra en el **detalle del artículo** (desglose + hora de la caché offline). Selector de ubicación en conduce/requisición: **solo web** hasta que SGC añada `p_ubicacion_origen_id` a los RPC de conduce/despacho.
+- **Borradores de Claude (`/borrador/:id`):** misma tabla de títulos y rutas de «editar antes de crear» que la web (11 tipos); la app ya no cae en «Borrador» genérico ni en /home.
+
 ## Ronda EB (28-nov-2026) — ubicaciones, imprimir, cuarentena, descarga, agentes
 - **Ubicaciones dentro de un almacén (EB-09):** web y app consumen el mismo contrato (`stock_por_bodega_ubicacion`, `bodega_ubicaciones`); cifra de almacén = suma de ubicaciones. App: selector en Salida/Entrada/Conteo solo con >1 ubicación; caché con hora offline. **Bloqueado en SGC:** `registrar_salida_app`/`registrar_entrada_app` sin `p_ubicacion_*`.
 - **Imprimir conduce (EB-17):** web = botón en detalle/lista/resultado; app = junto a «Descargar PDF» (nativo: hoja de compartir del sistema; PWA: diálogo de impresión).

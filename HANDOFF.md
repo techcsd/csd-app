@@ -1,12 +1,22 @@
 # HANDOFF — CSD App
 
-## 29-nov-2026 — EB continuación (decisiones de SGC) — v2.74.2 SOLO EN DEV
+## 29-nov-2026 — EB cierre del PROMPT-159 (app) — v2.75.0
 
-**En dev / En prod:** **En dev:** 2.74.2 (PRs #155–#157; APK dev publicada, `version_publicada`=2.74.2). **En prod:** sigue **2.74.0** (no se tocó; `minima` en 2.71.5). Falta OK de Xaviel para prod y la prueba de actualización in-app.
-**Hecho:** ubicación en salidas/entradas (selector solo con >1 ubicación activa, args por nombre, viaja por el outbox, stock = el de la bodega; error 23514 → mensaje claro y el registro se conserva). Probado en el Xiaomi contra dev con 2 ubicaciones de prueba (ya borradas): online, **modo avión + ubicación desactivada mientras estaba en cola**, y guard de agentes con capataz (/403). **Bug real hallado en el teléfono y corregido (2.74.2):** `enqueueEntrada` no mandaba `ubicacion_destino_id` (llegaba NULL). Spec de `flota-calculos` arreglado (fallaba de noche por UTC). Docs de promoción de agentes alineados con la decisión de Xaviel.
-**PROMPT-141 (verificado por código/edge, sin pantalla):** QR de conduce (emitir+resolver → `/conduce-recibir/<id>`), timeout GPS adaptativo, SW (auto-reparación + precache atómico), `tipo_op` IDB, canal realtime, `/reparar.html`, signIn 12 s: ya estaban hechos.
-**NO probado:** actualización in-app 2.74.0→2.74.2 (MIUI pide aceptar un aviso de riesgo para «instalar apps desconocidas»; esa aceptación es de Xaviel, se canceló), «Reintentar el envío» tras reactivar la ubicación (sin confirmar), push, GPS en segundo plano, iOS, un almacén real con subdivisiones.
-**Pendiente / de Xaviel:** (1) OK para llevar 2.74.2 a prod (o dejarla); (2) aceptar el aviso de MIUI en el teléfono para probar la actualización in-app; (3) protección de ramas (`main`/`dev` `protected:false`; añadir `ci-agente`/`g1-determinista`/`g2-guardian` a main); (4) 5 archivos ajenos sin commitear en `csd-app` (main). **Teléfono:** abrir el APK dev cambia `accelerometer_rotation` 0→1 (MIUI; la app no lo escribe; manifest fija portrait): restaurado a 0 al terminar.
+**En dev / En prod:** ver cierre al final de esta ronda (se actualiza tras publicar). Informe completo por nota y por fase: `docs/EB-APP-INFORME-NOTAS.md`.
+**Hecho:** detalle del artículo con desglose por ubicación + «cifra guardada a las HH:MM» offline; borradores de Claude con los 11 tipos de la web (mantenimiento, bitácora, equipos…) y «Editar antes de crear» a la pantalla correcta (reporte R-06 de Raykler); criterio de cifras 15/15 app=RPC=tabla web.
+**Bloqueado en SGC (nombres exactos):** `p_ubicacion_origen_id` en `crear_conduce_transportista`/`crear_conduce_simple` y en el RPC de despacho de requisición (selector en conduce/requisición); estado `pendiente_ubicacion_obra` en `odoo_sync_estado`; contrato de obra como origen/destino.
+**NO probado:** actualización in-app a 2.75.0 y APK de prod (el Xiaomi quedó bloqueado con credencial; el actualizador no cambió desde 2.74.2), push real del aviso del Ingeniero, GPS en segundo plano, iOS, almacén real con subdivisiones. UI probada en Edge headless (PC), no en teléfono.
+**Nota de proceso:** protección de ramas = decisión de Xaviel de no aplicarla por ahora.
+
+---
+
+## 29-nov-2026 — EB continuación (decisiones de SGC) — v2.74.2 PUBLICADA EN PROD
+
+**En dev / En prod:** **En dev:** 2.74.2 (PRs #155–#159; APK dev publicada). **En prod:** 2.74.2 publicada (PR #160 dev→main, `release-check` 4/4 PASS, APK en bucket prod, `publicada=true`, **`minima` sigue en 2.71.5** — verificado tras publicar; 2.74.0 despublicada; PWA por Vercel, 200). OK explícito de Xaviel (29-nov: «si, haz todo. tienes mi ok y mi --yes»).
+**Hecho:** ubicación en salidas/entradas con las RPC nuevas de SGC (selector solo con >1 ubicación activa, args por nombre, viaja por el outbox, stock = el de la bodega; error 23514 → mensaje claro y el registro se conserva en Pendientes). **Bug real hallado en el teléfono y corregido:** `enqueueEntrada` no mandaba `ubicacion_destino_id`. Spec de `flota-calculos` arreglado (fallaba de noche por UTC). Docs de promoción de agentes alineados con la decisión de Xaviel. PROMPT-141: ya estaba hecho (verificado por código/edge).
+**Probado en el Xiaomi (dev):** selector en salida y entrada con 2 ubicaciones de prueba (ya borradas), salida y entrada online con ubicación (llegan al servidor), **modo avión + ubicación desactivada mientras estaba en cola** (mensaje claro, contenido intacto), guard de agentes con capataz (/403), **actualización in-app 2.74.0-dev → 2.74.2-dev OK** (con la aceptación del aviso de riesgo de MIUI autorizada por Xaviel). `qa/release-2.74.2.md`.
+**NO probado:** el APK **de prod** (la instalación in-app de prod no se probó; solo la de dev), «Reintentar el envío» tras reactivar la ubicación (sin confirmar), push, GPS en segundo plano, iOS, un almacén real con subdivisiones (ninguno la tiene hoy: el cambio no altera el comportamiento actual).
+**Pendiente / de Xaviel:** (1) protección de ramas: **decisión de Xaviel (29-nov): no es necesario aplicarla por ahora** (`main` y `dev` siguen `protected:false`; los checks de agentes quedan sin ser obligatorios en GitHub — retomar si se activa la promoción real de csd-app); (2) 5 archivos ajenos sin commitear en `csd-app` (main): `android/*.gradle`, i18n; (3) en SGC: estado `pendiente_ubicacion_obra`, push `agente_ingeniero*`. **Teléfono:** abrir el APK dev cambia `accelerometer_rotation` 0→1 (reproducido 2 veces; MIUI; la app no lo escribe, el manifest fija portrait): restaurado a 0 y permiso de instalar apps de la app dev devuelto a default.
 
 ---
 

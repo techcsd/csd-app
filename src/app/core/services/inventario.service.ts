@@ -866,6 +866,26 @@ export class InventarioService {
   }
 
   /**
+   * EB-09 — ubicaciones activas de TODOS los almacenes en UNA consulta (agrupadas por bodega). Los almacenes sin
+   * subdivisiones no aparecen. Read-through offline; si la tabla aún no existe devuelve {}.
+   */
+  async mapaUbicaciones(): Promise<Record<string, UbicacionBodega[]>> {
+    const data = await this.catalog.refresh<UbicacionBodega[]>('bodega_ubicaciones:todas', async () => {
+      const { data, error } = await this.supabase.client
+        .from('bodega_ubicaciones')
+        .select('id, bodega_id, nombre, ruta, principal, activa')
+        .eq('activa', true)
+        .order('principal', { ascending: false })
+        .order('nombre');
+      if (error) throw new Error(error.message);
+      return (data as UbicacionBodega[]) ?? [];
+    });
+    const out: Record<string, UbicacionBodega[]> = {};
+    for (const u of data ?? []) (out[u.bodega_id] ??= []).push(u);
+    return out;
+  }
+
+  /**
    * EB-09 — stock de un artículo POR UBICACIÓN de un almacén (RPC `stock_por_bodega_ubicacion`).
    * La cifra del almacén = suma de sus ubicaciones. Sin subdivisiones, el servidor devuelve UNA
    * fila implícita con el total (idéntico a hoy). Devuelve también la hora de la consulta

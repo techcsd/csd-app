@@ -86,6 +86,13 @@
               <span class="art__stock-cant">{{ s.cantidad | number: '1.0-2' }} {{ s.unidad }}</span>
               <span class="art__stock-kardex" aria-hidden="true">📊</span>
             </button>
+            <!-- EB-09 — desglose por ubicación (solo almacenes con más de una) -->
+            @for (u of s.ubicaciones; track u.nombre) {
+              <p class="art__stock-hint">↳ {{ u.nombre }}{{ u.principal ? ' ★' : '' }}: {{ u.cantidad | number: '1.0-2' }} {{ s.unidad }}</p>
+            }
+            @if (s.cacheadaA) {
+              <p class="art__muted">{{ 'Cifra guardada a las' | t }} {{ s.cacheadaA }} · {{ 'Se actualiza al reconectar.' | t }}</p>
+            }
           }
           </div>
           <p class="art__stock-hint">{{ 'Toca un almacén para ver su histórico de movimientos.' | t }}</p>
