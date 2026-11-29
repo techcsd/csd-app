@@ -6,3 +6,4 @@
 - Qué NO se probó: la actualización in-app a 2.77.0 (el APK dev se instaló con adb); despachar desde OTRO teléfono u otro usuario (la ubicación se guarda por dispositivo; entre dispositivos necesitaría una columna en SGC); el push real del aviso del Ingeniero; GPS en segundo plano; iOS; un almacén real con subdivisiones (Odoo hoy tiene una ubicación por almacén).
 - Efectos en dev: ubicaciones de prueba creadas y borradas; 1 salida y 3 requisiciones de prueba marcadas es_prueba. La cámara del sistema devolvió una vez la foto sin adjuntarla y la cámara de la app sí funcionó (teléfono de pruebas con poca luz).
 - Resultado: probado en dev con las salvedades de arriba. Solo dev: la línea de OK de Xaviel para prod se agrega cuando él autorice subir esta versión.
+**OK de Xaviel** (2026-11-29): autorizó subir la 2.77.0 a prod.
