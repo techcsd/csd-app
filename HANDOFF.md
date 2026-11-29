@@ -1,5 +1,15 @@
 # HANDOFF — CSD App
 
+## 29-nov-2026 — EB cierre del PROMPT-159 (app) — v2.75.0
+
+**En dev / En prod:** ver cierre al final de esta ronda (se actualiza tras publicar). Informe completo por nota y por fase: `docs/EB-APP-INFORME-NOTAS.md`.
+**Hecho:** detalle del artículo con desglose por ubicación + «cifra guardada a las HH:MM» offline; borradores de Claude con los 11 tipos de la web (mantenimiento, bitácora, equipos…) y «Editar antes de crear» a la pantalla correcta (reporte R-06 de Raykler); criterio de cifras 15/15 app=RPC=tabla web.
+**Bloqueado en SGC (nombres exactos):** `p_ubicacion_origen_id` en `crear_conduce_transportista`/`crear_conduce_simple` y en el RPC de despacho de requisición (selector en conduce/requisición); estado `pendiente_ubicacion_obra` en `odoo_sync_estado`; contrato de obra como origen/destino.
+**NO probado:** actualización in-app a 2.75.0 y APK de prod (el Xiaomi quedó bloqueado con credencial; el actualizador no cambió desde 2.74.2), push real del aviso del Ingeniero, GPS en segundo plano, iOS, almacén real con subdivisiones. UI probada en Edge headless (PC), no en teléfono.
+**Nota de proceso:** protección de ramas = decisión de Xaviel de no aplicarla por ahora.
+
+---
+
 ## 29-nov-2026 — EB continuación (decisiones de SGC) — v2.74.2 PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.74.2 (PRs #155–#159; APK dev publicada). **En prod:** 2.74.2 publicada (PR #160 dev→main, `release-check` 4/4 PASS, APK en bucket prod, `publicada=true`, **`minima` sigue en 2.71.5** — verificado tras publicar; 2.74.0 despublicada; PWA por Vercel, 200). OK explícito de Xaviel (29-nov: «si, haz todo. tienes mi ok y mi --yes»).

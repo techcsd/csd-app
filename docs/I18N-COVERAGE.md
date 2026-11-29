@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8545 textos medidos en 296 pantallas)
-- Textos con t(): 8544 · sin t(): 1
+- **English: 99.98%** · **Kreyòl: 99.98%** (8554 textos medidos en 296 pantallas)
+- Textos con t(): 8553 · sin t(): 1
 - Pantallas `enforce:true`: 252 de 296
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -49,7 +49,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/bitacora/orden-trabajo | 78 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/bitacora/orden-trabajo-ficha | 40 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/bitacora/parte | 257 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/borrador | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/borrador | 31 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/buscador | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/claude | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/compa | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -75,7 +75,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/inventario | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/almacen-inventario | 26 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/almacenes | 37 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/inventario/articulo-detalle | 26 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/inventario/articulo-detalle | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/articulo-editar | 26 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/articulo-nuevo | 34 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/catalogo | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |

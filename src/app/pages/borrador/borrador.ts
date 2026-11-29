@@ -16,6 +16,15 @@ const TITULO_POR_TOOL: Record<string, string> = {
   proponer_requisicion: 'Borrador de requisición',
   proponer_conduce: 'Borrador de conduce',
   proponer_ruta: 'Borrador de ruta de transporte',
+  // EB — paridad con la web (`borrador-claude.ts`): antes la app solo conocía estos 4 tipos y un mantenimiento
+  // propuesto por Claude salía como «Borrador» genérico y «Editar» llevaba a /home (reporte de Raykler).
+  proponer_mantenimiento: 'Borrador de mantenimiento de vehículo',
+  proponer_bitacora: 'Borrador de bitácora de obra',
+  proponer_equipo_tecnologico: 'Borrador de equipo tecnológico',
+  proponer_cambio_estado_equipo: 'Cambio de situación de equipo',
+  proponer_asignacion_equipo: 'Reasignación de equipo',
+  proponer_tipo_equipo: 'Nuevo tipo de equipo',
+  proponer_equipos_tecnologicos_lote: 'Lote de equipos tecnológicos',
 };
 /** "Editar antes de crear" → el formulario normal de la app para ese tipo. Mismo
  *  honesto sin-pre-llenado que la web (las params del borrador no se traducen a
@@ -25,6 +34,13 @@ const RUTA_EDITAR_POR_TOOL: Record<string, string> = {
   proponer_requisicion: '/solicitudes/pedir',
   proponer_conduce: '/transporte/generar-conduce',
   proponer_ruta: '/transporte/rutas/crear',
+  proponer_mantenimiento: '/transporte/mantenimientos-general',
+  proponer_bitacora: '/bitacora',
+  proponer_equipo_tecnologico: '/tecnologia',
+  proponer_cambio_estado_equipo: '/tecnologia',
+  proponer_asignacion_equipo: '/tecnologia',
+  proponer_tipo_equipo: '/tecnologia',
+  proponer_equipos_tecnologicos_lote: '/tecnologia',
 };
 
 /**

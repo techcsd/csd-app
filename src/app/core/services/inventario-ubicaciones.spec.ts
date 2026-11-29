@@ -195,3 +195,33 @@ describe('enqueueSalida / enqueueEntrada llevan la ubicación en el payload (EB-
     expect((rpc.mock.calls[1] as unknown as [string, Record<string, unknown>])[1]['p_ubicacion_origen_id']).toBe(U1);
   });
 });
+
+describe('InventarioService.mapaUbicaciones (EB-09)', () => {
+  function montarMapa(filas: unknown[] | null) {
+    const catalog = { refresh: vi.fn(async (_k: string, loader: () => Promise<unknown>) => { try { return await loader(); } catch { return filas; } }), fetchedAt: vi.fn(), refreshDetailed: vi.fn() };
+    const q: Record<string, unknown> = {};
+    for (const m of ['select', 'eq', 'order']) q[m] = () => q;
+    q['then'] = (ok: (v: unknown) => unknown) => Promise.resolve({ data: filas, error: null }).then(ok);
+    TestBed.configureTestingModule({
+      providers: [
+        InventarioService,
+        { provide: SupabaseService, useValue: { client: { from: () => q, rpc: vi.fn() } } },
+        { provide: CatalogService, useValue: catalog },
+        { provide: SyncService, useValue: { register: vi.fn() } },
+      ],
+    });
+    return TestBed.inject(InventarioService);
+  }
+  const u = (id: string, bodega: string, principal = false) => ({ id, bodega_id: bodega, nombre: id, ruta: null, principal, activa: true });
+
+  it('agrupa por almacén; los almacenes sin subdivisiones no aparecen', async () => {
+    const s = montarMapa([u('a', 'B1', true), u('b', 'B1'), u('c', 'B2', true)]);
+    const m = await s.mapaUbicaciones();
+    expect(m['B1'].map((x) => x.id)).toEqual(['a', 'b']);
+    expect(m['B2']).toHaveLength(1);
+    expect(m['B3']).toBeUndefined();
+  });
+  it('sin datos (tabla ausente / offline sin caché): {} sin romper', async () => {
+    expect(await montarMapa(null).mapaUbicaciones()).toEqual({});
+  });
+});

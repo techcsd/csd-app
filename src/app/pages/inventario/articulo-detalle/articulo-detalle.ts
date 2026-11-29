@@ -15,6 +15,17 @@ import { MOTION_DIRECTIVES } from '../../../shared/motion';
 /** Z17 — detalle de un artículo: foto grande, código, categoría, propiedad,
  *  unidad y stock del almacén elegido. Se abre al tocar un artículo en
  *  existencias / salida / entrada / conduces. */
+/** EB-09 — fila de «Stock por almacén»; `ubicaciones` solo viene con >1 ubicación activa. */
+interface StockAlmacenFila {
+  bodegaId: string;
+  nombre: string;
+  cantidad: number;
+  unidad: string;
+  destacado: boolean;
+  ubicaciones: { nombre: string; cantidad: number; principal: boolean }[];
+  cacheadaA: string | null;
+}
+
 @Component({
   selector: 'app-articulo-detalle',
   standalone: true,
@@ -83,7 +94,7 @@ export class ArticuloDetallePage {
   stock = signal<{ cantidad: number; unidad: string } | null>(null);
   lightbox = signal(false);
   /** AS20 — stock por almacén (todos), para el catálogo global. */
-  stockPorAlmacen = signal<{ bodegaId: string; nombre: string; cantidad: number; unidad: string; destacado: boolean }[]>([]);
+  stockPorAlmacen = signal<StockAlmacenFila[]>([]);
   cargandoStock = signal(false);
 
   // AU12 — apodos del artículo (gestión para admin/inventario).
@@ -195,12 +206,26 @@ export class ArticuloDetallePage {
   ): Promise<void> {
     this.cargandoStock.set(true);
     try {
+      // EB-09 — un almacén con >1 ubicación muestra además su desglose; la cifra del almacén = suma de sus ubicaciones.
+      const mapa = await this.inventario.mapaUbicaciones().catch(() => ({}) as Record<string, never[]>);
       const filas = await Promise.all(
-        bodegas.map(async (b) => {
+        bodegas.map(async (b): Promise<StockAlmacenFila | null> => {
           const s = await this.inventario.stockArticuloBodega(articuloId, b.id);
-          return s
-            ? { bodegaId: b.id, nombre: b.nombre, cantidad: s.cantidad, unidad: s.unidad || unidadArt || '', destacado: b.id === bodegaCtx }
-            : null;
+          const subdividido = (mapa[b.id]?.length ?? 0) > 1;
+          const u = subdividido ? await this.inventario.stockPorUbicacion(articuloId, b.id) : null;
+          // Offline: sin cifra clásica, el total sale de la caché de ubicaciones (con su hora).
+          const cantidad = s ? s.cantidad : u ? u.total : null;
+          if (cantidad === null) return null;
+          return {
+            bodegaId: b.id,
+            nombre: b.nombre,
+            cantidad,
+            unidad: s?.unidad || unidadArt || '',
+            destacado: b.id === bodegaCtx,
+            ubicaciones: u ? u.filas.map((f) => ({ nombre: f.nombre, cantidad: f.cantidad, principal: f.principal })) : [],
+            // Solo si la cifra viene de CACHÉ se rotula la hora: nunca un total viejo como si fuera actual.
+            cacheadaA: u?.desdeCache && u.at ? new Date(u.at).toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' }) : null,
+          };
         }),
       );
       const list = filas.filter((f): f is NonNullable<typeof f> => f !== null);
