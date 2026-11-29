@@ -8,3 +8,5 @@
 - Efectos en dev: ubicaciones de prueba creadas y **borradas**; 1 conduce de prueba marcado `es_prueba`; la tarea del Ingeniero revertida a `analizando` (su `motivo` original no se guardó antes del cambio: estaba vacío al forzarla y se dejó NULL).
 - Resultado: OK con las salvedades de arriba. **Solo dev** hasta que Xaviel dé el OK a prod.
 - Fecha: 2026-11-29
+
+**OK de Xaviel** (2026-11-29): autorizó subir la 2.76.0 a prod: «sube a prod, tienes mi ok y mi --yes».
