@@ -1,5 +1,14 @@
 # HANDOFF — CSD App
 
+## 29-nov-2026 — EB continuación (decisiones de SGC) — v2.74.1 SOLO EN DEV
+
+**En dev / En prod:** **En dev:** 2.74.1 (PR #155; APK dev publicada, `version_publicada`=2.74.1). **En prod:** sigue 2.74.0 (no se tocó). Falta probar en teléfono y OK de Xaviel para prod.
+**Hecho:** (1) Ubicación en salidas/entradas con las RPC nuevas de SGC (`p_ubicacion_origen_id`/`p_ubicacion_destino_id`, ya en dev y prod): selector solo con >1 ubicación activa, se manda solo si hay elección, **el stock mostrado es el de la bodega**, args por nombre, la ubicación viaja en el outbox; si el servidor responde 23514 (ubicación inactiva/ajena) el registro se **conserva** (categoría `sistema`, sin Descartar) con mensaje claro y la salida «Ver contenido → Duplicar». Contrato probado en DEV con usuario real (con/sin ubicación OK, ajena → 23514). (2) Promoción de agentes: decisión de Xaviel (automática también en csd-app, PWA) reflejada en `docs/AGENTES-APP.md`, `PARIDAD.md`, `docs/EB-APP-F0.md`; workflow `agente-promocion.yml`, Environments y secrets existen. **Falta/riesgo:** `main` y `dev` NO tienen protección de ramas (`protected:false`) → `ci-agente`/`g1`/`g2` no son checks obligatorios en GitHub; el bot no es admin: lo aplica Xaviel (`.github/branch-protection-*.json`, añadiendo esos 3 contextos a main). Ninguna promoción real de csd-app se ha ejecutado aún. (3) PROMPT-141: verificado por código/edge — Confirmar conduce por QR (emitir+resolver por `conduce-qr` → `/conduce-recibir/<id>`), GPS timeout adaptativo (DM-25), SW update (auto-reparación + precache atómico), `tipo_op` en IDB (helper DU1), canal realtime (E-08 corregido en 2.74.0), `/reparar.html`, signIn con timeout 12 s (E-13 obsoleto). Spec de `flota-calculos` arreglado (fallaba de noche por UTC).
+**NO probado en teléfono (bloqueado: el Xiaomi quedó con la pantalla bloqueada con credencial, no se intentó saltar):** selector de ubicación en pantalla, Registrar entrada, guard de agentes sin rol de tecnología, modo avión/offline, push, GPS en segundo plano, iOS, actualización in-app 2.74.0→2.74.1, deep link `/d/<token>`. Las ubicaciones de prueba de dev (990001/990002, BRISAS CITY CENTER) se crearon y **se borraron**; los 3 movimientos de prueba quedaron `es_prueba`.
+**Teléfono restaurado:** rotación, stay-awake, modo avión y timeout idénticos al estado inicial. Sin cambios en `csd-app` (main): los 5 archivos ajenos siguen igual.
+
+---
+
 ## 28-nov-2026 — Ronda EB (PROMPT-159, lado app) — v2.74.0 PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.74.0 (PR #150 código EB, #151 release+fix imprimir, #152 QA; APK dev publicada, `version_publicada`=2.74.0). **En prod:** 2.74.0 publicada (PR #153 dev→main, `release-check` 4/4 PASS, APK en bucket prod, `publicada=true`, **`minima` sigue en 2.71.5** — verificado tras publicar; 2.73.4 despublicada; PWA por Vercel). OK explícito de Xaviel (28-nov: «test it then if its ok send to prod»).

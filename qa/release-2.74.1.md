@@ -1,0 +1,7 @@
+# Release 2.74.1
+- Equipo/dispositivo: ninguno en esta ronda. El Xiaomi M2101K6G quedó BLOQUEADO con credencial (keyguard) durante la sesión; Claude no intentó saltarlo. Todo lo de teléfono está pendiente.
+- Versión de origen: 2.74.0 (prod/dev). La actualización in-app 2.74.0 → 2.74.1 NO se probó.
+- Qué se probó (sin teléfono): contrato de las RPC de SGC en DEV con un usuario real de rol gerencia y parámetros por nombre: `registrar_salida_app` sin ubicación (200), con `p_ubicacion_origen_id` (200), `registrar_entrada_app` con `p_ubicacion_destino_id` (200), y una ubicación ajena (400 · 23514 «La ubicacion de origen no pertenece al almacen… o esta inactiva», que la app reconoce y traduce). Stock neto 0 (−1 −1 +2); los 3 movimientos quedaron marcados `es_prueba`. Emisión y resolución de un QR de conduce por la edge `conduce-qr` (resuelve a `/conduce-recibir/<id>`). `ng test` 125, build con guards.
+- Qué NO se probó: el selector de ubicación en pantalla (las ubicaciones de prueba 990001/990002 se crearon en DEV y se BORRARON; hay que repetirlo con teléfono), Registrar entrada en UI, guard de agentes con usuario sin rol de tecnología, modo avión/cola offline, push, GPS en segundo plano, iOS, actualización in-app desde 2.74.0, deep link `/d/<token>` en el teléfono.
+- Resultado: sin verificar en dispositivo. Publicada SOLO en dev (2.74.1). NO va a prod hasta probar en teléfono.
+- Fecha: 2026-11-29
