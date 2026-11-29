@@ -1,5 +1,14 @@
 # HANDOFF — CSD App
 
+## 29-nov-2026 — EB contrato de ubicación de SGC (conduce/requisición) — v2.76.0 SOLO EN DEV
+
+**En dev / En prod:** **En dev:** 2.76.0 (APK dev publicada). **En prod:** sigue **2.75.0**. Falta OK de Xaviel para prod.
+**Contrato de SGC (respuesta 29-nov):** NO hay parámetro nuevo en `crear_conduce_*`; se llama `sgc.conduce_fijar_ubicacion_origen(p_salida_id, p_ubicacion_id)` DESPUÉS de crear el conduce o aprobar la requisición (SECURITY INVOKER; 23514 si ajena/inactiva/ya publicado en Odoo; P0002/42501; NULL limpia). **Hecho:** paso encadenado en los handlers `conduce_simple` y `conduce_transportista` (outbox; la ubicación viaja en el payload), selector en **Crear conduce** y en **Aprobar y despachar** (`aprobar_requisicion` devuelve la salida → se fija; si fijar falla la aprobación NO se pierde y se avisa). P0002 llega como HTTP 500: se trata como permanente (no reintento infinito). **Obra como origen:** se elige el almacén de la obra en el selector de origen (ya ofrece todas las bodegas; sin cambio). `pendiente_ubicacion_obra` NO lo emite SGC (decisión suya).
+**Probado:** contrato real en dev (fijar/idempotente/23514/P0002/NULL), selectores en Edge headless, **aviso del Ingeniero de punta a punta en dev** (tarea→necesita_humano→9 notificaciones→tocar el aviso→/tecnologia/agentes; revertido), `ng test` 142, build con guards. **NO probado:** en teléfono (bloqueado con credencial), aprobar una requisición CON ubicación en la UI, el **push** (el APK dev no trae FCM; no se prueba en prod), actualización in-app a 2.76.0, APK de prod, GPS en segundo plano, iOS, almacén real con subdivisiones.
+**Pendiente / de Xaviel:** OK para llevar 2.76.0 a prod; desbloquear el teléfono para probar la actualización in-app y las pantallas en dispositivo. Nada pendiente de SGC (su respuesta cierra los contratos).
+
+---
+
 ## 29-nov-2026 — EB cierre del PROMPT-159 (app) — v2.75.0
 
 **En dev / En prod:** **En dev:** 2.75.0 (PRs #163/#164; APK dev publicada). **En prod:** 2.75.0 publicada (PR #165 dev→main, `release-check` 4/4, APK en bucket prod, `publicada=true`, **`minima` sigue en 2.71.5** — verificado; 2.74.2 despublicada; PWA 200). OK de Xaviel (29-nov, autónomo). Nota: el gate de `apk:publish` rechazó la 1ª línea de OK por contener «pendiente» (el validador la toma como negación); se reformuló y se publicó con `publicar-version.mjs`. **Probado en teléfono:** actualización in-app 2.74.2-dev → 2.75.0-dev OK; las 2 pantallas nuevas **también en el teléfono** (29-nov 23:08): detalle del artículo con desglose por ubicación + «Cifra guardada a las HH:MM» en modo avión, y `/borrador/:id` de mantenimiento con «Editar antes de crear» → Mantenimientos (R-06 de Raykler). Informe completo por nota y por fase: `docs/EB-APP-INFORME-NOTAS.md`.
