@@ -46,11 +46,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-29';
 
-const TITULO = 'Ubicación en salidas y entradas, con aviso claro si se inactiva';
+const TITULO = 'Entradas con ubicación de almacén: ahora sí viaja al sistema';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Inventario', d: 'En salida y entrada de material, si el almacén tiene varias ubicaciones eliges cuál; el registro la envía al sistema (el stock que ves sigue siendo el del almacén).' },
-  { t: 'mejora', m: 'Pendientes', d: 'Si la ubicación que elegiste se desactiva mientras tu registro esperaba señal, ahora lo dice claro y el registro se conserva (puedes duplicarlo y elegir otra).' },
-  { t: 'mejora', m: 'Tecnología', d: 'Aviso más claro en la vista de agentes: los cambios de código se deciden en la web.' },
+  { t: 'arreglo', m: 'Inventario', d: 'Al registrar una entrada de material en un almacén con varias ubicaciones, la ubicación que elegías no llegaba al sistema; ahora sí se guarda.' },
+  { t: 'nuevo', m: 'Inventario', d: 'En salida y entrada de material, si el almacén tiene varias ubicaciones eliges cuál; el stock que ves sigue siendo el del almacén.' },
+  { t: 'mejora', m: 'Pendientes', d: 'Si la ubicación que elegiste se desactiva mientras tu registro esperaba señal, lo dice claro y el registro se conserva.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
