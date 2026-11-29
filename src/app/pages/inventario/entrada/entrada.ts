@@ -211,8 +211,7 @@ export class EntradaPage implements OnDestroy {
   /** EB-09 — ubicación de destino (recepción libre; solo si el almacén tiene >1). */
   ubicacionId = signal<string | null>(null);
   setUbicacion(id: string | null): void {
-    this.ubicacionId.set(id);
-    void this.refreshStocks();
+    this.ubicacionId.set(id); // el stock mostrado sigue siendo el de la bodega
   }
   async refreshStocks(): Promise<void> {
     const bodega = this.bodegaId();
@@ -224,7 +223,7 @@ export class EntradaPage implements OnDestroy {
     this.stockLoading.set(true);
     try {
       const entries = await Promise.all(
-        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega, this.ubicacionId())] as const),
+        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega)] as const),
       );
       this.stockMap.set(Object.fromEntries(entries));
     } finally {

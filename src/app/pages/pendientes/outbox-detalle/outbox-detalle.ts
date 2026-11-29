@@ -18,6 +18,8 @@ import {
   outboxCategoria,
   categoriaPill,
   MENSAJE_SISTEMA,
+  MENSAJE_UBICACION,
+  esErrorUbicacion,
   AVISO_PERDIDA_SISTEMA,
   OutboxCategoria,
 } from '../../../core/util/outbox-categoria';
@@ -96,7 +98,7 @@ export class OutboxDetallePage {
     return c ? categoriaPill(c) : null;
   }
   mensaje(): string {
-    if (this.esSistema()) return MENSAJE_SISTEMA;
+    if (this.esSistema()) return esErrorUbicacion(this.op()?.error_msg) ? MENSAJE_UBICACION : MENSAJE_SISTEMA;
     // BS2 — un rechazo de negocio ({campo,motivo}) ya es amable y pasa intacto; un
     // crudo inesperado se traduce para que el trabajador no vea jerga de BD.
     return this.op()?.error_msg ? humanizeError(this.op()!.error_msg).mensaje : '';

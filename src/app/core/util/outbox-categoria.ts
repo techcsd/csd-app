@@ -68,6 +68,17 @@ export function outboxCategoria(op: FalloOp): OutboxCategoria {
  * negocio existe; lo que falla es la configuración del servidor. Reemplaza el
  * texto viejo "No tienes permiso para enviar esto. Contacta a un administrador".
  */
+/**
+ * EB — el servidor (check_violation 23514) rechaza una salida/entrada cuya UBICACIÓN ya no pertenece al
+ * almacén o se inactivó mientras estaba en cola. Sigue siendo categoría 'sistema' (se CONSERVA, sin
+ * Descartar), pero con un mensaje claro en vez del genérico.
+ */
+export function esErrorUbicacion(msg: string | null | undefined): boolean {
+  return !!msg && /ubicaci[oó]n/i.test(msg) && /(no pertenece|inactiva)/i.test(msg);
+}
+export const MENSAJE_UBICACION =
+  'La ubicación que elegiste ya no está activa en este almacén. Tu registro sigue guardado aquí, no se perdió. Avisa a Tecnología para reactivarla, o usa «Ver contenido» → Duplicar y elige otra ubicación.';
+
 export const MENSAJE_SISTEMA =
   'Esto es un problema del sistema — ya quedó reportado a Tecnología. Podrás reintentarlo cuando se publique la corrección. Tu información sigue guardada aquí.';
 

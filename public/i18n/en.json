@@ -6117,7 +6117,6 @@
   "Nada espera tu decisión.": "Nothing is waiting for your decision.",
   "Trabajando ahora": "Working now",
   "Ninguna tarea en curso.": "No task in progress.",
-  "Este cambio de código se decide en la web (regla 18). Aquí es solo lectura.": "This code change is decided on the web (rule 18). Here it is read-only.",
   "Analizando": "Analyzing",
   "Plan listo": "Plan ready",
   "Escribiendo código": "Writing code",
@@ -6126,5 +6125,7 @@
   "En producción": "In production",
   "Necesita a una persona": "Needs a person",
   "Revertida": "Reverted",
-  "Propuesta": "Proposal"
+  "Propuesta": "Proposal",
+  "Este cambio de código pasa por los guardianes y se decide en la web. Aquí es solo lectura.": "This code change goes through the guardians and is decided on the web. Here it is read-only.",
+  "La ubicación que elegiste ya no está activa en este almacén. Tu registro sigue guardado aquí, no se perdió. Avisa a Tecnología para reactivarla, o usa «Ver contenido» → Duplicar y elige otra ubicación.": "The location you chose is no longer active in this warehouse. Your record is still saved here, nothing was lost. Ask Technology to reactivate it, or use “View content” → Duplicate and choose another location."
 }

@@ -68,7 +68,9 @@ describe('estadoLicencia', () => {
   const iso = (offsetDays: number) => {
     const d = new Date();
     d.setDate(d.getDate() + offsetDays);
-    return d.toISOString().slice(0, 10);
+    // Fecha LOCAL (no UTC): con toISOString() el spec fallaba cada noche (>= 20:00 en UTC-4).
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
   };
   it('vencida when past', () => expect(estadoLicencia(iso(-1))).toBe('vencida'));
   it('por_vencer within 30 days', () => expect(estadoLicencia(iso(10))).toBe('por_vencer'));
