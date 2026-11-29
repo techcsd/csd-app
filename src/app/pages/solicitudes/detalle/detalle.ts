@@ -9,6 +9,7 @@ import { CollapsibleSelect } from '../../../shared/ui/collapsible-select/collaps
 import { QtyInput } from '../../../shared/ui/qty-input/qty-input';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { ArticuloPicker } from '../../../shared/ui/articulo-picker/articulo-picker';
+import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { SolicitudesService } from '../../../core/services/solicitudes.service';
@@ -55,7 +56,7 @@ interface EditItem {
   selector: 'app-requisicion-detalle',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, CollapsibleSelect, QtyInput, ConfirmDialog, ArticuloPicker, DocQr, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, Skeleton, CollapsibleSelect, UbicacionSelect, QtyInput, ConfirmDialog, ArticuloPicker, DocQr, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './detalle.html',
   styleUrl: './detalle.scss',
 })
@@ -96,6 +97,8 @@ export class RequisicionDetallePage {
   coberturas = signal<RequisicionCobertura[]>([]);
   bodegas = signal<Bodega[]>([]);
   bodegaId = signal('');
+  /** EB-09 — ubicación de origen del conduce (solo si el almacén tiene >1). */
+  ubicacionId = signal<string | null>(null);
   responsable = signal('');
   observaciones = signal('');
   rechazoNota = signal('');
@@ -384,9 +387,10 @@ export class RequisicionDetallePage {
     }
     this.procesando.set(true);
     try {
-      await this.service.aprobarRequisicion({
+      const res = await this.service.aprobarRequisicion({
         id: r.id,
         bodegaId: this.bodegaId(),
+        ubicacionOrigenId: this.ubicacionId(),
         fecha: this.hoy(),
         responsable: this.responsable().trim() || null,
         observaciones: this.observaciones().trim() || null,
@@ -399,6 +403,10 @@ export class RequisicionDetallePage {
         })),
       });
       this.toast.success(this.i18n.t('Requisición aprobada. Se despachó lo disponible; el faltante generó una compra.'));
+      if (res.errorUbicacion) {
+        // La aprobación ya quedó hecha; solo la ubicación no se pudo fijar (inactiva, ajena o el conduce ya se publicó).
+        this.toast.error(this.i18n.t('La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.'));
+      }
       this.motion.momento('aprobado'); // CL2 F4 — aprobación de requisición
       this.modo.set('none');
       await this.refrescar();

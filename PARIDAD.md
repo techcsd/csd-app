@@ -1416,6 +1416,10 @@ empezara — nada quedó detrás de bandera por falta de backend.
 Mismo mecanismo en web y app: edge `conduce-qr` (emitir/resolver), token `<tipo>.<id>.<exp>.<firma>` (+ legado del conduce), destino `/d/:token`. App: escáner propio (nativo ML Kit / PWA BarcodeDetector+jsqr) y `app-doc-qr`; web: `ConduceQrService`. Divergencia deliberada: la app NO tiene pantalla de detalle de `solicitud_compra` (mensaje «se atiende desde la computadora»). El QR no otorga permisos: la pantalla destino y la RLS deciden.
 
 
+## Ronda EB contrato de ubicación (29-nov-2026) — app 2.76.0
+- **Ubicación de origen en conduce y requisición:** web y app usan el MISMO contrato `conduce_fijar_ubicacion_origen` tras crear/aprobar (no hay parámetro en `crear_conduce_*`). App: paso encadenado del outbox + selector solo con >1 ubicación; la web hace el UPDATE directo. **Obra como origen** = el almacén de la obra como bodega de origen (igual en ambas).
+- **Aviso del Ingeniero:** el trigger de SGC crea el aviso (in-app + push) y la app lo abre en Tecnología › Agentes (solo lectura). Verificado in-app en dev; el push real depende de FCM (prod).
+
 ## Ronda EB cierre (29-nov-2026) — app 2.75.0
 - **Stock por ubicación:** web y app leen `stock_por_bodega_ubicacion`; la app lo muestra en el **detalle del artículo** (desglose + hora de la caché offline). Selector de ubicación en conduce/requisición: **solo web** hasta que SGC añada `p_ubicacion_origen_id` a los RPC de conduce/despacho.
 - **Borradores de Claude (`/borrador/:id`):** misma tabla de títulos y rutas de «editar antes de crear» que la web (11 tipos); la app ya no cae en «Borrador» genérico ni en /home.

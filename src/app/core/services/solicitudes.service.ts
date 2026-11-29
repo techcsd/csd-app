@@ -353,8 +353,10 @@ export class SolicitudesService {
     responsable?: string | null;
     observaciones?: string | null;
     items: { articulo_id: string | null; descripcion: string; cantidad: number; unidad: string | null; talla: string | null }[];
-  }): Promise<void> {
-    const { error } = await this.supabase.client.rpc('aprobar_requisicion', {
+    /** EB-09 — ubicación de ORIGEN del conduce que genera (solo si el almacén tiene >1). */
+    ubicacionOrigenId?: string | null;
+  }): Promise<{ errorUbicacion: string | null }> {
+    const { data, error } = await this.supabase.client.rpc('aprobar_requisicion', {
       p_solicitud_id: input.id,
       p_bodega_id: input.bodegaId,
       p_fecha: input.fecha,
@@ -363,6 +365,16 @@ export class SolicitudesService {
       p_items: input.items,
     });
     if (error) throw new Error(error.message);
+    // EB-09 — `aprobar_requisicion` devuelve el id de la salida (uuid; null si no despachó nada). La ubicación se
+    // fija DESPUÉS con `conduce_fijar_ubicacion_origen` (así lo hace la web). Si esto falla la aprobación YA ocurrió:
+    // no se lanza (no es «no se pudo aprobar»); se devuelve el motivo para avisar con claridad.
+    const salidaId = typeof data === 'string' ? data : null;
+    if (!input.ubicacionOrigenId || !salidaId) return { errorUbicacion: null };
+    const { error: eU } = await this.supabase.client.rpc('conduce_fijar_ubicacion_origen', {
+      p_salida_id: salidaId,
+      p_ubicacion_id: input.ubicacionOrigenId,
+    });
+    return { errorUbicacion: eU ? eU.message : null };
   }
 
   /** AS7 — rechaza una requisición con una nota (RPC `rechazar_solicitud_material`). Online. */
