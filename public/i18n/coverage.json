@@ -1,8 +1,8 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8555,
-  "conT": 8554,
+  "literales": 8556,
+  "conT": 8555,
   "sinT": 1,
   "pantallas": 296,
   "byScreen": {
@@ -1063,7 +1063,7 @@
       "ht": 100
     },
     "pages/solicitudes/detalle": {
-      "conT": 129,
+      "conT": 130,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

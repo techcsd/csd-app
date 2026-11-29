@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8555 textos medidos en 296 pantallas)
-- Textos con t(): 8554 · sin t(): 1
+- **English: 99.98%** · **Kreyòl: 99.98%** (8556 textos medidos en 296 pantallas)
+- Textos con t(): 8555 · sin t(): 1
 - Pantallas `enforce:true`: 252 de 296
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -134,7 +134,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/rrhh/empleados | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/bandeja | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/solicitudes/detalle | 129 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/solicitudes/detalle | 130 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/mis | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/pedir | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/soporte | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |

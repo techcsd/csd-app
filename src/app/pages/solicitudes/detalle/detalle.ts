@@ -407,6 +407,9 @@ export class RequisicionDetallePage {
         // La aprobación ya quedó hecha; solo la ubicación no se pudo fijar (inactiva, ajena o el conduce ya se publicó).
         this.toast.error(this.i18n.t('La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.'));
       }
+      if (res.ubicacionPendiente) {
+        this.toast.show(this.i18n.t('La ubicación de origen se elige al despachar: queda en Por despachar.'), 'info', 6000);
+      }
       this.motion.momento('aprobado'); // CL2 F4 — aprobación de requisición
       this.modo.set('none');
       await this.refrescar();

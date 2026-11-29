@@ -46,11 +46,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-29';
 
-const TITULO = 'Ubicación de origen en conduces y requisiciones';
+const TITULO = 'Aviso claro de la ubicación al aprobar una requisición';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Transporte', d: 'Al crear un conduce, si el almacén de origen tiene varias ubicaciones eliges de cuál sale el material.' },
-  { t: 'nuevo', m: 'Solicitudes', d: 'Al aprobar y despachar una requisición, si el almacén tiene varias ubicaciones eliges de cuál se despacha.' },
-  { t: 'mejora', m: 'Pendientes', d: 'Si la ubicación elegida ya no está activa, el aviso es claro y el registro se conserva en Pendientes.' },
+  { t: 'arreglo', m: 'Solicitudes', d: 'Si eliges una ubicación al aprobar una requisición que queda por despachar, la app te avisa que se elige al despachar en vez de ignorarla.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

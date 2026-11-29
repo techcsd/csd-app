@@ -355,7 +355,7 @@ export class SolicitudesService {
     items: { articulo_id: string | null; descripcion: string; cantidad: number; unidad: string | null; talla: string | null }[];
     /** EB-09 — ubicación de ORIGEN del conduce que genera (solo si el almacén tiene >1). */
     ubicacionOrigenId?: string | null;
-  }): Promise<{ errorUbicacion: string | null }> {
+  }): Promise<{ errorUbicacion: string | null; ubicacionPendiente: boolean }> {
     const { data, error } = await this.supabase.client.rpc('aprobar_requisicion', {
       p_solicitud_id: input.id,
       p_bodega_id: input.bodegaId,
@@ -369,12 +369,15 @@ export class SolicitudesService {
     // fija DESPUÉS con `conduce_fijar_ubicacion_origen` (así lo hace la web). Si esto falla la aprobación YA ocurrió:
     // no se lanza (no es «no se pudo aprobar»); se devuelve el motivo para avisar con claridad.
     const salidaId = typeof data === 'string' ? data : null;
-    if (!input.ubicacionOrigenId || !salidaId) return { errorUbicacion: null };
+    if (!input.ubicacionOrigenId) return { errorUbicacion: null, ubicacionPendiente: false };
+    // Sin salida (la requisición quedó «Por despachar»: el conduce se crea después, al despachar) la ubicación elegida
+    // aquí NO se puede fijar. Se avisa en vez de descartarla en silencio; se elige de nuevo en el conduce de despacho.
+    if (!salidaId) return { errorUbicacion: null, ubicacionPendiente: true };
     const { error: eU } = await this.supabase.client.rpc('conduce_fijar_ubicacion_origen', {
       p_salida_id: salidaId,
       p_ubicacion_id: input.ubicacionOrigenId,
     });
-    return { errorUbicacion: eU ? eU.message : null };
+    return { errorUbicacion: eU ? eU.message : null, ubicacionPendiente: false };
   }
 
   /** AS7 — rechaza una requisición con una nota (RPC `rechazar_solicitud_material`). Online. */
