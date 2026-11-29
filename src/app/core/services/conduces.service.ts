@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
 import { LocalStore } from './local-store.service';
-import { throwSyncError, SyncService } from '../sync/sync.service';
+import { PermanentSyncError, throwSyncError, SyncService } from '../sync/sync.service';
 import { AudioNotasService, AudioNotaMeta, AUDIO_BUCKET_FLOTA } from './audio-notas.service';
 import { AyudanteService } from './ayudante.service';
 import { Conduce, RutaHoy } from '../models/transporte.model';
@@ -67,6 +67,8 @@ export interface RutaCaptura {
 /** AE — el chofer GENERA un conduce (salida de material) desde una bodega hacia
  *  una obra. Valida stock en el servidor (crear_conduce_transportista). */
 export interface ConduceTransportistaCaptura {
+  /** EB-09 — ubicación de ORIGEN (sub-almacén). NULL = la del almacén. Se fija DESPUÉS de crear (conduce_fijar_ubicacion_origen). */
+  ubicacionOrigenId?: string | null;
   /** null = origen "Otros" (movimiento sin almacén de stock). */
   bodegaId: string | null;
   proyectoId: string | null;
@@ -97,6 +99,8 @@ export interface ConduceTransportistaCaptura {
  * sella ambas firmas server-side. Offline-safe por outbox.
  */
 export interface ConduceSimpleCaptura {
+  /** EB-09 — ubicación de ORIGEN (sub-almacén). NULL = la del almacén. Se fija DESPUÉS de crear (conduce_fijar_ubicacion_origen). */
+  ubicacionOrigenId?: string | null;
   /** null = origen "Otros" (movimiento sin almacén de stock). */
   bodegaId: string | null;
   proyectoId: string | null;
@@ -1320,6 +1324,7 @@ export class ConducesService {
         vehiculo_id: input.vehiculoId ?? null,
         ruta_id: input.rutaId ?? null,
         items: input.items,
+        ubicacion_origen_id: input.ubicacionOrigenId ?? null, // EB-09
         emisor_nombre: input.emisorNombre ?? null,
         emisor_es_otro: input.emisorEsOtro ?? false, // AH4
         transportista_nombre: input.transportistaNombre ?? null, // AH4
@@ -1362,6 +1367,7 @@ export class ConducesService {
         observaciones: input.observaciones,
         vehiculo_id: input.vehiculoId ?? null,
         items: input.items,
+        ubicacion_origen_id: input.ubicacionOrigenId ?? null, // EB-09
         despachante_nombre: input.despachanteNombre ?? null,
         despachante_usuario_id: input.despachanteUsuarioId ?? null,
         despachante_empleado_id: input.despachanteEmpleadoId ?? null,
@@ -2426,6 +2432,29 @@ export class ConducesService {
    * fallo posterior), no vuelve a insertarlos ni a re-alertar.
    */
   /** AT4 — si el conduce se creó con ayudante, súmale la actividad (best-effort). */
+  /**
+   * EB-09 — fija la ubicación de ORIGEN del conduce ya creado (contrato de SGC `conduce_fijar_ubicacion_origen`,
+   * SECURITY INVOKER: RLS del usuario + trigger misma bodega/activa → 23514). Paso encadenado del outbox:
+   * idempotente (mismo valor), y si falla el reintento vuelve a correr la creación (idempotente por p_id).
+   * Sin ubicación elegida no se llama (comportamiento de siempre).
+   */
+  private async fijarUbicacionOrigen(payload: Record<string, unknown>, salidaId: string): Promise<void> {
+    const ubic = payload['ubicacion_origen_id'] as string | null | undefined;
+    if (!ubic) return;
+    const { error } = await this.supabase.client.rpc('conduce_fijar_ubicacion_origen', {
+      p_salida_id: salidaId,
+      p_ubicacion_id: ubic,
+    });
+    if (error) {
+      // P0002 = «Conduce no encontrado o sin acceso»: llega como HTTP 500 y throwSyncError lo tomaría por transitorio
+      // (reintento infinito). Es determinista → permanente (el registro se conserva como «sistema», sin Descartar).
+      if (String(error.code ?? '') === 'P0002') {
+        throw new PermanentSyncError(error.message ?? 'Conduce no encontrado o sin acceso', 'no-encontrado', undefined, undefined, 'P0002');
+      }
+      throwSyncError(error);
+    }
+  }
+
   private async marcarAyudanteConduce(payload: Record<string, unknown>, salidaId: string): Promise<void> {
     const ayudanteId = payload['ayudante_id'] as string | null | undefined;
     if (ayudanteId && salidaId) await this.ayudantes.marcar('conduce', salidaId, ayudanteId);
@@ -2707,6 +2736,7 @@ export class ConducesService {
         p_items: payload['items'],
       });
       if (error) throwSyncError(error);
+      await this.fijarUbicacionOrigen(payload, salidaId); // EB-09
       await this.marcarAyudanteConduce(payload, salidaId); // AT4
       // AF23.3 — sella la firma del emisor (quien entrega) al emitir. Idempotente
       // por (salida_id, rol). Best-effort verificado: el outbox reintenta si falla.
@@ -2777,6 +2807,7 @@ export class ConducesService {
         p_destino_almacen_id: payload['destino_almacen_id'] ?? null, // AL10 (15-arg)
       });
       if (error) throwSyncError(error);
+      await this.fijarUbicacionOrigen(payload, salidaId); // EB-09
       await this.marcarAyudanteConduce(payload, salidaId); // AT4
       await this.dirigirReceptor(payload, salidaId); // AT16
       // AG15 — enlaza la tarea vinculada (idempotente; se autocompleta al entregar).

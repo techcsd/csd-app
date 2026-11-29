@@ -41,6 +41,8 @@
           @if (origenTipo() === 'almacen') {
             <div class="gconduce__mt">
               <app-collapsible-select [label]="'Almacén de origen' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" [searchable]="true" [searchPlaceholder]="'Buscar almacén…' | t" (picked)="bodegaId.set($event)" />
+              <!-- EB-09 — ubicación de origen (solo si el almacén tiene más de una; incluye almacenes de obra) -->
+              <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación de origen" [selectedId]="ubicacionId()" (picked)="ubicacionId.set($event)" />
             </div>
           } @else if (origenTipo() === 'ferreteria') {
             @if (ferreteriaOptions().length) {

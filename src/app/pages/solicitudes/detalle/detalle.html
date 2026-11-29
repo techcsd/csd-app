@@ -271,6 +271,8 @@
           <p class="reqd__panel-sub">{{ 'Se despacha lo disponible del almacén; el faltante genera una solicitud de compra automáticamente.' | t }}</p>
           <label class="field-label">{{ 'Almacén de despacho' | t }}</label>
           <app-collapsible-select [label]="'Almacén' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" [searchable]="true" [searchPlaceholder]="'Buscar almacén…' | t" (picked)="onBodegaElegida($event)" />
+          <!-- EB-09 — ubicación de origen del conduce que genera (solo si el almacén tiene más de una) -->
+          <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación de origen" [selectedId]="ubicacionId()" (picked)="ubicacionId.set($event)" />
 
           @if (bodegaId()) {
             <!-- AT7 — stock por renglón del almacén elegido -->

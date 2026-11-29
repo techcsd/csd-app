@@ -46,10 +46,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-29';
 
-const TITULO = 'Stock por ubicación y borradores de Claude completos';
+const TITULO = 'Ubicación de origen en conduces y requisiciones';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Inventario', d: 'En el detalle de un artículo, si un almacén tiene varias ubicaciones ves cuánto hay en cada una; sin señal se muestra la última cifra con su hora.' },
-  { t: 'arreglo', m: 'Claude', d: 'Los borradores que prepara Claude (mantenimientos, bitácoras, equipos) ahora salen con su título y «Editar antes de crear» te lleva a la pantalla correcta, no al inicio.' },
+  { t: 'nuevo', m: 'Transporte', d: 'Al crear un conduce, si el almacén de origen tiene varias ubicaciones eliges de cuál sale el material.' },
+  { t: 'nuevo', m: 'Solicitudes', d: 'Al aprobar y despachar una requisición, si el almacén tiene varias ubicaciones eliges de cuál se despacha.' },
+  { t: 'mejora', m: 'Pendientes', d: 'Si la ubicación elegida ya no está activa, el aviso es claro y el registro se conserva en Pendientes.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

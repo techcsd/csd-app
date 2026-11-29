@@ -24,6 +24,7 @@ import { SyncService } from '../../../core/sync/sync.service';
 import { CapturedPhoto } from '../../../core/services/camera.service';
 import { InventarioService, ObraOrigen } from '../../../core/services/inventario.service';
 import { ConducesService, Despachante, AlmacenDestino, ReceptorDisponible } from '../../../core/services/conduces.service';
+import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { VehiculosService } from '../../../core/services/vehiculos.service';
@@ -84,7 +85,7 @@ interface ConduceDraft {
   selector: 'app-generar-conduce',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, DecimalPipe, CollapsibleSelect, OptionButton, WizardFooter, StepBar, ArticuloPicker, QtyInput, ConfirmDialog, BigConfirm, PhotoSlot, SignaturePad, DraftBanner, AyudantePicker, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, DecimalPipe, CollapsibleSelect, UbicacionSelect, OptionButton, WizardFooter, StepBar, ArticuloPicker, QtyInput, ConfirmDialog, BigConfirm, PhotoSlot, SignaturePad, DraftBanner, AyudantePicker, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './generar-conduce.html',
   styleUrl: './generar-conduce.scss',
 })
@@ -140,6 +141,8 @@ export class GenerarConducePage implements OnDestroy {
   origenTipo = signal<OrigenTipo>('almacen');
 
   bodegas = signal<Bodega[]>([]);
+  /** EB-09 — ubicación de origen (solo origen almacén con >1 ubicación). Se fija tras crear el conduce. */
+  ubicacionId = signal<string | null>(null);
   bodegaId = signal(''); // almacén origen (almacen) / almacén destino (ferretería)
   obras = signal<ObraOrigen[]>([]);
   obraId = signal('');
@@ -1133,6 +1136,7 @@ export class GenerarConducePage implements OnDestroy {
       // AI2 — conduce simplificado: despachante + foto de recepción + firmas
       // (chofer transportista + despachante emisor) en un solo RPC.
       const nid = await this.conduces.crearConduceSimple({
+        ubicacionOrigenId: this.origenTipo() === 'almacen' ? this.ubicacionId() : null, // EB-09
         bodegaId: this.bodegaId(),
         proyectoId: this.destinoTipo() === 'obra' ? this.obraId() : null,
         destinoAlmacenId: this.destinoTipo() === 'almacen' ? this.almacenId() : null, // AL10
