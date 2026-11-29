@@ -1422,7 +1422,7 @@ Mismo mecanismo en web y app: edge `conduce-qr` (emitir/resolver), token `<tipo>
 - **Obra como ubicación / «pendiente de ubicación de obra» (EB-12/13):** la app muestra el estado cuando SGC lo emita; no crea ubicaciones (eso lo hace Chai en Odoo).
 - **Cuarentena (EB-14):** retirada de la app; web/SGC la deprecan sin DROP (`inventario_cuarentena_activa=false`).
 - **Descarga de foto (nota 10):** defecto solo de la web (`Lightbox` con `<a download>` cross-origin). **No aplica a la app**: `photo-viewer` no tiene botón de descarga.
-- **Agentes de código:** gestión = Oficina 3D solo web (admin); app = solo lectura + guard de ruta + sin aprobar PR. Divergencia sobre auto-promoción: ver HANDOFF 28-nov.
+- **Agentes de código:** gestión = Oficina 3D solo web (admin); app = solo lectura + guard de ruta + sin aprobar PR. **Sin divergencia** (decisión de Xaviel 28-nov): la promoción de la PWA es automática en web y app; solo APK/AAB/tiendas son manuales.
 
 ## Ronda EA (24-nov-2026) — Proveedores de Tecnología, Dev notes, agentes
 - **Proveedores de Tecnología (EA1):** web = módulo completo (alta/edición, contactos, trabajos, facturas, IA de facturas); **app = solo lectura + contacto** (DEFAULT EA-09): lista con buscador único (RPC `buscar_tec_proveedores`), ficha Resumen/Contactos/Trabajos/Facturas, Llamar/WhatsApp/Correo. Divergencia deliberada: sin alta/edición en la app («Edita en la web»). Offline: solo la última lista (se filtra local por nombre/servicio/etiqueta/contacto; las palabras de trabajos/cotizaciones solo buscan en línea). Permiso `tecnologia.proveedores` (Tecnología opera; Compras y admin solo ven).

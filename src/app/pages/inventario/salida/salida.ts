@@ -87,9 +87,8 @@ export class SalidaPage implements OnDestroy {
   destinoId = signal('');
   // W8 — stock en vivo por artículo (mapa articulo_id → info) + estado de carga.
   stockMap = signal<Record<string, StockInfo>>({});
-  /** EB-09 — ubicación de origen elegida (NULL = la del almacén) y su nombre para rotular el stock. */
+  /** EB-09 — ubicación de origen elegida (NULL = la del almacén). Solo viaja en el envío. */
   ubicacionId = signal<string | null>(null);
-  ubicacionNombre = signal<string>('');
   stockLoading = signal(false);
 
   bodegaOptions = computed(() => this.bodegas().map((b) => ({ id: b.id, label: b.nombre })));
@@ -97,10 +96,7 @@ export class SalidaPage implements OnDestroy {
     { id: '', label: this.i18n.t('Consumo en obra (sin destino)') },
     ...this.obras().map((o) => ({ id: o.id, label: o.nombre })),
   ]);
-  bodegaNombre = computed(() => {
-    const b = this.bodegas().find((x) => x.id === this.bodegaId())?.nombre ?? this.i18n.t('el almacén');
-    return this.ubicacionNombre() ? `${b} · ${this.ubicacionNombre()}` : b;
-  });
+  bodegaNombre = computed(() => this.bodegas().find((x) => x.id === this.bodegaId())?.nombre ?? this.i18n.t('el almacén'));
 
   grupos = computed<GrupoResumen[]>(() => {
     const nombre = new Map(this.categorias().map((c) => [c.id, c.nombre]));
@@ -192,7 +188,7 @@ export class SalidaPage implements OnDestroy {
     this.stockLoading.set(true);
     try {
       const entries = await Promise.all(
-        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega, this.ubicacionId())] as const),
+        items.map(async (l) => [l.articulo_id!, await this.inventario.stockArticuloBodega(l.articulo_id!, bodega)] as const),
       );
       this.stockMap.set(Object.fromEntries(entries));
     } finally {
@@ -280,14 +276,13 @@ export class SalidaPage implements OnDestroy {
   setBodega(id: string): void {
     this.bodegaId.set(id);
     this.ubicacionId.set(null); // EB-09 — la ubicación pertenece al almacén anterior
-    this.ubicacionNombre.set('');
     void this.refreshStocks();
   }
 
   /** EB-09 — ubicación de origen (solo si el almacén tiene >1). */
   setUbicacion(id: string | null): void {
+    // El stock mostrado sigue siendo el de la BODEGA (no por ubicación): la ubicación solo viaja en el envío.
     this.ubicacionId.set(id);
-    void this.refreshStocks();
   }
 
   async submit(): Promise<void> {

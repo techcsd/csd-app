@@ -22,6 +22,8 @@ import {
   outboxCategoria,
   categoriaPill,
   MENSAJE_SISTEMA,
+  MENSAJE_UBICACION,
+  esErrorUbicacion,
   OutboxCategoria,
 } from '../../core/util/outbox-categoria';
 import { versionAlMenos } from '../../core/util/version';
@@ -318,7 +320,7 @@ export class PendientesPage {
     // BG1 — categoría 'sistema': el mensaje NO culpa al usuario (el permiso de
     // negocio existe; el sistema estaba mal configurado). Reemplaza el texto viejo
     // "No tienes permiso para enviar esto. Contacta a un administrador".
-    if (this.esSistema(item)) return MENSAJE_SISTEMA;
+    if (this.esSistema(item)) return esErrorUbicacion(item.error_msg) ? MENSAJE_UBICACION : MENSAJE_SISTEMA;
     switch (item.error_kind) {
       case 'permiso':
         return MENSAJE_SISTEMA;

@@ -28,7 +28,7 @@ Grafo: `graphify update .` → `Built from commit: 054ff5af` (10 717 nodos). Tod
 El visor de la app es `shared/ui/photo-viewer` (`photo-viewer.html`): **no tiene botón de descarga ni `<a download>`** (solo cerrar, flechas, contador). El defecto de la nota 10 es de la web (`Lightbox`); **en la app no aplica**. Si se quisiera «guardar foto» en nativo sería función nueva, no corrección → no se hace salvo OK.
 
 ## 4. Regla 18 / protección de ramas / carril de agentes (F5.2)
-- `docs/AGENTES-APP.md`: el carril de agentes de csd-app **sí promueve la PWA a prod solo** (`agente-promocion.yml`, decisión de Xaviel 26-nov), **no** nativo/versión/offline/SW/guardianes (zona roja → quedan en dev). Esto **contradice** el texto del prompt F5.2 («no se auto-promueven»): lo reporto, no lo cambio (workflows = zona protegida).
+- (**Resuelto 28-nov:** Xaviel confirmó que la promoción automática de la PWA es lo correcto; el texto del prompt F5.2 quedó corregido.) `docs/AGENTES-APP.md`: el carril de agentes de csd-app **sí promueve la PWA a prod solo** (`agente-promocion.yml`, decisión de Xaviel 26-nov), **no** nativo/versión/offline/SW/guardianes (zona roja → quedan en dev). Esto **contradice** el texto del prompt F5.2 («no se auto-promueven»): lo reporto, no lo cambio (workflows = zona protegida).
 - `gh api …/branches/{dev,main}/protection` → **404** con mi token (`permissions: admin=false`, push=true). No puedo afirmar si hay protección; `.github/branch-protection-dev.json` es solo propuesta ("NO aplicada"). **No verificado.**
 
 ## 5. Decisiones/defaults aplicados en F0

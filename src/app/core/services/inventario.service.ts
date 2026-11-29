@@ -1166,6 +1166,8 @@ export class InventarioService {
         referencia: input.referencia,
         otro_referencia: input.otroReferencia ?? null,
         items: input.items,
+        // EB-09 — sin esto la ubicación elegida en pantalla NUNCA llegaba al servidor (bug hallado en teléfono).
+        ubicacion_destino_id: input.ubicacionDestinoId ?? null,
         capturado_en,
       },
       fotos: this.fotoOf(id, input.foto, input.firma),
