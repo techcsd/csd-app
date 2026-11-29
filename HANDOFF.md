@@ -1,5 +1,15 @@
 # HANDOFF — CSD App
 
+## 29-nov-2026 — Precarga de la ubicación al despachar una requisición — v2.77.0 PUBLICADA EN PROD
+
+**En dev / En prod:** **En dev:** 2.77.0. **En prod:** 2.77.0 (publicada=true; `minima` intacta en 2.71.5; APK 200; PWA 200).
+**Qué hace:** al aprobar una requisición con almacén + ubicación elegidos, se guardan en el dispositivo (LocalStore `req_ubic:<id>`); al despacharla (Conduce › Por despachar › Despachar) el wizard abre con almacén, ubicación, obra y material precargados y la ubicación llega a la salida vía `conduce_fijar_ubicacion_origen`. Se olvida al emitir.
+**Probado en teléfono (dev):** aprobar con BRISAS + Zona B (no la principal) → despachar → wizard de 8 pasos → salida con `ubicacion_origen_id` = Zona B (una sola).
+**Límite:** la ubicación es POR DISPOSITIVO; aprobar en un teléfono y despachar en otro (u otro usuario) no la precarga. Para que viaje haría falta una columna en SGC (p. ej. en solicitudes_material) que guarde la ubicación al aprobar; no se pidió.
+**Sin probar:** la actualización in-app a 2.77.0, el APK de prod 2.77.0 en teléfono, el push real del aviso del Ingeniero, GPS en segundo plano, iOS, un almacén real con subdivisiones (Odoo: 1 ubicación por almacén; SGC sincroniza solo con `odoo-conciliar`).
+
+---
+
 ## 29-nov-2026 — Prueba en teléfono de la ubicación + 2.76.1 — PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.76.1. **En prod:** 2.76.1 (publicada=true; `minima` intacta en 2.71.5; PWA 200).
