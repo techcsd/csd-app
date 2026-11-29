@@ -150,3 +150,48 @@ describe('esErrorUbicacion / categoría (EB)', () => {
     expect(outboxCategoria({ estado: 'error', error_kind: 'referencia', error_code: '23514', error_campo: undefined, permanente: true })).toBe('sistema');
   });
 });
+
+// EB — regresión hallada en el teléfono: la ubicación elegida debe VIAJAR en el payload del outbox (salida y entrada)
+describe('enqueueSalida / enqueueEntrada llevan la ubicación en el payload (EB-09)', () => {
+  function montarOutbox() {
+    const enqueue = vi.fn(async () => undefined);
+    const handlers: Record<string, (p: Record<string, unknown>, f: Record<string, string>) => Promise<void>> = {};
+    const rpc = vi.fn(async () => ({ data: null, error: null }));
+    TestBed.configureTestingModule({
+      providers: [
+        InventarioService,
+        { provide: SupabaseService, useValue: { client: { rpc, from: () => ({ insert: async () => ({ error: null }) }) } } },
+        { provide: CatalogService, useValue: { refresh: vi.fn(), fetchedAt: vi.fn(), refreshDetailed: vi.fn() } },
+        { provide: SyncService, useValue: { enqueue, register: (k: string, h: never) => { handlers[k] = h; } } },
+      ],
+    });
+    return { s: TestBed.inject(InventarioService), enqueue, handlers, rpc };
+  }
+  const base = { bodegaId: B, items: [{ articulo_id: A, cantidad: 1 }], foto: null };
+
+  it('salida con ubicación: payload.ubicacion_origen_id', async () => {
+    const { s, enqueue } = montarOutbox();
+    await s.enqueueSalida({ ...base, proyectoId: null, motivo: 'm', ubicacionOrigenId: U2 });
+    expect((enqueue.mock.calls[0] as unknown as [{ payload: Record<string, unknown> }])[0].payload['ubicacion_origen_id']).toBe(U2);
+  });
+  it('entrada con ubicación: payload.ubicacion_destino_id', async () => {
+    const { s, enqueue } = montarOutbox();
+    await s.enqueueEntrada({ ...base, referencia: 'Compra local', ubicacionDestinoId: U2 });
+    expect((enqueue.mock.calls[0] as unknown as [{ payload: Record<string, unknown> }])[0].payload['ubicacion_destino_id']).toBe(U2);
+  });
+  it('sin ubicación: null en el payload y el RPC NO recibe el parámetro (firma de siempre)', async () => {
+    const { s, enqueue, handlers, rpc } = montarOutbox();
+    await s.enqueueEntrada({ ...base, referencia: 'Compra local' });
+    const payload = (enqueue.mock.calls[0] as unknown as [{ payload: Record<string, unknown> }])[0].payload;
+    expect(payload['ubicacion_destino_id']).toBeNull();
+    await handlers['inv_entrada'](payload, {});
+    expect((rpc.mock.calls[0] as unknown as [string, Record<string, unknown>])[1]).not.toHaveProperty('p_ubicacion_destino_id');
+  });
+  it('el handler manda la ubicación por nombre cuando existe (entrada y salida)', async () => {
+    const { handlers, rpc } = montarOutbox();
+    await handlers['inv_entrada']({ id: 'x', bodega_id: B, items: [], capturado_en: 't', ubicacion_destino_id: U2 }, {});
+    await handlers['inv_salida']({ id: 'y', bodega_id: B, items: [], capturado_en: 't', ubicacion_origen_id: U1 }, {});
+    expect((rpc.mock.calls[0] as unknown as [string, Record<string, unknown>])[1]['p_ubicacion_destino_id']).toBe(U2);
+    expect((rpc.mock.calls[1] as unknown as [string, Record<string, unknown>])[1]['p_ubicacion_origen_id']).toBe(U1);
+  });
+});
