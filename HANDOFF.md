@@ -1,5 +1,14 @@
 # HANDOFF — CSD App
 
+## 29-nov-2026 — Prueba en teléfono de la ubicación + 2.76.1 — PUBLICADA EN PROD
+
+**En dev / En prod:** **En dev:** 2.76.1. **En prod:** 2.76.1 (publicada=true; `minima` intacta en 2.71.5; PWA 200).
+**Probado en teléfono (dev):** Crear conduce completo (8 pasos) con ubicación → la salida queda con `ubicacion_origen_id`; aprobar requisición con selector de ubicación; actualización in-app 2.76.0→2.76.1 (descarga OK; el instalador pidió «Instalar apps desconocidas» y no se cambió: `adb install -r`).
+**Hallazgo:** `aprobar_requisicion` NO devuelve salida (la requisición queda «Por despachar»), así que la ubicación elegida al aprobar no se puede fijar ahí. 2.76.1 lo avisa en vez de descartarla en silencio. Fijarla de verdad ocurre al despachar (wizard Crear conduce con origen precargado).
+**Pendiente:** el despacho de una requisición abre Crear conduce con origen «Bodega Central» y sin precargar la ubicación (decisión de producto). Almacenes reales sin subdivisiones: SGC confirmó que Odoo tiene 1 ubicación por almacén; si se crean en Odoo, `odoo-conciliar` las trae y el selector aparece solo. **APK de prod probado en el teléfono (29-nov, 3:14–3:20 pm):** app de prod 2.71.9 → in-app ofreció 2.76.1 (banner + novedades), descargó (el primer intento falló con «No se pudo descargar»; el reintento descargó completo: transitorio, el servidor respondía 200/206 y había 9,4 GB libres), Android «¿Actualizar CSD App?» → Play Protect «This app looks safe» → instalada 2.76.1; abre, conserva la sesión (pide PIN), carga datos reales y ya no ofrece actualización. Solo se miraron pantallas, no se escribió nada en prod. Sin probar: push real del aviso del Ingeniero, GPS en segundo plano, iOS.
+
+---
+
 ## 29-nov-2026 — EB contrato de ubicación de SGC (conduce/requisición) — v2.76.0 PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.76.0 (PRs #168–#170; APK dev publicada). **En prod:** 2.76.0 publicada (PR #171 dev→main, `release-check` 4/4, APK en bucket prod, `publicada=true`, **`minima` sigue en 2.71.5** — verificado; 2.75.0 despublicada; PWA 200). OK de Xaviel (29-nov: «sube a prod, tienes mi ok y mi --yes»). Probado en teléfono: actualización in-app 2.75.0-dev → 2.76.0-dev y Crear conduce con el selector; el APK de PROD no se probó en teléfono.

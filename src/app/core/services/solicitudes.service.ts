@@ -8,6 +8,7 @@ import { Proyecto } from '../models/bitacora.model';
 import { MiOrdenCompra, RequisicionAvanceItem, RequisicionBandeja, RequisicionCobertura, RequisicionDetalle, RequisicionEdicion, RequisicionEditar, Solicitud, Urgencia } from '../models/inventario.model';
 
 import { I18nService } from '../i18n/i18n.service';
+import { LocalStore } from './local-store.service';
 /** AS7 — filtros de la bandeja de requisiciones. */
 export interface RequisicionFiltros {
   estado?: string | null;
@@ -52,6 +53,7 @@ export class SolicitudesService {
   private supabase = inject(SupabaseService);
   private catalog = inject(CatalogService);
   private sync = inject(SyncService);
+  private local = inject(LocalStore);
 
   constructor() {
     this.registerHandler();
@@ -372,12 +374,42 @@ export class SolicitudesService {
     if (!input.ubicacionOrigenId) return { errorUbicacion: null, ubicacionPendiente: false };
     // Sin salida (la requisición quedó «Por despachar»: el conduce se crea después, al despachar) la ubicación elegida
     // aquí NO se puede fijar. Se avisa en vez de descartarla en silencio; se elige de nuevo en el conduce de despacho.
-    if (!salidaId) return { errorUbicacion: null, ubicacionPendiente: true };
+    if (!salidaId) {
+      // La aprobación no crea la salida: se recuerda en ESTE dispositivo (almacén + ubicación) para precargarla en el
+      // conduce de despacho. Otro dispositivo/usuario no la ve: allí se elige de nuevo (necesitaría una columna en SGC).
+      await this.guardarUbicacionDespacho(input.id, input.bodegaId, input.ubicacionOrigenId).catch(() => undefined);
+      return { errorUbicacion: null, ubicacionPendiente: true };
+    }
     const { error: eU } = await this.supabase.client.rpc('conduce_fijar_ubicacion_origen', {
       p_salida_id: salidaId,
       p_ubicacion_id: input.ubicacionOrigenId,
     });
     return { errorUbicacion: eU ? eU.message : null, ubicacionPendiente: false };
+  }
+
+  private claveUbicacionDespacho(id: string): string {
+    return `req_ubic:${id}`;
+  }
+
+  /** Recuerda el almacén + ubicación elegidos al aprobar, para precargarlos al despachar. */
+  async guardarUbicacionDespacho(id: string, bodegaId: string, ubicacionId: string): Promise<void> {
+    await this.local.set(this.claveUbicacionDespacho(id), JSON.stringify({ bodegaId, ubicacionId }));
+  }
+
+  /** Lo elegido al aprobar esta requisición en este dispositivo (o null). */
+  async ubicacionDespacho(id: string): Promise<{ bodegaId: string; ubicacionId: string } | null> {
+    try {
+      const raw = await this.local.get(this.claveUbicacionDespacho(id));
+      if (!raw) return null;
+      const v = JSON.parse(raw) as { bodegaId?: string; ubicacionId?: string };
+      return v.bodegaId && v.ubicacionId ? { bodegaId: v.bodegaId, ubicacionId: v.ubicacionId } : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async olvidarUbicacionDespacho(id: string): Promise<void> {
+    await this.local.remove(this.claveUbicacionDespacho(id)).catch(() => undefined);
   }
 
   /** AS7 — rechaza una requisición con una nota (RPC `rechazar_solicitud_material`). Online. */
