@@ -1,5 +1,15 @@
 # HANDOFF — CSD App
 
+## 30-nov-2026 — PROMPT-161 (EC9, EC10, EC5, EC2, EC13) — rama feature/ec-ronda-30112026 (worktree ../csd-app-ec), SIN commit/push
+
+**En dev / En prod:** nada publicado. Código listo para revisión; build verde, 153 tests verdes. Sin versión nueva (el bump y `CAMBIOS_CURADOS` van en el commit de cierre; todo es web/OTA, sin nativo).
+- **EC9 recepción por excepción:** `conduce_confirmar` manda `p_recibido_completo` (true → sin líneas; false → líneas con `faltante_motivo` no_llego|de_menos|danado + foto opcional del faltante). Si el servidor rechaza el parámetro (PGRST202) degrada al comportamiento previo. Ops encoladas antes del cambio no mandan la intención. `entregar_conduce` (legado, ya sin UI) pasa la intención solo si la op la trae. Dev ya tiene la firma nueva (probado con llamada que falla en negocio, no en firma). Hallazgo: el flujo de la app ya mandaba `p_items` completos (DS-48); el NULL restante viene de `fuente 'firmar'` (enqueueFirmarReceptor, sin cantidades) y de `conduce_marcar_entregado`.
+- **EC10:** imágenes de notas se re-firman al ampliar (>50 min o rotas) y una vez en `onerror`. EC1 (descarga de fotos de vehículos): no aplica, la app no ofrece «Descargar» en fotos de vehículos/equipos.
+- **EC5:** `app-saludo-animado` (mismos 18 SVG/ids que la web), grúa 48 px en Inicio, 32 px junto al título de cada pantalla (`CabeceraInyector`), pausa en segundo plano, interruptor en Perfil › Animaciones (`animaciones_cabecera`).
+- **EC2:** «Pulso de obras» con Ocultar/Mostrar sobre `dashboard_ocultos` (id `pulso_obras`). «Hoy» de la app no equivale a «Hoy en vivo» → sin tocar.
+- **EC13:** solo diagnóstico, sin cambios (ver informe de la ronda).
+- **Sin probar:** dispositivo real (animación en gama baja, batería), E2E de la pantalla de recepción, prueba end-to-end de conduce completo/faltantes contra dev con sesión.
+
 ## 29-nov-2026 — Precarga de la ubicación al despachar una requisición — v2.77.0 PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.77.0. **En prod:** 2.77.0 (publicada=true; `minima` intacta en 2.71.5; APK 200; PWA 200).

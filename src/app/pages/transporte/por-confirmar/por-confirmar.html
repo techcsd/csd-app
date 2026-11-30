@@ -51,21 +51,30 @@
               @if (e.fuente === 'confirmar') {
                 <label class="field-label porconf__mt">{{ '¿Llegó todo el material?' | t }}</label>
                 <div class="porconf__si-no">
-                  <app-option-button icon="✅" [label]="'Sí, todo' | t" [selected]="llegoTodo() === true" (pressed)="setLlegoTodo(true)" />
-                  <app-option-button icon="⚠️" [label]="'Faltó algo' | t" [selected]="llegoTodo() === false" (pressed)="setLlegoTodo(false)" />
+                  <app-option-button icon="✅" [label]="'Recibí todo completo' | t" [selected]="llegoTodo() === true" (pressed)="setLlegoTodo(true)" />
+                  <app-option-button icon="⚠️" [label]="'Hubo faltantes' | t" [selected]="llegoTodo() === false" (pressed)="setLlegoTodo(false)" />
                 </div>
 
                 @if (llegoTodo() === false && itemsActuales().length) {
-                  <p class="porconf__sub">{{ 'Ajusta la cantidad que sí llegó de cada material.' | t }}</p>
+                  <p class="porconf__sub">{{ 'Ajusta la cantidad que sí llegó de cada material y di qué pasó con lo que falta.' | t }}</p>
                   <div class="porconf__items">
                     @for (it of itemsActuales(); track it.detalle_id) {
                       <div class="porconf__item">
                         <span class="porconf__item-name">{{ it.articulo }}</span>
                         <input class="field porconf__qty" type="number" inputmode="decimal" min="0" [ngModel]="cantidades()[it.detalle_id]" (ngModelChange)="setCantidad(it.detalle_id, $event)" />
                         <span class="porconf__item-unit">/ {{ it.cantidad }} {{ it.unidad }}</span>
+                        @if (hayFaltante(it.detalle_id)) {
+                          <div class="porconf__motivos" role="group" [attr.aria-label]="'Motivo del faltante' | t">
+                            @for (m of motivosFaltante; track m) {
+                              <button type="button" class="porconf__motivo" [class.porconf__motivo--on]="motivoDe(it.detalle_id) === m" (click)="setMotivo(it.detalle_id, m)">{{ motivoLabel[m] | t }}</button>
+                            }
+                          </div>
+                        }
                       </div>
                     }
                   </div>
+                  <label class="field-label porconf__mt">{{ 'Foto del faltante (opcional)' | t }}</label>
+                  <app-photo-slot [label]="'Faltante' | t" hint="📸" [gallery]="false" [foto]="fotoFaltante()" (captured)="fotoFaltante.set($event)" (cleared)="fotoFaltante.set(null)" />
                 }
 
                 @if (libres().length) {

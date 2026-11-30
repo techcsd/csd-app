@@ -146,6 +146,10 @@
         }
       </div>
       <p class="perfil__seccion-note">{{ 'Reducidas quita los efectos de movimiento. Útil en teléfonos lentos.' | t }}</p>
+      <!-- EC5 — animación de cabecera (por persona, sincronizada con la web) -->
+      <button type="button" class="btn-ghost perfil__btn" [disabled]="cabeceraBusy()" (click)="toggleCabecera()">
+        {{ cabeceraOn() ? ('Animaciones de cabecera: encendidas' | t) : ('Animaciones de cabecera: apagadas' | t) }}
+      </button>
     </div>
 
     <!-- BR7/BS4 — Idioma (el selector salió del PIN; ahora vive solo aquí). -->

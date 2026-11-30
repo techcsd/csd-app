@@ -29,6 +29,8 @@ import { fusionarEntregasPorRecibir } from '../../core/util/recepcion';
 import { SupabaseService } from '../../core/services/supabase.service';
 import { formatFechaRelativa } from '../../core/util/fecha';
 import { PracticaService } from '../../core/practica/practica.service';
+import { DashboardSeccionesService } from '../../core/services/dashboard-secciones.service';
+import { SaludoAnimado } from '../../shared/ui/saludo-animado/saludo-animado';
 
 // A6 — "Hoy": resumen del tablero en vivo (RPC `tablero_vivo_resumen`, sin params).
 // Esta app NO consume `flujo` ni `flota` (sin mapa ni pipeline de etapas — decisión
@@ -272,7 +274,7 @@ export function visibleHomeTiles(ctx: UserContextService): HomeTile[] {
   selector: 'app-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BigButton, EmptyState, SyncBar, Onboarding, ConfirmDialog, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [BigButton, EmptyState, SyncBar, Onboarding, ConfirmDialog, SaludoAnimado, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
@@ -293,6 +295,8 @@ export class HomePage implements OnDestroy {
   private i18n = inject(I18nService);
   private toast = inject(ToastService);
   private supabase = inject(SupabaseService);
+  // EC2 — secciones ocultas (misma preferencia que la web)
+  protected secciones = inject(DashboardSeccionesService);
   private practica = inject(PracticaService);
   avisosNoLeidos = this.notificaciones.noLeidas;
 
@@ -355,6 +359,8 @@ export class HomePage implements OnDestroy {
   pulsoObrasVisible = computed(
     () => !this.ctx.homePulsoOculto() && (this.ctx.hasModulo('proyectos') || this.ctx.esFlotaElevado()),
   );
+  /** EC2 — «Pulso de obras» disponible para la persona pero oculto por ella (para ofrecer «Mostrar»). */
+  pulsoOcultoPorPersona = computed(() => this.pulsoObrasVisible() && this.secciones.ocultos().includes('pulso_obras'));
   pulsoObras = signal<PulsoObra[] | null>(null);
   // DG5 — insignia del tile "Demo": misiones pendientes por aprobar (del rol propio).
   demoPendientes = signal<number | null>(null);
