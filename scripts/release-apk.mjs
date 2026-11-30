@@ -44,11 +44,15 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-11-29';
+const RELEASED_AT = '2026-11-30';
 
-const TITULO = 'Ubicación de origen precargada al despachar una requisición';
+const TITULO = 'Recepción por excepción, grúa animada y Pulso de obras ocultable';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Solicitudes', d: 'La ubicación de origen que eliges al aprobar una requisición se precarga (con su almacén) al despacharla desde este mismo teléfono.' },
+  { t: 'nuevo', m: 'Transporte', d: 'Al recibir una entrega marcas «Recibí todo completo» o «Hubo faltantes»; con faltantes eliges el motivo de cada línea (no llegó, llegó de menos, llegó dañado) y puedes adjuntar una foto.' },
+  { t: 'nuevo', m: 'Inicio', d: 'Una grúa animada junto al saludo y un icono propio junto al título de cada pantalla. Se apaga en Perfil › Animaciones de cabecera y respeta «Animaciones reducidas».' },
+  { t: 'nuevo', m: 'Inicio', d: 'Puedes ocultar «Pulso de obras» desde el Inicio o desde Perfil, y volver a mostrarlo; coincide con la web.' },
+  { t: 'arreglo', m: 'Notas', d: 'Las fotos de las notas ya no se quedan en blanco ni al ampliarlas cuando el enlace venció: se renuevan solas.' },
+  { t: 'arreglo', m: 'Flota', d: 'Al tomar un vehículo, si tu estado estaba en «Inactivo» pasa a «Disponible» para no perder la ubicación mientras lo usas.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
