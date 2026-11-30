@@ -118,7 +118,7 @@ export class CatalogService {
   async refreshDetailed<T>(
     tipo: string,
     loader: () => Promise<T>,
-  ): Promise<{ data: T | null; failed: boolean; fromCache: boolean }> {
+  ): Promise<{ data: T | null; failed: boolean; fromCache: boolean; error?: unknown }> {
     try {
       const data = await loader();
       await this.write(tipo, data);
@@ -126,7 +126,7 @@ export class CatalogService {
     } catch (e) {
       console.warn(`CatalogService.refresh(${tipo}) failed, using cache:`, e);
       const data = await this.read<T>(tipo);
-      return { data, failed: true, fromCache: data !== null };
+      return { data, failed: true, fromCache: data !== null, error: e };
     }
   }
 }

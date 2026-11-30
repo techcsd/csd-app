@@ -1,5 +1,9 @@
 # HANDOFF — CSD App
 
+## 30-nov-2026 (noche) — v2.78.1: mensaje claro cuando no hay permiso en «Por despachar»
+
+**En dev / En prod:** se publica esta ronda (ver abajo el estado final). Reporte de Manolo Durán (iPhone): al abrir REQ-000191 en Por despachar salía «Revisa la conexión». Causa real: `requisicion_detalle` (SGC) solo autorizaba a quien ve todas las requisiciones o al dueño; 10 choferes veían la lista pero recibían 42501. **Servidor corregido** (`sql/2026-11-30-ec-requisicion-detalle-despachantes.sql`, ya en dev y prod). **App 2.78.1:** `esSinPermiso` + `refreshDetailed` devuelve `error` + mensaje propio en la hoja de Por despachar (en/ht). Sin probar en teléfono con un rol sin permiso.
+
 ## 30-nov-2026 — PROMPT-161 (EC9, EC10, EC5, EC2, EC13) — v2.78.0 PUBLICADA EN PROD
 
 **En dev / En prod:** **En dev:** 2.78.0 (publicada). **En prod:** 2.78.0 (publicada=true; `minima` intacta en 2.71.5; APK 200; PWA 200). PRs #183, #184, #185 (código), #186 (release), #187 (QA), #188 (dev→main). OK de Xaviel 2026-11-30 en `qa/release-2.78.0.md`. `apk:publish --env prod` ya deja publicada=true (no hizo falta el data-fix `2026-11-30-ec-publicar-2.78.0.mjs`; queda como respaldo/rollback cambiando la versión).
