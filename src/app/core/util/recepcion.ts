@@ -86,3 +86,50 @@ export function resolverConduceDeBorrador(
   if (!online && conduceSnapshot) return conduceSnapshot;
   return null;
 }
+
+// ── EC9 — recepción por excepción (paridad PR #372 del SGC) ─────────────────────
+/** Motivos de faltante que acepta `detalle_salidas.faltante_motivo` (CHECK del SGC). */
+export type FaltanteMotivo = 'no_llego' | 'de_menos' | 'danado';
+export const FALTANTE_MOTIVOS: readonly FaltanteMotivo[] = ['no_llego', 'de_menos', 'danado'];
+
+export interface RecepcionItemInput {
+  detalle_id: string;
+  cantidad_recibida: number;
+  faltante_motivo?: FaltanteMotivo | null;
+  faltante_foto_path?: string | null;
+}
+
+/** Motivo por defecto de una línea con faltante: 0 recibido = no llegó; si no, "de menos". */
+export function motivoPorDefecto(cantidadRecibida: number): FaltanteMotivo {
+  return cantidadRecibida <= 0 ? 'no_llego' : 'de_menos';
+}
+
+/**
+ * EC9 — arma los argumentos de `conduce_confirmar_receptor` / `entregar_conduce` según la
+ * INTENCIÓN del receptor. El servidor rechaza "completo" + líneas a la vez, así que:
+ *  · completo === true  → `p_recibido_completo: true`, `p_items: null` (sin cantidades).
+ *  · completo === false → `p_recibido_completo: false`, `p_items` con motivo (y foto de faltante
+ *    solo en las líneas que tienen motivo).
+ *  · completo == null (op encolada por una versión anterior) → NO manda el parámetro: el
+ *    servidor aplica el comportamiento previo con `p_items` tal cual.
+ * `conCompleto:false` produce los args "legado" (sin el parámetro nuevo ni claves nuevas),
+ * para degradar contra un servidor sin la migración 2026-11-29-recepcion-por-excepcion.
+ */
+export function argsRecepcionItems(
+  items: RecepcionItemInput[] | null | undefined,
+  completo: boolean | null | undefined,
+  faltanteFotoPath: string | null,
+  conCompleto = true,
+): { p_items: unknown; p_recibido_completo?: boolean } {
+  const lineas = items ?? null;
+  if (!conCompleto || completo == null) {
+    const legado = lineas?.map((i) => ({ detalle_id: i.detalle_id, cantidad_recibida: i.cantidad_recibida })) ?? null;
+    return { p_items: legado };
+  }
+  if (completo) return { p_items: null, p_recibido_completo: true };
+  const conMotivo = lineas?.map((i) => ({
+    ...i,
+    faltante_foto_path: i.faltante_motivo && faltanteFotoPath ? faltanteFotoPath : null,
+  })) ?? null;
+  return { p_items: conMotivo, p_recibido_completo: false };
+}

@@ -1,10 +1,10 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8556,
-  "conT": 8555,
+  "literales": 8569,
+  "conT": 8568,
   "sinT": 1,
-  "pantallas": 296,
+  "pantallas": 297,
   "byScreen": {
     "": {
       "conT": 21,
@@ -519,7 +519,7 @@
       "ht": 100
     },
     "pages/home": {
-      "conT": 59,
+      "conT": 63,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -911,7 +911,7 @@
       "ht": 100
     },
     "pages/perfil": {
-      "conT": 113,
+      "conT": 116,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1559,7 +1559,7 @@
       "ht": 100
     },
     "pages/transporte/por-confirmar": {
-      "conT": 49,
+      "conT": 55,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2183,6 +2183,14 @@
       "ht": 100
     },
     "shared/ui/qty-input": {
+      "conT": 0,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/saludo-animado": {
       "conT": 0,
       "sinT": 0,
       "faltaEn": 0,

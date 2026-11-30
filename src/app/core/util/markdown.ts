@@ -66,14 +66,54 @@ export async function resolverImagenesNota(
       if (url) {
         // El signed URL puede "existir" aunque el objeto ya no esté en el bucket
         // (createSignedUrl no siempre valida existencia) — si la carga real falla,
-        // se oculta igual (nunca una ruta rota visible).
-        img.onerror = () => img.classList.add('nota-img-rota');
+        // EC10: se re-firma UNA vez (la URL pudo vencer con la pantalla abierta > 1 h) y,
+        // si vuelve a fallar, se oculta (nunca una ruta rota visible).
+        img.onload = () => img.removeAttribute('data-reintento');
+        img.onerror = () => {
+          if (img.getAttribute('data-reintento') === '1') {
+            img.classList.add('nota-img-rota');
+            return;
+          }
+          img.setAttribute('data-reintento', '1');
+          void refirmarImagenNota(img, resolver).then((ok) => {
+            if (!ok) img.classList.add('nota-img-rota');
+          });
+        };
+        img.setAttribute('data-firmada-en', String(Date.now()));
         img.src = url;
       } else {
         img.classList.add('nota-img-rota');
       }
     }),
   );
+}
+
+/** EC10 — las URL firmadas duran 1 h; se re-firman al actuar si pasaron más de 50 min. */
+export const NOTA_IMG_TTL_MS = 50 * 60 * 1000;
+
+/**
+ * EC10 — pide una URL firmada NUEVA para una imagen de nota ya pintada y la aplica.
+ * Nunca guarda la URL: se llama en el momento de la acción (ampliar) o tras un error de carga.
+ * @returns true si obtuvo una URL nueva (la carga posterior la valida `onerror`).
+ */
+export async function refirmarImagenNota(
+  img: HTMLImageElement,
+  resolver: (path: string) => Promise<string | null>,
+): Promise<boolean> {
+  const path = img.getAttribute('data-nota-img-path');
+  if (!path) return false;
+  const url = await resolver(path).catch(() => null);
+  if (!url) return false;
+  img.classList.remove('nota-img-rota');
+  img.setAttribute('data-firmada-en', String(Date.now()));
+  img.src = url;
+  return true;
+}
+
+/** EC10 — ¿la URL firmada de esta imagen ya venció (o está por vencer)? */
+export function imagenNotaVencida(img: HTMLImageElement, ahora = Date.now()): boolean {
+  const t = Number(img.getAttribute('data-firmada-en') ?? 0);
+  return !!img.getAttribute('data-nota-img-path') && (!t || ahora - t > NOTA_IMG_TTL_MS);
 }
 
 /**
