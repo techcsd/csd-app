@@ -46,13 +46,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-30';
 
-const TITULO = 'Recepción por excepción, grúa animada y Pulso de obras ocultable';
+const TITULO = 'Aviso claro cuando no tienes permiso para abrir una requisición';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Transporte', d: 'Al recibir una entrega marcas «Recibí todo completo» o «Hubo faltantes»; con faltantes eliges el motivo de cada línea (no llegó, llegó de menos, llegó dañado) y puedes adjuntar una foto.' },
-  { t: 'nuevo', m: 'Inicio', d: 'Una grúa animada junto al saludo y un icono propio junto al título de cada pantalla. Se apaga en Perfil › Animaciones de cabecera y respeta «Animaciones reducidas».' },
-  { t: 'nuevo', m: 'Inicio', d: 'Puedes ocultar «Pulso de obras» desde el Inicio o desde Perfil, y volver a mostrarlo; coincide con la web.' },
-  { t: 'arreglo', m: 'Notas', d: 'Las fotos de las notas ya no se quedan en blanco ni al ampliarlas cuando el enlace venció: se renuevan solas.' },
-  { t: 'arreglo', m: 'Flota', d: 'Al tomar un vehículo, si tu estado estaba en «Inactivo» pasa a «Disponible» para no perder la ubicación mientras lo usas.' },
+  { t: 'arreglo', m: 'Transporte', d: 'En «Por despachar», si el servidor no te deja abrir el detalle de una requisición, la pantalla ahora dice que no tienes permiso en lugar de «Revisa la conexión».' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

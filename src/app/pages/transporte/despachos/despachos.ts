@@ -14,6 +14,7 @@ import { humanizeError } from '../../../shared/util/friendly-error.util';
 import { formatFecha, formatFechaDespacho } from '../../../core/util/fecha';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { esSinPermiso } from '../../../core/util/error-acceso';
 
 /** CP6 — a partir de cuántos días de espera una requisición entra al grupo "atrasadas". */
 const DIAS_ATRASADA = 3;
@@ -144,10 +145,16 @@ export class DespachosPage {
 
   private async cargarVista(id: string): Promise<void> {
     this.quickViewLoading.set(true);
-    const { data, failed } = await this.solicitudes.detalleDetallado(id);
+    const { data, failed, error } = await this.solicitudes.detalleDetallado(id);
     this.quickViewDetalle.set(data);
     this.quickViewError.set(
-      failed && !data ? this.i18n.t('No pudimos cargar el contenido. Revisa la conexión e intenta de nuevo.') : '',
+      failed && !data
+        ? this.i18n.t(
+            esSinPermiso(error)
+              ? 'No tienes permiso para ver el detalle de esta requisición. Avísale a tu supervisor.'
+              : 'No pudimos cargar el contenido. Revisa la conexión e intenta de nuevo.',
+          )
+        : '',
     );
     this.quickViewLoading.set(false);
   }

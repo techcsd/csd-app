@@ -229,10 +229,11 @@ export class SolicitudesService {
    *  si de verdad la requisición no tiene datos. Comparte la misma clave de caché
    *  que `detalle`, así que abre sin red si ya se consultó antes (p. ej. desde
    *  "Mis requisiciones"). */
-  async detalleDetallado(id: string): Promise<{ data: RequisicionDetalle | null; failed: boolean; fromCache: boolean }> {
+  async detalleDetallado(id: string): Promise<{ data: RequisicionDetalle | null; failed: boolean; fromCache: boolean; error?: unknown }> {
     return this.catalog.refreshDetailed<RequisicionDetalle | null>(`req_detalle:${id}`, async () => {
       const { data, error } = await this.supabase.client.rpc('requisicion_detalle', { p_id: id });
-      if (error) throw new Error(error.message);
+      // Conserva el `code` (42501 = sin permiso) para que la pantalla distinga «no tienes permiso» de «sin conexión».
+      if (error) throw Object.assign(new Error(error.message), { code: (error as { code?: string }).code });
       return (data as RequisicionDetalle) ?? null;
     });
   }
