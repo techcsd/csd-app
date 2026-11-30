@@ -114,7 +114,7 @@
           <span class="home__group-chevron" aria-hidden="true">{{ pulsoPlegado() ? '▸' : '▾' }}</span>
         </button>
         <!-- EC2 — ocultar la sección (misma preferencia que el Dashboard web) -->
-        <button type="button" class="home__sec-ocultar" (click)="secciones.ocultar('pulso_obras')" [attr.aria-label]="'Ocultar Pulso de obras' | t">{{ 'Ocultar' | t }}</button>
+        <button type="button" class="home__sec-ocultar" (click)="ocultarPulso()" [attr.aria-label]="'Ocultar Pulso de obras' | t">{{ 'Ocultar' | t }}</button>
       </div>
       @if (!pulsoPlegado()) {
       <div class="home__pulso-row">
@@ -135,7 +135,7 @@
   @if (pulsoOcultoPorPersona()) {
     <div class="home__ocultas">
       <span>{{ 'Secciones ocultas' | t }}:</span>
-      <button type="button" class="home__sec-ocultar" (click)="secciones.mostrar('pulso_obras')">{{ 'Pulso de obras' | t }} · {{ 'Mostrar' | t }}</button>
+      <button type="button" class="home__sec-ocultar" (click)="mostrarPulso()">{{ 'Pulso de obras' | t }} · {{ 'Mostrar' | t }}</button>
     </div>
   }
 

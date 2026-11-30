@@ -356,11 +356,12 @@ export class HomePage implements OnDestroy {
   // reportó hoy, verde al llegar. Dato de granularidad diaria — se carga una vez
   // por re-ingreso/resume (NO un polling de 30s como "Hoy", sería desperdiciar
   // batería/datos para algo que solo cambia una vez al día por obra).
-  pulsoObrasVisible = computed(
-    () => !this.ctx.homePulsoOculto() && (this.ctx.hasModulo('proyectos') || this.ctx.esFlotaElevado()),
+  private pulsoDisponible = computed(() => this.ctx.hasModulo('proyectos') || this.ctx.esFlotaElevado());
+  /** EC2 — oculto por la persona: la preferencia vieja del Perfil (`home_pulso_oculto`) O la de la web (`dashboard_ocultos`). Una sola verdad para el usuario. */
+  pulsoOcultoPorPersona = computed(
+    () => this.pulsoDisponible() && (this.ctx.homePulsoOculto() || this.secciones.ocultos().includes('pulso_obras')),
   );
-  /** EC2 — «Pulso de obras» disponible para la persona pero oculto por ella (para ofrecer «Mostrar»). */
-  pulsoOcultoPorPersona = computed(() => this.pulsoObrasVisible() && this.secciones.ocultos().includes('pulso_obras'));
+  pulsoObrasVisible = computed(() => this.pulsoDisponible() && !this.pulsoOcultoPorPersona());
   pulsoObras = signal<PulsoObra[] | null>(null);
   // DG5 — insignia del tile "Demo": misiones pendientes por aprobar (del rol propio).
   demoPendientes = signal<number | null>(null);
@@ -644,6 +645,18 @@ export class HomePage implements OnDestroy {
       // un blip de red); solo marca fallo si NUNCA hubo una carga exitosa.
       if (!this.hoyResumen()) this.hoyFallo.set(true);
     }
+  }
+
+  /** EC2 — oculta/muestra «Pulso de obras» escribiendo AMBAS preferencias para que Perfil, Inicio y la web coincidan. */
+  async ocultarPulso(): Promise<void> {
+    await this.secciones.ocultar('pulso_obras');
+    if (!this.ctx.homePulsoOculto()) await this.ctx.setPreferencia('home_pulso_oculto', true).catch(() => undefined);
+  }
+
+  async mostrarPulso(): Promise<void> {
+    await this.secciones.mostrar('pulso_obras');
+    if (this.ctx.homePulsoOculto()) await this.ctx.setPreferencia('home_pulso_oculto', false).catch(() => undefined);
+    if (!this.pulsoObras()?.length) void this.cargarPulsoObras();
   }
 
   /** DF4 — best-effort, nice-to-have, nunca rompe el Home. */

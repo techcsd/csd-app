@@ -7,6 +7,11 @@ import { CabeceraAnimadaService } from '../../../core/services/cabecera-animada.
 
 /** Títulos de pantalla de la app (el primero que aparezca recibe la animación). */
 const SELECTOR_TITULO = 'h1.screen__title, h1.inv-sub-header__title, h1.adm-sub__title, h1.hub-header__title';
+// Pantallas con título propio (<modulo>__title, p. ej. .porconf__title): cae aquí si no hay ninguno de los de arriba.
+// Se excluyen los h1 que NO son el título de una pantalla (PIN, login, compuerta de versión, éxito, checklist, novedades, bienvenida).
+const SELECTOR_TITULO_PROPIO =
+  'h1[class*="__title"]:not(.pin-screen__title):not(.login__title):not(.version-gate__title):not(.mov__ok-title):not(.checklist__bloqueo-title):not(.actu__title)';
+const FUERA_DE_PANTALLA = '[role="dialog"], [aria-modal="true"], dialog';
 
 /**
  * EC5 — inserta la animación de la variante del módulo junto al primer título de cada pantalla, sin editar las
@@ -32,7 +37,10 @@ export class CabeceraInyector {
 
   private buscarTitulo(url: string, intento: number): void {
     if (!llevaAnimacion(url)) return;
-    const h1 = document.querySelector<HTMLElement>(SELECTOR_TITULO);
+    const h1 =
+      document.querySelector<HTMLElement>(SELECTOR_TITULO) ??
+      Array.from(document.querySelectorAll<HTMLElement>(SELECTOR_TITULO_PROPIO)).find((el) => !el.closest(FUERA_DE_PANTALLA)) ??
+      null;
     if (!h1) {
       if (intento < 20) setTimeout(() => this.buscarTitulo(url, intento + 1), 100);
       return;
