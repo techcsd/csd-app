@@ -1,4 +1,4 @@
-import { resolverConduceDeBorrador } from './recepcion';
+import { argsRecepcionItems, motivoPorDefecto, resolverConduceDeBorrador } from './recepcion';
 import type { Conduce } from '../models/transporte.model';
 
 const conduce = (id: string): Conduce => ({
@@ -44,5 +44,52 @@ describe('resolverConduceDeBorrador (CT5 — retomar recepción sin señal)', ()
     const snapshot = conduce('a1');
     const r = resolverConduceDeBorrador('a1', snapshot, [], false);
     expect(r).toBe(snapshot);
+  });
+});
+
+describe('argsRecepcionItems (EC9 — recepción por excepción)', () => {
+  const items = [
+    { detalle_id: 'a', cantidad_recibida: 10, faltante_motivo: null },
+    { detalle_id: 'b', cantidad_recibida: 3, faltante_motivo: 'de_menos' as const },
+  ];
+
+  it('completo → p_recibido_completo=true y SIN líneas (el servidor rechaza ambas a la vez)', () => {
+    expect(argsRecepcionItems(items, true, null)).toEqual({ p_items: null, p_recibido_completo: true });
+  });
+
+  it('faltantes → manda líneas con motivo y la foto solo en las líneas con motivo', () => {
+    const r = argsRecepcionItems(items, false, 'x/falt.jpg') as { p_items: { faltante_foto_path: string | null }[]; p_recibido_completo: boolean };
+    expect(r.p_recibido_completo).toBe(false);
+    expect(r.p_items[0].faltante_foto_path).toBeNull();
+    expect(r.p_items[1].faltante_foto_path).toBe('x/falt.jpg');
+  });
+
+  it('op encolada por una versión vieja (completo == null) → NO manda el parámetro nuevo', () => {
+    const r = argsRecepcionItems(items, null, null);
+    expect('p_recibido_completo' in r).toBe(false);
+    expect(r.p_items).toEqual([
+      { detalle_id: 'a', cantidad_recibida: 10 },
+      { detalle_id: 'b', cantidad_recibida: 3 },
+    ]);
+  });
+
+  it('degradación (servidor sin la migración): con completo=true cae a las líneas precargadas, sin claves nuevas', () => {
+    const full = [{ detalle_id: 'a', cantidad_recibida: 10 }, { detalle_id: 'b', cantidad_recibida: 5 }];
+    const r = argsRecepcionItems(full, true, null, false);
+    expect('p_recibido_completo' in r).toBe(false);
+    expect(r.p_items).toEqual(full);
+  });
+
+  it('degradación con faltantes: quita faltante_motivo/foto (el servidor viejo no las conoce)', () => {
+    const r = argsRecepcionItems(items, false, 'x.jpg', false);
+    expect(r.p_items).toEqual([
+      { detalle_id: 'a', cantidad_recibida: 10 },
+      { detalle_id: 'b', cantidad_recibida: 3 },
+    ]);
+  });
+
+  it('motivo por defecto: 0 recibido = no llegó; si no, de menos', () => {
+    expect(motivoPorDefecto(0)).toBe('no_llego');
+    expect(motivoPorDefecto(2)).toBe('de_menos');
   });
 });

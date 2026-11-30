@@ -6138,5 +6138,19 @@
   "Cifra guardada a las": "Figure saved at",
   "Se actualiza al reconectar.": "It updates when you reconnect.",
   "La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.": "The requisition was approved, but the source location could not be set. Tell Technology.",
-  "Quedó en Por despachar. La ubicación de origen se precarga al despachar.": "It stays in To dispatch. The source location is preloaded when you dispatch."
+  "Quedó en Por despachar. La ubicación de origen se precarga al despachar.": "It stays in To dispatch. The source location is preloaded when you dispatch.",
+  "Recibí todo completo": "I received everything",
+  "Hubo faltantes": "Something was missing",
+  "Ajusta la cantidad que sí llegó de cada material y di qué pasó con lo que falta.": "Adjust the quantity that did arrive for each material and say what happened to what's missing.",
+  "Motivo del faltante": "Reason for the shortfall",
+  "No llegó": "Did not arrive",
+  "Llegó de menos": "Arrived short",
+  "Llegó dañado": "Arrived damaged",
+  "Foto del faltante (opcional)": "Photo of the shortfall (optional)",
+  "Faltante": "Shortfall",
+  "Animaciones de cabecera: encendidas": "Header animations: on",
+  "Animaciones de cabecera: apagadas": "Header animations: off",
+  "Ocultar Pulso de obras": "Hide Site pulse",
+  "Secciones ocultas": "Hidden sections",
+  "Mostrar": "Show"
 }

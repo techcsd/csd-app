@@ -20,7 +20,14 @@ import { NetworkService } from '../../../core/services/network.service';
 import { NavGuardService } from '../../../core/services/nav-guard.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { formatFecha } from '../../../core/util/fecha';
-import { EntregaPorRecibir, fusionarEntregasPorRecibir } from '../../../core/util/recepcion';
+import {
+  EntregaPorRecibir,
+  FALTANTE_MOTIVOS,
+  FaltanteMotivo,
+  fusionarEntregasPorRecibir,
+  motivoPorDefecto,
+  RecepcionItemInput,
+} from '../../../core/util/recepcion';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MotionService } from '../../../core/services/motion.service';
@@ -78,6 +85,15 @@ export class PorConfirmarPage {
   rechazando = signal(false);
   // QA-13 — cantidades recibidas por item (editables cuando "Faltó algo").
   cantidades = signal<Record<string, number>>({});
+  // EC9 — motivo del faltante por línea (solo cuenta si recibida < enviada) + foto opcional.
+  motivos = signal<Record<string, FaltanteMotivo>>({});
+  fotoFaltante = signal<CapturedPhoto | null>(null);
+  readonly motivosFaltante = FALTANTE_MOTIVOS;
+  readonly motivoLabel: Record<FaltanteMotivo, string> = {
+    no_llego: 'No llegó',
+    de_menos: 'Llegó de menos',
+    danado: 'Llegó dañado',
+  };
   // AU4 — items del conduce traídos del DETALLE al abrir.
   private detalleItems = signal<ConduceDetalleItem[]>([]);
   libres = signal<ConduceItemLibre[]>([]);
@@ -187,11 +203,13 @@ export class PorConfirmarPage {
     this.confirmandoId.set(abriendo ? id : '');
     this.foto.set(null);
     this.firmaLista.set(false);
-    this.llegoTodo.set(null);
+    this.llegoTodo.set(abriendo ? true : null); // EC9 — "Recibí todo completo" por defecto (por excepción)
     this.notas.set('');
     this.detalleItems.set([]);
     this.libres.set([]);
     this.cantidades.set({});
+    this.motivos.set({});
+    this.fotoFaltante.set(null);
     // BR4 — cerrar/limpiar el modo rechazo al cambiar de fila.
     this.modoRechazo.set(false);
     this.motivoRechazo.set('');
@@ -238,11 +256,30 @@ export class PorConfirmarPage {
     const init: Record<string, number> = {};
     for (const it of this.detalleItems()) init[it.detalle_id] = it.cantidad;
     this.cantidades.set(init);
+    this.motivos.set({});
+  }
+
+  /** EC9 — ¿esta línea tiene faltante (recibida < enviada)? */
+  hayFaltante(detalleId: string): boolean {
+    const it = this.itemsActuales().find((x) => x.detalle_id === detalleId);
+    return !!it && (this.cantidades()[detalleId] ?? it.cantidad) < it.cantidad;
+  }
+
+  motivoDe(detalleId: string): FaltanteMotivo {
+    const it = this.itemsActuales().find((x) => x.detalle_id === detalleId);
+    return this.motivos()[detalleId] ?? motivoPorDefecto(this.cantidades()[detalleId] ?? it?.cantidad ?? 0);
+  }
+
+  setMotivo(detalleId: string, motivo: FaltanteMotivo): void {
+    this.motivos.update((m) => ({ ...m, [detalleId]: motivo }));
   }
 
   setLlegoTodo(value: boolean): void {
     this.llegoTodo.set(value);
-    if (value) this.resetCantidades(this.confirmandoId());
+    if (value) {
+      this.resetCantidades(this.confirmandoId());
+      this.fotoFaltante.set(null);
+    }
   }
 
   setCantidad(detalleId: string, value: number): void {
@@ -277,12 +314,17 @@ export class PorConfirmarPage {
         // (precargada = enviada). Antes solo iba con "Faltó algo" y una recepción completa
         // dejaba `cantidad_recibida` NULL → contaba como faltante (442/458 líneas, issues
         // #58/#111). "Sí, todo" fuerza recibida = enviada aunque se hubiera tocado el campo.
-        const items = this.itemsActuales().length
-          ? this.itemsActuales().map((it) => ({
-              detalle_id: it.detalle_id,
-              cantidad_recibida:
-                this.llegoTodo() === true ? it.cantidad : this.cantidades()[it.detalle_id] ?? it.cantidad,
-            }))
+        // EC9 — con "Hubo faltantes" cada línea con faltante lleva su motivo (el servidor lo
+        // valida: no_llego | de_menos | danado). Con "completo" el servidor ignora las líneas.
+        const items: RecepcionItemInput[] | null = this.itemsActuales().length
+          ? this.itemsActuales().map((it) => {
+              const recibida = this.llegoTodo() === true ? it.cantidad : this.cantidades()[it.detalle_id] ?? it.cantidad;
+              return {
+                detalle_id: it.detalle_id,
+                cantidad_recibida: recibida,
+                faltante_motivo: recibida < it.cantidad ? this.motivoDe(it.detalle_id) : null,
+              };
+            })
           : null;
         if (this.llegoTodo() === false && items && !items.some((x, i) => x.cantidad_recibida < this.itemsActuales()[i].cantidad)) {
           this.toast.error(this.i18n.t('Dijiste que faltó material: baja la cantidad de al menos un artículo.'));
@@ -295,6 +337,9 @@ export class PorConfirmarPage {
           checklist: { llego_todo: this.llegoTodo() === true },
           items,
           notas: notas || null,
+          // EC9 — sin detalle de líneas (offline sin cache) no se manda intención: comportamiento previo.
+          recibidoCompleto: items ? this.llegoTodo() === true : null,
+          faltanteFoto: this.llegoTodo() === false ? this.fotoFaltante()?.blob ?? null : null,
         });
       } else {
         // BD2 — fuente "por firmar": firma + foto (nombre de la sesión, no editable).

@@ -158,8 +158,34 @@
 }
 .porconf__item {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+// EC9 — motivo del faltante por línea (chips ≥ 44px de alto para guantes)
+.porconf__motivos {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.porconf__motivo {
+  flex: 1 1 0;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.porconf__motivo--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
 }
 .porconf__item-name {
   flex: 1 1 auto;

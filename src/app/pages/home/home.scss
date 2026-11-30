@@ -12,6 +12,12 @@
   color: #fff;
 }
 
+.home__saludo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
 .home__greeting {
   margin: 0;
   font-size: 22px;
@@ -72,6 +78,35 @@
   padding: 4px 16px 8px;
 }
 /* BD1 — la cabecera del grupo es un botón (colapsa/expande la sección). */
+// EC2 — cabecera de sección con botón «Ocultar» al lado (no anidado dentro del botón de plegar)
+.home__sec-hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px;
+  > .home__group-hd { flex: 1 1 auto; width: auto; }
+}
+.home__sec-ocultar {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.home__ocultas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 16px 12px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
 .home__group-hd {
   width: 100%;
   display: flex;

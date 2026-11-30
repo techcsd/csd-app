@@ -10,6 +10,7 @@ import { Proyecto } from '../models/bitacora.model';
 import { ItemLibre } from '../models/inventario.model';
 
 import { I18nService } from '../i18n/i18n.service';
+import { argsRecepcionItems, RecepcionItemInput } from '../util/recepcion';
 const CATALOG_CONDUCES = 'mis_conduces';
 const CATALOG_EXTERNOS = 'mis_conduces_externos'; // CC5 — lista de conduces externos
 const CATALOG_RUTAS = 'mis_rutas';
@@ -2198,8 +2199,12 @@ export class ConducesService {
     foto: Blob | null; // BD2 — obligatoria pero NO bloqueante (si falta, exige nota)
     firma: Blob;
     checklist?: { llego_todo: boolean } | null;
-    items?: { detalle_id: string; cantidad_recibida: number }[] | null;
+    items?: RecepcionItemInput[] | null;
     notas?: string | null;
+    /** EC9 — intención explícita: true = "Recibí todo completo"; false = "Hubo faltantes". */
+    recibidoCompleto?: boolean | null;
+    /** EC9 — foto opcional del faltante (se liga a las líneas con motivo). */
+    faltanteFoto?: Blob | null;
   }): Promise<void> {
     const id = crypto.randomUUID();
     const fotos = [
@@ -2207,6 +2212,10 @@ export class ConducesService {
     ];
     if (input.foto) {
       fotos.unshift({ id: crypto.randomUUID(), bucket: 'conduces', path: `${input.salidaId}/${id}-conf-foto.jpg`, slot: 'conf_foto', blob: input.foto });
+    }
+    // EC9 — la foto del faltante solo viaja si de verdad hubo faltantes.
+    if (input.faltanteFoto && input.recibidoCompleto === false) {
+      fotos.push({ id: crypto.randomUUID(), bucket: 'conduces', path: `${input.salidaId}/${id}-faltante.jpg`, slot: 'falt_foto', blob: input.faltanteFoto });
     }
     await this.sync.enqueue({
       id,
@@ -2217,6 +2226,7 @@ export class ConducesService {
         checklist: input.checklist ?? null,
         items: input.items ?? null,
         notas: input.notas ?? null,
+        recibido_completo: input.recibidoCompleto ?? null,
       },
       fotos,
       resumen: { tipo: 'conduce_confirmar', salida_id: input.salidaId },
@@ -2919,6 +2929,8 @@ export class ConducesService {
         p_firma_url: firmaReceptor ?? null,
         p_foto_url: photoPaths['entrega'],
         p_notas: payload['notas'] ?? null,
+        // EC9 — solo si la op trae la intención (ops viejas: sin parámetro → comportamiento previo).
+        ...(typeof payload['recibido_completo'] === 'boolean' ? { p_recibido_completo: payload['recibido_completo'] } : {}),
       });
       if (error) throwSyncError(error);
 
@@ -2990,14 +3002,24 @@ export class ConducesService {
     // AJ8 — el RECEPTOR confirma la entrega desde su dispositivo (foto + firma).
     // Server-side impide que confirme quien entregó; genera la entrada de inventario.
     this.sync.register('conduce_confirmar', async (payload, photoPaths) => {
-      const { error } = await this.supabase.client.rpc('conduce_confirmar_receptor', {
-        p_salida_id: payload['salida_id'],
-        p_foto_path: photoPaths['conf_foto'] ?? null, // BD2 — puede faltar (con nota)
-        p_firma_path: photoPaths['conf_firma'],
-        p_checklist: payload['checklist'] ?? null,
-        p_items: payload['items'] ?? null,
-        p_notas: payload['notas'] ?? null,
-      });
+      // EC9 — intención explícita (PR #372 del SGC). Si el servidor aún no tiene la migración
+      // (PGRST202 por el parámetro nuevo) se degrada al comportamiento previo (solo p_items).
+      const items = (payload['items'] as RecepcionItemInput[] | null) ?? null;
+      const completo = (payload['recibido_completo'] as boolean | null | undefined) ?? null;
+      const llamar = (conCompleto: boolean) =>
+        this.supabase.client.rpc('conduce_confirmar_receptor', {
+          p_salida_id: payload['salida_id'],
+          p_foto_path: photoPaths['conf_foto'] ?? null, // BD2 — puede faltar (con nota)
+          p_firma_path: photoPaths['conf_firma'],
+          p_checklist: payload['checklist'] ?? null,
+          ...argsRecepcionItems(items, completo, photoPaths['falt_foto'] ?? null, conCompleto),
+          p_notas: payload['notas'] ?? null,
+        });
+      let { error } = await llamar(true);
+      if (error && completo != null && this.esFirmaNoEncontrada(error)) {
+        console.warn('[EC9] servidor sin p_recibido_completo → degradando a p_items (comportamiento previo)');
+        ({ error } = await llamar(false));
+      }
       // BG1 §4 (idempotencia) — si el primer intento SÍ escribió pero se perdió el
       // ack (red), un reintento choca con "ya tiene una recepción confirmada": eso
       // es ÉXITO, no un fallo (el conduce ya quedó recibido). Se trata como OK para

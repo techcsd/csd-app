@@ -24,7 +24,14 @@ import { UserContextService } from '../../../../core/services/user-context.servi
 import { Nota } from '../../../../core/models/nota.model';
 import { PhotoViewerService } from '../../../../shared/ui/photo-viewer/photo-viewer.service';
 import { formatFechaCortaHora } from '../../../../core/util/fecha';
-import { htmlToMarkdown, markdownAPlano, markdownToHtml, resolverImagenesNota } from '../../../../core/util/markdown';
+import {
+  htmlToMarkdown,
+  imagenNotaVencida,
+  markdownAPlano,
+  markdownToHtml,
+  refirmarImagenNota,
+  resolverImagenesNota,
+} from '../../../../core/util/markdown';
 
 const AUTOSAVE_DEBOUNCE_MS = 2000;
 
@@ -69,10 +76,16 @@ export class DevNotaEditorPage implements OnDestroy {
   /** EA5 — tocar una imagen del cuerpo (contenteditable) la abre ampliada en el visor
    *  de la app (mismo `PhotoViewerService` que la vista de lectura). Las imágenes aún
    *  sin resolver o rotas no abren nada. */
-  onBodyClick(ev: MouseEvent): void {
+  async onBodyClick(ev: MouseEvent): Promise<void> {
     const img = (ev.target as HTMLElement | null)?.closest?.('img') as HTMLImageElement | null;
-    if (!img || !img.src || img.classList.contains('nota-img-pendiente') || img.classList.contains('nota-img-rota')) return;
+    if (!img || img.classList.contains('nota-img-pendiente')) return;
     ev.preventDefault();
+    // EC10 — re-firma en el momento de ampliar si la URL venció o la carga falló.
+    const resolver = (path: string) => this.service.resolverImagenUrl(path);
+    if (img.classList.contains('nota-img-rota') || imagenNotaVencida(img)) {
+      if (!(await refirmarImagenNota(img, resolver))) return;
+    }
+    if (!img.src || img.classList.contains('nota-img-rota')) return;
     this.photoViewer.open(img.src, img);
   }
 

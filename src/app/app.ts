@@ -58,6 +58,7 @@ import { IdiomaOnboardingService } from './core/i18n/idioma-onboarding.service';
 import { BienvenidaService } from './core/services/bienvenida.service';
 import { hasSupabaseProject } from './core/services/supabase.service';
 import { TranslatePipe } from './core/i18n/translate.pipe';
+import { CabeceraInyector } from './shared/ui/saludo-animado/cabecera-inyector';
 import { environment } from '../environments/environment';
 
 @Component({
@@ -130,6 +131,8 @@ export class App {
   constructor() {
     // BU1 F0 — cortocircuito: sin proyecto no se instancia nada de la app real.
     if (this.sinProyecto) return;
+    // EC5 — animación de cabecera junto al título de cada pantalla (preferencia compartida con la web).
+    inject(CabeceraInyector).iniciar();
     // BT2 — aviso de una sola vez si un idioma guardado aún no está disponible
     // (p. ej. Kreyòl "próximamente"): la app cae a español y lo explica.
     effect(() => {

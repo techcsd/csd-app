@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
+import { ChoferEstadoService } from './chofer-estado.service';
 
 /** AK15 — escala del nivel de combustible (confirmada con Xaviel: E,1/4,1/2,3/4,F). */
 export type NivelCombustible = 'E' | '1/4' | '1/2' | '3/4' | 'F';
@@ -79,6 +80,7 @@ export class VehiculoEnUsoError extends Error {
 @Injectable({ providedIn: 'root' })
 export class VehiculoUsoService {
   private supabase = inject(SupabaseService);
+  private choferEstado = inject(ChoferEstadoService);
 
   /** Estado de uso de un vehículo (libre / en uso por quién). */
   async estadoUso(vehiculoId: string): Promise<EstadoUso> {
@@ -115,7 +117,14 @@ export class VehiculoUsoService {
       }
       throw new Error(error.message);
     }
-    return data as { ok: boolean; estado: string; uso_id?: string };
+    const r = data as { ok: boolean; estado: string; uso_id?: string };
+    // EC13 — tomar un vehículo es una señal inequívoca de que la persona está trabajando: si su estado
+    // quedó en «Inactivo» (apaga el GPS a propósito, CI5), pasa a «Disponible» para que el rastreo no
+    // se pierda con el vehículo en uso. No toca ningún otro estado (descanso, almuerzo, en ruta...).
+    if (r?.ok && this.choferEstado.estado() === 'inactivo') {
+      void this.choferEstado.set('disponible').catch(() => undefined);
+    }
+    return r;
   }
 
   /** Suelta el vehículo (cierra mi sesión, pide km + nivel). Queda libre. */

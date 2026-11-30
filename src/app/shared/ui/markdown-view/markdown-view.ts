@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, inject, input, viewChild } from '@angular/core';
-import { agruparImagenesConsecutivas, markdownToHtml, resolverImagenesNota } from '../../../core/util/markdown';
+import {
+  agruparImagenesConsecutivas,
+  imagenNotaVencida,
+  markdownToHtml,
+  refirmarImagenNota,
+  resolverImagenesNota,
+} from '../../../core/util/markdown';
 import { PhotoViewerService } from '../photo-viewer/photo-viewer.service';
 
 /**
@@ -52,10 +58,17 @@ export class MarkdownView {
 
   /** DB2 — tocar una imagen (suelta o dentro de una galería) abre el visor a pantalla
    *  completa. Imágenes aún sin resolver o rotas (CS2) no abren nada. */
-  onClick(ev: MouseEvent): void {
+  async onClick(ev: MouseEvent): Promise<void> {
     const target = ev.target as HTMLElement;
     const img = target.closest('img') as HTMLImageElement | null;
-    if (!img || !img.src || img.classList.contains('nota-img-pendiente') || img.classList.contains('nota-img-rota')) return;
+    if (!img || img.classList.contains('nota-img-pendiente')) return;
+    // EC10 — re-firma EN EL MOMENTO de ampliar si la URL venció o la carga falló (no se guarda la URL).
+    const resolver = this.resolverImagen();
+    if (resolver && (img.classList.contains('nota-img-rota') || imagenNotaVencida(img))) {
+      const ok = await refirmarImagenNota(img, resolver);
+      if (!ok) return;
+    }
+    if (!img.src || img.classList.contains('nota-img-rota')) return;
     const galeria = img.closest('.md-galeria');
     if (galeria) {
       const imgs = Array.from(galeria.querySelectorAll('img'));

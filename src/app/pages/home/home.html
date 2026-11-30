@@ -1,10 +1,14 @@
 <div class="screen home">
   <header class="home__header">
-    <div>
-      <p class="home__greeting">{{ 'Hola,' | t }} {{ nombre() }} 👷</p>
-      @if (obra(); as o) {
-        <p class="home__obra">{{ 'Obra:' | t }} {{ o.nombre }}</p>
-      }
+    <div class="home__saludo">
+      <!-- EC5 — grúa torre junto al saludo (misma variante/ids que el Dashboard web; 48 px en móvil) -->
+      <app-saludo-animado variante="grua" [tamano]="48" />
+      <div>
+        <p class="home__greeting">{{ 'Hola,' | t }} {{ nombre() }} 👷</p>
+        @if (obra(); as o) {
+          <p class="home__obra">{{ 'Obra:' | t }} {{ o.nombre }}</p>
+        }
+      </div>
     </div>
     <div class="home__header-actions">
       <button type="button" class="home__bell" (click)="buscar()" [attr.aria-label]="'Buscar' | t">🔍</button><!-- tropes-allow: lupa = mismo icono de la cabecera de Mensajes/buscador (DG2) -->
@@ -102,12 +106,16 @@
 
   <!-- DF4 (PROMPT 129) — Pulso de obras: anillo por obra, naranja mientras no
        reportó bitácora hoy, verde al llegar. DJ3 — plegable (ver nota de "Hoy"). -->
-  @if (pulsoObrasVisible() && pulsoObras()?.length) {
+  @if (pulsoObrasVisible() && pulsoObras()?.length && !pulsoOcultoPorPersona()) {
     <section class="home__pulso" [class.home__group--collapsed]="pulsoPlegado()">
-      <button type="button" class="home__group-hd" appTapScale (click)="togglePulsoPlegado()">
-        <span class="home__hoy-title">{{ 'Pulso de obras' | t }}</span>
-        <span class="home__group-chevron" aria-hidden="true">{{ pulsoPlegado() ? '▸' : '▾' }}</span>
-      </button>
+      <div class="home__sec-hd">
+        <button type="button" class="home__group-hd" appTapScale (click)="togglePulsoPlegado()">
+          <span class="home__hoy-title">{{ 'Pulso de obras' | t }}</span>
+          <span class="home__group-chevron" aria-hidden="true">{{ pulsoPlegado() ? '▸' : '▾' }}</span>
+        </button>
+        <!-- EC2 — ocultar la sección (misma preferencia que el Dashboard web) -->
+        <button type="button" class="home__sec-ocultar" (click)="ocultarPulso()" [attr.aria-label]="'Ocultar Pulso de obras' | t">{{ 'Ocultar' | t }}</button>
+      </div>
       @if (!pulsoPlegado()) {
       <div class="home__pulso-row">
         @for (o of pulsoObras(); track o.obra) {
@@ -121,6 +129,14 @@
       </div>
       }
     </section>
+  }
+
+  <!-- EC2 — secciones ocultas: se pueden volver a mostrar -->
+  @if (pulsoOcultoPorPersona()) {
+    <div class="home__ocultas">
+      <span>{{ 'Secciones ocultas' | t }}:</span>
+      <button type="button" class="home__sec-ocultar" (click)="mostrarPulso()">{{ 'Pulso de obras' | t }} · {{ 'Mostrar' | t }}</button>
+    </div>
   }
 
   @if (editMode()) {

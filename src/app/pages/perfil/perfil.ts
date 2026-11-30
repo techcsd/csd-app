@@ -8,6 +8,8 @@ import { environment } from '../../../environments/environment';
 import { abrirUrlExterna } from '../../core/utils/abrir-url.util';
 import { UserContextService } from '../../core/services/user-context.service';
 import { CompaFlotanteService } from '../../core/services/compa-flotante.service';
+import { CabeceraAnimadaService } from '../../core/services/cabecera-animada.service';
+import { DashboardSeccionesService } from '../../core/services/dashboard-secciones.service';
 import { SessionService } from '../../core/services/session.service';
 import { UpdateService } from '../../core/services/update.service';
 import { NetworkService } from '../../core/services/network.service';
@@ -49,6 +51,8 @@ export class PerfilPage {
   protected motion = inject(MotionService);
   private ctx = inject(UserContextService);
   private flotante = inject(CompaFlotanteService);
+  private cabecera = inject(CabeceraAnimadaService);
+  private secciones = inject(DashboardSeccionesService);
   private session = inject(SessionService);
   private updates = inject(UpdateService);
   private network = inject(NetworkService);
@@ -415,6 +419,9 @@ export class PerfilPage {
     try {
       const next = !this.pulsoOculto();
       await this.ctx.setPreferencia('home_pulso_oculto', next);
+      // EC2 — mismo estado que «Ocultar/Mostrar» del Inicio y que la web (dashboard_ocultos).
+      if (next) await this.secciones.ocultar('pulso_obras');
+      else await this.secciones.mostrar('pulso_obras');
       this.toast.success(next ? 'Se ocultó "Pulso de obras" del inicio.' : 'Se volvió a mostrar "Pulso de obras" en el inicio.');
     } catch (e) {
       this.toast.error(e instanceof Error ? e.message : 'No se pudo guardar la preferencia.');
@@ -427,6 +434,25 @@ export class PerfilPage {
    * DG6 — enciende/apaga la burbuja de Compa flotante (preferencia por usuario,
    * server-side, MISMO campo que la web — se apaga en todos los dispositivos).
    */
+  // EC5 — «Animaciones de cabecera» (misma preferencia por persona que la web: animaciones_cabecera).
+  cabeceraOn = this.cabecera.activa;
+  cabeceraBusy = signal(false);
+  async toggleCabecera(): Promise<void> {
+    if (this.cabeceraBusy()) return;
+    if (!this.online()) {
+      this.toast.error(this.i18n.t('Necesitas conexión para cambiar esta preferencia.'));
+      return;
+    }
+    this.cabeceraBusy.set(true);
+    try {
+      await this.cabecera.setActiva(!this.cabeceraOn());
+    } catch (e) {
+      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo guardar la preferencia.'));
+    } finally {
+      this.cabeceraBusy.set(false);
+    }
+  }
+
   async toggleCompaFlotante(): Promise<void> {
     if (this.compaFlotanteBusy()) return;
     if (!this.online()) {
