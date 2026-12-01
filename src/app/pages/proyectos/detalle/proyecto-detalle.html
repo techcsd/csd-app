@@ -28,6 +28,16 @@
         }
       </div>
 
+      <!-- ED4 — alerta: personas vetadas registradas en esta obra -->
+      @if (puedeVerPersonal() && vetadosObra().length) {
+        <div class="pdet__card" role="alert">
+          <b>{{ 'Personas vetadas en esta obra' | t }} ({{ vetadosObra().length }})</b>
+          @for (v of vetadosObra(); track v.personal_id) {
+            <p>{{ v.nombre }}: {{ v.motivo || ('Sin motivo registrado' | t) }}</p>
+          }
+        </div>
+      }
+
       <!-- Datos generales -->
       <div class="pdet__card">
         @if (proyecto()!.codigo) { <div class="pdet__row"><span>{{ 'Código' | t }}</span><b>{{ proyecto()!.codigo }}</b></div> }

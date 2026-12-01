@@ -151,6 +151,20 @@ export class UserContextService {
     this.roles().some((r) => UserContextService.FLOTA_ELEVADO.includes(r)),
   );
 
+  // ED15 — espejo de `sgc.es_inventario_elevado()`: admin | direccion | gerencia |
+  // logistica | guarda_almacen | coord_compras, o jefe_flota CON módulo inventario
+  // (aquí hasModulo es la unión de módulos de los roles: sobre-aproxima solo la UI;
+  // la RLS del servidor es el gate real).
+  private static readonly INVENTARIO_ELEVADO = ['admin', 'direccion', 'gerencia', 'logistica', 'guarda_almacen', 'coord_compras'];
+  esInventarioElevado = computed(
+    () =>
+      this.roles().some((r) => UserContextService.INVENTARIO_ELEVADO.includes(r)) ||
+      (this.roles().includes('jefe_flota') && this.hasModulo('inventario')),
+  );
+
+  /** ED15 — ¿ve la pantalla 'Resumen del día' de los agentes de Flota/Inventario? (RLS: agente_ambito_visible). */
+  verResumenAgentes = computed(() => this.esAdmin() || this.esFlotaElevado() || this.esInventarioElevado());
+
   // A5 — ¿puede APLICAR un cambio de documento de flota leído por IA (Leer
   // documento)? Espejo EXACTO de `sgc.flota_documentos_aplicar()`:
   // is_admin() OR role IN ('jefe_flota','logistica'). Es MÁS ESTRECHO que

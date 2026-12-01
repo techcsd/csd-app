@@ -63,6 +63,9 @@ export class PersonalListaPage {
   filCuadrilla = signal(''); // AV4
   filAseguramiento = signal(''); // AV4
   mostrarFiltros = signal(false);
+  /** ED4 — personas con veto vigente activas en mis obras. */
+  vetados = this.service.vetados;
+  esVetado = (id: string) => !!this.service.vetadoDe(id);
   /** CE1/CP1 — "Mi personal hoy": filtro rápido de pendientes. */
   filPendiente = signal<'' | 'sin_carnet' | 'sin_asegurar' | 'sin_contrato' | 'sin_foto'>('');
 
@@ -201,6 +204,7 @@ export class PersonalListaPage {
       this.personal.set(personal);
       this.obras.set(obras);
       this.cargos.set(cargos);
+      void this.service.cargarVetados(null); // ED4 — insignias + tarjeta de vetados
     } catch (e: unknown) {
       this.error.set(e instanceof Error ? humanizeError(e).mensaje : this.i18n.t('No se pudo cargar el personal.'));
     } finally {

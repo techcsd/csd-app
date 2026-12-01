@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { UserContextService } from './user-context.service';
 import { CatalogService } from '../sync/catalog.service';
@@ -12,6 +12,8 @@ import {
   PersonalFirma,
   PersonalFoto,
   PersonalObra,
+  VetadoEnObra,
+  VetoConsulta,
 } from '../models/personal-obra.model';
 
 import { I18nService } from '../i18n/i18n.service';
@@ -288,6 +290,53 @@ export class PersonalObraService {
       return (data as { id: string; nombre: string; proyecto: string | null }[]) ?? [];
     } catch {
       return [];
+    }
+  }
+
+
+  // ── ED4 — veto de personal de obra (la app CONSUME; vetar/levantar es web) ──
+  private _vetados = signal<VetadoEnObra[]>([]);
+  /** Personas con veto vigente que están activas en alguna obra visible para mí. */
+  vetados = this._vetados.asReadonly();
+
+  /** ¿Este personal_id está vetado y activo en obra? (insignia en listas/ficha). */
+  vetadoDe(personalId: string): VetadoEnObra | null {
+    return this._vetados().find((v) => v.personal_id === personalId) ?? null;
+  }
+
+  /**
+   * Consulta de veto por documento/nombre. Best-effort (nunca corre offline): si
+   * falla o no hay permiso (42501) devuelve null y el servidor sigue siendo la red
+   * de seguridad (trigger `persona_vetada` al guardar).
+   */
+  async consultarVeto(tipo: string, numero: string, nombre?: string, apellido?: string): Promise<VetoConsulta | null> {
+    if (!numero?.trim() && !nombre?.trim()) return null;
+    try {
+      const { data, error } = await this.client.rpc('personal_obra_veto_consultar', {
+        p_tipo: tipo,
+        p_numero: numero?.trim() || null,
+        p_nombre: nombre?.trim() || null,
+        p_apellido: apellido?.trim() || null,
+        p_contexto: 'registro_app',
+      });
+      if (error) return null;
+      return (data as VetoConsulta) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Vetados activos en una obra (o en todas las visibles si proyectoId es null). */
+  async cargarVetados(proyectoId: string | null = null): Promise<VetadoEnObra[]> {
+    try {
+      const { data, error } = await this.client.rpc('personal_obra_vetados_en_obra', { p_proyecto_id: proyectoId });
+      if (error) return this._vetados();
+      const rows = (data as VetadoEnObra[]) ?? [];
+      if (proyectoId === null) this._vetados.set(rows);
+      else this._vetados.update((cur) => [...cur.filter((v) => v.proyecto_id !== proyectoId), ...rows]);
+      return rows;
+    } catch {
+      return this._vetados();
     }
   }
 

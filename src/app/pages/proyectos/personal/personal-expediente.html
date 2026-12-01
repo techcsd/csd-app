@@ -10,6 +10,14 @@
     } @else if (error()) {
       <div class="pe-band pe-band--err">{{ error() }}</div>
     } @else if (personal(); as p) {
+      <!-- ED4 — persona vetada: banner con el motivo -->
+      @if (veto(); as v) {
+        <div class="pe-card" role="alert">
+          <b>{{ 'PERSONA VETADA' | t }}</b><br />
+          {{ 'Motivo' | t }}: {{ v.motivo || ('Sin motivo registrado' | t) }}@if (v.categoria) { · {{ v.categoria }} }
+          @if (v.vetado_por_nombre) { <br />{{ 'Vetado por' | t }} {{ v.vetado_por_nombre }} }
+        </div>
+      }
       <!-- ── Datos ── -->
       @if (!editando()) {
         <div class="pe-card" appFadeIn>
@@ -102,7 +110,7 @@
       <h2 class="pe-sec">{{ 'Carnet' | t }}</h2>
       <app-personal-carnet [personal]="p" [fotoDataUrl]="fotoPersonaUrl()" [verifyUrl]="verifyUrl()" />
       <!-- CE5 — Compartir / Imprimir el carnet CR80 (frente/dorso) por el share-sheet -->
-      @if (p.carnet_numero) {
+      @if (p.carnet_numero && !veto()) {
         <button type="button" class="pe-btn pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet()">
           {{ compartiendo() ? ('Generando…' | t) : ('Compartir / Imprimir carnet' | t) }}
         </button>

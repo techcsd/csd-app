@@ -1,0 +1,61 @@
+<div class="screen agentes">
+  <header class="agentes__header">
+    <button type="button" class="agentes__back" (click)="back()" aria-label="Atrás">←</button>
+    <h1 class="agentes__title">{{ 'Resumen del día' | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    @if (!online) {
+      <p class="agentes__offline">{{ 'Sin conexión — mostrando lo último que se vio.' | t }}</p>
+    }
+
+    @if (loading()) {
+      <app-skeleton [rows]="5" />
+    } @else if (error()) {
+      <app-empty-state [title]="'No se pudo cargar el resumen.' | t" />
+      <button type="button" class="btn-ghost" (click)="load()">{{ 'Reintentar' | t }}</button>
+    } @else {
+      <!-- Agentes de Flota + Inventario -->
+      <section class="agentes__sec">
+        @for (a of delAmbito(); track a.id) {
+          <div class="agentes__fila">
+            <div class="agentes__fila-txt">
+              <span class="agentes__fila-nombre">{{ a.nombre }}</span>
+              <span class="agentes__fila-resumen">{{ a.rol }}</span>
+            </div>
+          </div>
+        } @empty {
+          <app-empty-state [title]="'Sin agentes configurados' | t" />
+        }
+      </section>
+
+      <!-- Hallazgos abiertos -->
+      <section class="agentes__sec">
+        <h2 class="agentes__h2">{{ 'Lo que encontré hoy' | t }} ({{ hallazgosAmbito().length }})</h2>
+        @for (h of hallazgosAmbito(); track h.id) {
+          <div class="agentes__hallazgo">
+            <app-estado-chip [label]="h.severidad" [tono]="tono(h.severidad)" />
+            <span class="agentes__hallazgo-titulo">{{ h.titulo }}</span>
+            <span class="agentes__fila-resumen">{{ nombreAgente(h.agente_id) }} · {{ relativo(h.creado_en) }}</span>
+            @if (h.detalle) { <span class="agentes__fila-resumen">{{ h.detalle }}</span> }
+          </div>
+        } @empty {
+          <p class="agentes__fila-resumen">{{ 'Sin hallazgos abiertos.' | t }}</p>
+        }
+      </section>
+
+      <!-- Borradores de Claude por confirmar -->
+      <section class="agentes__sec">
+        <h2 class="agentes__h2">{{ 'Borradores por confirmar' | t }} ({{ borradores().length }})</h2>
+        @for (b of borradores(); track b.id) {
+          <button type="button" class="agentes__aprob-head" (click)="abrirBorrador(b.id)">
+            <span class="agentes__aprob-titulo">{{ b.resumen || b.tool }}</span>
+            <span class="agentes__aprob-caret">›</span>
+          </button>
+        } @empty {
+          <p class="agentes__fila-resumen">{{ 'No tienes borradores pendientes.' | t }}</p>
+        }
+      </section>
+    }
+  </div>
+</div>
