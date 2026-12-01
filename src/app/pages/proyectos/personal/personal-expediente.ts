@@ -39,6 +39,7 @@ import {
   FirmaLinea,
   FirmaRol,
   FIRMA_ROL_LABEL,
+  etiquetaCategoriaVeto,
 } from '../../../core/models/personal-obra.model';
 import { SignaturePad } from '../../../shared/ui/signature-pad/signature-pad';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -84,6 +85,7 @@ export class PersonalExpedientePage implements OnInit {
 
   personal = signal<PersonalObra | null>(null);
   /** ED4 — veto vigente de esta persona (banner + sin carnet). */
+  categoriaVeto = etiquetaCategoriaVeto;
   veto = computed(() => {
     const p = this.personal();
     return p ? this.service.vetadoDe(p.id) : null;

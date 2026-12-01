@@ -50,7 +50,7 @@ const TITULO = 'Personal vetado, resumen de agentes y requisiciones con «Compra
 const CAMBIOS_CURADOS = [
   { t: 'nuevo', m: 'Personal de obra', d: 'Personal vetado: al registrar, la app avisa con el motivo y no deja registrar a una persona vetada; verás la insignia VETADO y las alertas por obra.' },
   { t: 'nuevo', m: 'Agentes', d: 'Resumen del día de los agentes de Flota e Inventario, con sus hallazgos y los borradores por confirmar.' },
-  { t: 'nuevo', m: 'Requisiciones', d: 'Al aprobar una requisición puedes marcar cada renglón como «Del almacén» o «Comprar» (solo en pruebas por ahora).' },
+  { t: 'nuevo', m: 'Requisiciones', d: 'Al aprobar una requisición puedes marcar cada renglón como «Del almacén» o «Comprar».' },
   { t: 'mejora', m: 'General', d: 'Las pantallas que no cargan en 20 segundos muestran un aviso con «Reintentar» en vez de quedarse cargando.' },
 ];
 

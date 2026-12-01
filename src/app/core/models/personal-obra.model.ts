@@ -195,3 +195,9 @@ export interface VetadoEnObra {
   vetado_at: string | null;
   activo_en_obra: boolean;
 }
+
+/** ED4 — "robo_hurto" → "Robo hurto" (la categoría llega como código del servidor). */
+export function etiquetaCategoriaVeto(c: string | null | undefined): string {
+  const s = String(c ?? '').replace(/_/g, ' ').trim();
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+}
