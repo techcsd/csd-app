@@ -67,6 +67,17 @@
           @if (rostroDudoso()) {
             <div class="preg__band preg__band--warn">⚠️ {{ 'Revisa que la foto de la persona coincida con el documento.' | t }}</div>
           }
+          @if (vetoAviso(); as vt) {
+            @if (vt.vetado && vt.veto) {
+              <div class="preg__band preg__band--warn" role="alert">
+                <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
+                @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+              </div>
+            } @else if (vt.posible_coincidencia.length) {
+              <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>
+            }
+          }
           @if (dupAviso().length) {
             <div class="preg__band preg__band--warn">
               ⚠️ {{ 'Ya existe un trabajador con este documento' | t }}: <b>{{ dupAviso()[0].nombre }}</b>{{ dupAviso()[0].proyecto ? ' (' + dupAviso()[0].proyecto + ')' : '' }}.
@@ -144,6 +155,17 @@
             <label class="field-label preg__mt" for="doc">{{ 'Número de documento' | t }}</label>
             <input id="doc" class="field" type="text" [appCedulaMask]="tipoDocumento() === 'cedula'" [ngModel]="documentoNumero()" (ngModelChange)="documentoNumero.set($event)" (blur)="verificarDuplicado()" [placeholder]="'Cédula o pasaporte' | t" />
 
+            @if (vetoAviso(); as vt) {
+              @if (vt.vetado && vt.veto) {
+                <div class="preg__band preg__band--warn" role="alert">
+                  <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                  <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
+                  @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+                </div>
+              } @else if (vt.posible_coincidencia.length) {
+                <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>
+              }
+            }
             <!-- CE16 — aviso suave: ya existe un trabajador con este documento -->
             @if (dupAviso().length) {
               <div class="preg__band preg__band--warn">
@@ -232,6 +254,17 @@
           <!-- CE4 — registrar sin foto no es un muro; se avisa qué falta para añadir luego -->
           @if (fotosFaltantes() > 0) {
             <div class="preg__band preg__band--info">📷 {{ 'Faltan fotos' | t }} ({{ fotosFaltantes() }}). {{ 'Puedes registrar igual y añadirlas después desde el expediente.' | t }}</div>
+          }
+          @if (vetoAviso(); as vt) {
+            @if (vt.vetado && vt.veto) {
+              <div class="preg__band preg__band--warn" role="alert">
+                <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
+                @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+              </div>
+            } @else if (vt.posible_coincidencia.length) {
+              <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>
+            }
           }
           <!-- CE16 — recordatorio del duplicado en el último paso -->
           @if (dupAviso().length) {

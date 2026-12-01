@@ -1,10 +1,10 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8569,
-  "conT": 8568,
+  "literales": 8597,
+  "conT": 8596,
   "sinT": 1,
-  "pantallas": 297,
+  "pantallas": 298,
   "byScreen": {
     "": {
       "conT": 21,
@@ -55,7 +55,7 @@
       "ht": 100
     },
     "core/models": {
-      "conT": 157,
+      "conT": 172,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -215,6 +215,14 @@
       "ht": 100
     },
     "pages/admin/versiones": {
+      "conT": 9,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/agentes/resumen-dia": {
       "conT": 9,
       "sinT": 0,
       "faltaEn": 0,
@@ -911,7 +919,7 @@
       "ht": 100
     },
     "pages/perfil": {
-      "conT": 116,
+      "conT": 117,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -975,7 +983,7 @@
       "ht": 100
     },
     "pages/proyectos/detalle": {
-      "conT": 31,
+      "conT": 33,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -991,7 +999,7 @@
       "ht": 100
     },
     "pages/proyectos/personal": {
-      "conT": 211,
+      "conT": 219,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1063,7 +1071,7 @@
       "ht": 100
     },
     "pages/solicitudes/detalle": {
-      "conT": 130,
+      "conT": 135,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1135,7 +1143,7 @@
       "ht": 100
     },
     "pages/tecnologia/agentes": {
-      "conT": 51,
+      "conT": 40,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1399,7 +1407,7 @@
       "ht": 100
     },
     "pages/transporte/despachos": {
-      "conT": 31,
+      "conT": 30,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

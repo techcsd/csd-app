@@ -1112,6 +1112,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/tecnologia/agentes/agentes').then((m) => m.AgentesPage),
   },
   {
+    // ED15 (PROMPT-163) — Resumen del día de los agentes de Flota + Inventario (Raykler). Solo
+    // lectura; la RLS (`agente_ambito_visible`) manda, la página redirige a quien no aplica.
+    path: 'resumen-dia',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/agentes/resumen-dia/resumen-dia').then((m) => m.ResumenDiaPage),
+  },
+  {
     // CO8 — Compras tecnológicas por aprobar (solo el aprobador/admin; RLS acota la
     // lectura real de `solicitudes_compra`, esta ruta solo decide si se pinta el tile).
     path: 'tecnologia/compras-aprobar',

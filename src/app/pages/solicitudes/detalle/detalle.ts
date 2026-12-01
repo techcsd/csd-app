@@ -35,6 +35,7 @@ import {
 import { Proyecto } from '../../../core/models/bitacora.model';
 import { formatFechaMedia, fechaLocalISO } from '../../../core/util/fecha';
 import { combinarUnidades } from '../../../core/util/unidades';
+import { itemsConModo, modoDe, ModoRenglon, ModosPorRenglon, resumenModos, todoA, todoComprar } from '../../../core/util/requisicion-modo';
 import { MotionService } from '../../../core/services/motion.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 import { reservarEspacioCompa } from '../../../shared/util/compa-safe-bottom';
@@ -107,6 +108,21 @@ export class RequisicionDetallePage {
   rechazoLongitud = computed(() => motivoLongitud(this.rechazoNota()));
   motivoRechazoFalta = computed(() => motivoFalta(this.rechazoNota()));
   procesando = signal(false);
+  // ED18 — "Del almacén / Comprar" por renglón. El servidor (aprobar_requisicion con `modo`, 162-F10)
+  // está en dev Y en prod (verificado 1-dic-2026). Se deja como bandera por si hubiera que apagarlo.
+  readonly modoComprarDisponible = true;
+  modosPorRenglon = signal<ModosPorRenglon>({});
+  resumenAprob = computed(() => resumenModos(this.req()?.items ?? [], this.modosPorRenglon()));
+  /** Con todo en "Comprar" el almacén no hace falta (y se oculta). */
+  todoCompra = computed(() => this.modoComprarDisponible && todoComprar(this.req()?.items ?? [], this.modosPorRenglon()));
+  modoDeRenglon = (id: string): ModoRenglon => modoDe(this.modosPorRenglon(), id);
+  setModoRenglon(id: string, m: ModoRenglon): void {
+    this.modosPorRenglon.update((cur) => ({ ...cur, [id]: m }));
+  }
+  setTodoModo(m: ModoRenglon): void {
+    this.modosPorRenglon.set(todoA(this.req()?.items ?? [], m));
+    if (m === 'comprar') this.ubicacionId.set(null);
+  }
   // AT7 — stock por renglón del almacén elegido (para el aprobador).
   private stockPorArticulo = signal<Record<string, number>>({});
 
@@ -347,6 +363,7 @@ export class RequisicionDetallePage {
   }
 
   abrirAprobar(): void {
+    this.modosPorRenglon.set({});
     this.modo.set('aprobar');
   }
   abrirRechazar(): void {
@@ -377,7 +394,7 @@ export class RequisicionDetallePage {
   async confirmarAprobar(): Promise<void> {
     const r = this.req();
     if (!r || this.procesando()) return;
-    if (!this.bodegaId()) {
+    if (!this.bodegaId() && !this.todoCompra()) {
       this.toast.error(this.i18n.t('Elige el almacén de despacho.'));
       return;
     }
@@ -389,20 +406,31 @@ export class RequisicionDetallePage {
     try {
       const res = await this.service.aprobarRequisicion({
         id: r.id,
-        bodegaId: this.bodegaId(),
-        ubicacionOrigenId: this.ubicacionId(),
+        bodegaId: this.todoCompra() ? null : this.bodegaId(),
+        ubicacionOrigenId: this.todoCompra() ? null : this.ubicacionId(),
         fecha: this.hoy(),
         responsable: this.responsable().trim() || null,
         observaciones: this.observaciones().trim() || null,
-        items: r.items.map((i) => ({
-          articulo_id: i.articulo_id,
-          descripcion: i.descripcion,
-          cantidad: i.cantidad,
-          unidad: i.unidad,
-          talla: i.talla,
-        })),
+        // ED18 — `modo: 'comprar'` solo viaja en los renglones marcados (y solo si el servidor lo soporta).
+        items: itemsConModo(
+          r.items.map((i) => ({
+            id: i.id,
+            articulo_id: i.articulo_id,
+            descripcion: i.descripcion,
+            cantidad: i.cantidad,
+            unidad: i.unidad,
+            talla: i.talla,
+          })),
+          this.modoComprarDisponible ? this.modosPorRenglon() : {},
+        ),
       });
-      this.toast.success(this.i18n.t('Requisición aprobada. Se despachó lo disponible; el faltante generó una compra.'));
+      this.toast.success(
+        this.i18n.t(
+          this.todoCompra()
+            ? 'Requisición aprobada. Todo se envió a compra.'
+            : 'Requisición aprobada. Se despachó lo disponible; el faltante generó una compra.',
+        ),
+      );
       if (res.errorUbicacion) {
         // La aprobación ya quedó hecha; solo la ubicación no se pudo fijar (inactiva, ajena o el conduce ya se publicó).
         this.toast.error(this.i18n.t('La requisición se aprobó, pero no se pudo fijar la ubicación de origen. Avisa a Tecnología.'));

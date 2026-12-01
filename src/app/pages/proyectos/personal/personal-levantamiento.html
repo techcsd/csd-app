@@ -55,6 +55,7 @@
             <div class="pl2-row__main">
               <span class="pl2-row__nombre">
                 {{ p.nombre }} {{ p.apellido }}
+                @if (esVetado(p.personal_id)) { <span class="pl2-row__chip pl2-row__chip--falta">{{ 'VETADO' | t }}</span> }
                 @if (p.nuevo_hoy) { <span class="pl2-row__chip pl2-row__chip--nuevo">{{ 'Nuevo' | t }}</span> }
                 @if (p.en_ultimo && p.presente !== true) { <span class="pl2-row__chip pl2-row__chip--falta">{{ 'Faltó' | t }}</span> }
               </span>

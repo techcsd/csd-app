@@ -3,6 +3,7 @@ import { createClient, SupportedStorage } from '@supabase/supabase-js';
 import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { environment } from '../../../environments/environment';
+import { crearFetchConTope } from '../util/fetch-con-tope';
 
 /**
  * BU1 F0 — ¿hay un proyecto Supabase configurado? Cuando `environment.ts` es el
@@ -41,6 +42,8 @@ export class SupabaseService {
     environment.supabaseAnonKey || 'placeholder-anon-key',
     {
       db: { schema: 'sgc' },
+      // ED7 — lecturas REST con tope de 20 s (ver core/util/fetch-con-tope.ts).
+      global: { fetch: crearFetchConTope() },
       auth: {
         persistSession: true,
         autoRefreshToken: true,

@@ -16,6 +16,7 @@ import {
   progresoProyecto,
 } from '../../../core/models/proyecto.model';
 import { formatFecha } from '../../../core/util/fecha';
+import { PersonalObraService } from '../../../core/services/personal-obra.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 
 /** Y14 — detalle de un proyecto: datos generales, fases y acceso al cronograma. */
@@ -30,6 +31,7 @@ import { MOTION_DIRECTIVES } from '../../../shared/motion';
 export class ProyectoDetallePage {
   private proyectos = inject(ProyectosService);
   private network = inject(NetworkService);
+  private personalSvc = inject(PersonalObraService);
   private ctx = inject(UserContextService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -77,6 +79,8 @@ export class ProyectoDetallePage {
     } finally {
       this.loading.set(false);
     }
+    // ED4 — personas vetadas activas en esta obra (alerta; best-effort).
+    if (this.puedeVerPersonal()) void this.personalSvc.cargarVetados(this.id);
     // AM9 — equipo/responsables (best-effort, online).
     void this.proyectos.responsablesDeProyecto(this.id).then((r) => this.responsables.set(r)).catch(() => {});
   }
@@ -84,6 +88,9 @@ export class ProyectoDetallePage {
   editar(): void {
     void this.router.navigate(['/proyectos', this.id, 'editar']);
   }
+
+  /** ED4 — vetados activos en ESTA obra. */
+  vetadosObra = computed(() => this.personalSvc.vetados().filter((v) => v.proyecto_id === this.id));
 
   trackResp = (_: number, r: ResponsableProyecto) => r.id;
 

@@ -14,6 +14,16 @@
         <div class="pl-band pl-band--err">{{ error() }}</div>
       }
 
+      <!-- ED4 — alerta: personas vetadas registradas en mis obras -->
+      @if (vetados().length) {
+        <div class="pl-band pl-band--err" role="alert">
+          <b>{{ 'Personas vetadas en obra' | t }} ({{ vetados().length }})</b>
+          @for (v of vetados(); track v.personal_id) {
+            <br />{{ v.nombre }}{{ v.proyecto_nombre ? ' — ' + v.proyecto_nombre : '' }}: {{ v.motivo || ('Sin motivo registrado' | t) }}
+          }
+        </div>
+      }
+
       <!-- DB1/DB3 — levantamiento de hoy + exportar a Excel -->
       <div class="pl-acciones">
         <button type="button" class="pl-accion" (click)="levantamiento()">{{ glyphLevantamiento }} {{ 'Levantamiento de hoy' | t }}</button>
@@ -120,6 +130,7 @@
               <!-- AV4 — semáforo de aseguramiento de un vistazo (verde/rojo/gris) -->
               <span class="pl-card__aseg" [title]="aseguramientoLabel[p.aseguramiento_estado ?? 'desconocido'] | t">{{ aseguramientoIcono(p) }}</span>
               {{ p.nombre }} {{ p.apellido }}
+              @if (esVetado(p.id)) { <span class="pl-card__inact">{{ 'VETADO' | t }}</span> }
               @if (p.es_prueba) { <span class="pl-card__prueba">{{ 'PRUEBA' | t }}</span> }
               @if (p.estado === 'inactivo') { <span class="pl-card__inact">{{ 'Inactivo' | t }}</span> }
             </span>

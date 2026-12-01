@@ -17,3 +17,15 @@ describe('notifAppRoute — DL4 (PROMPT 139)', () => {
     expect(notifAppRoute({ tipo: 'algo_que_no_existe', ruta: null })).toBe('/home');
   });
 });
+
+describe('notifAppRoute — ED4 (veto de personal)', () => {
+  it('aviso "Persona vetada" (ruta web /proyectos/personal/vetados) → lista de personal de la app', () => {
+    expect(notifAppRoute({ tipo: 'alerta', ruta: '/proyectos/personal/vetados' })).toBe('/proyectos/personal');
+  });
+});
+
+describe('notifAppRoute — ED15 (resumen de agentes de Raykler)', () => {
+  it('agente_resumen → /resumen-dia', () => {
+    expect(notifAppRoute({ tipo: 'agente_resumen', ruta: null })).toBe('/resumen-dia');
+  });
+});

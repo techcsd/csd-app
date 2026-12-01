@@ -58,6 +58,7 @@ export class PersonalLevantamientoPage {
   error = signal('');
   obras = signal<{ id: string; nombre: string }[]>([]);
   proyectoId = signal('');
+  esVetado = (id: string) => !!this.service.vetadoDe(id); // ED4
   data = signal<LevantamientoHoy | null>(null);
   cerrando = signal(false);
   confirmCerrar = signal(false);
@@ -107,6 +108,7 @@ export class PersonalLevantamientoPage {
     this.loading.set(true);
     this.error.set('');
     try {
+      void this.service.cargarVetados(this.proyectoId()); // ED4
       const d = await this.service.levantamientoDeHoy(this.proyectoId());
       this.data.set(d);
     } catch (e) {

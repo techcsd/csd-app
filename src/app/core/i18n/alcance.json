@@ -61,6 +61,9 @@
     "pages/admin/versiones": {
       "enforce": true
     },
+    "pages/agentes/resumen-dia": {
+      "enforce": false
+    },
     "pages/auth/login": {
       "enforce": true
     },
