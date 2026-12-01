@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CedulaMask } from '../../../shared/ui/cedula-mask.directive';
-import { Location } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { CollapsibleSelect } from '../../../shared/ui/collapsible-select/collapsible-select';
@@ -43,6 +43,7 @@ import {
   TipoDocumento,
   AseguramientoEstado,
   PersonalObra,
+  VetoConsulta,
 } from '../../../core/models/personal-obra.model';
 
 /** URL base de la web SGC (verificación del carnet por QR → expediente web). */
@@ -104,6 +105,7 @@ interface RegistroDraft {
     ConfirmDialog,
     PersonalCarnet,
     TranslatePipe,
+    DatePipe,
     ...MOTION_DIRECTIVES,
   ],
   templateUrl: './personal-registro.html',
@@ -277,7 +279,7 @@ export class PersonalRegistroPage implements OnDestroy {
       // CE4 — las 5 fotos son OPCIONALES: ni el documento ni la foto de la persona
       // son un muro. Se marcan como "Falta foto" en el expediente y se añaden luego.
       case 'documento':
-        return true;
+        return !this.vetoAviso()?.vetado; // ED4 — persona vetada: no se avanza
       case 'fotos':
         return true;
       // DB2 — las 2 fotos del modo rápido tampoco son un muro (CE4): se puede seguir
@@ -299,7 +301,8 @@ export class PersonalRegistroPage implements OnDestroy {
   // nacionalidad, cargo). Las fotos ya no bloquean el registro.
   puedeRegistrar = computed(
     () =>
-      !!(this.proyectoId() && this.nombre().trim() && this.nacionalidad() && this.cargoId()),
+      !!(this.proyectoId() && this.nombre().trim() && this.nacionalidad() && this.cargoId()) &&
+      !this.vetoAviso()?.vetado, // ED4 — nunca se encola el registro de una persona vetada
   );
 
   /** CE4 — tipos de foto que faltan (para el aviso suave en el resumen). */
@@ -308,6 +311,8 @@ export class PersonalRegistroPage implements OnDestroy {
   // ── CE16 — aviso de documento duplicado (suave, no bloquea) ──────────────────
   dupAviso = signal<{ id: string; nombre: string; proyecto: string | null }[]>([]);
   private dupCheckToken = 0;
+  /** ED4 — veto vigente por documento (bloquea) / coincidencia por nombre (aviso). */
+  vetoAviso = signal<VetoConsulta | null>(null);
 
   primaryBtn = computed(() => {
     if (this.submitting()) return this.i18n.t('Registrando…');
@@ -588,18 +593,36 @@ export class PersonalRegistroPage implements OnDestroy {
     const numero = this.documentoNumero().trim();
     if (!numero || !this.requiereDocumento()) {
       this.dupAviso.set([]);
+      this.vetoAviso.set(null);
       return;
     }
     const token = ++this.dupCheckToken;
-    const hits = await this.service.docExiste(this.tipoDocumento(), numero, this.registroId());
-    if (token === this.dupCheckToken) this.dupAviso.set(hits);
+    const [hits, veto] = await Promise.all([
+      this.service.docExiste(this.tipoDocumento(), numero, this.registroId()),
+      this.service.consultarVeto(this.tipoDocumento(), numero, this.nombre(), this.apellido()),
+    ]);
+    if (token === this.dupCheckToken) {
+      this.dupAviso.set(hits);
+      this.vetoAviso.set(veto);
+    }
   }
 
   // ── Navegación ─────────────────────────────────────────────────────────────
   siguiente(): void {
     if (!this.pasoValido() || this.submitting()) return;
     // CE16 — al salir del paso de documento, revisa duplicados (no bloquea el avance).
-    if (this.pasoActual()?.key === 'documento') void this.verificarDuplicado();
+    // ED4 — pero el VETO sí bloquea: se espera la consulta (tope 3 s; offline/lento
+    // no frena el avance — el servidor rechaza con persona_vetada si hace falta).
+    if (this.pasoActual()?.key === 'documento') {
+      void Promise.race([this.verificarDuplicado(), new Promise<void>((r) => setTimeout(r, 3000))]).then(() => {
+        if (this.pasoValido()) this.avanzar();
+      });
+      return;
+    }
+    this.avanzar();
+  }
+
+  private avanzar(): void {
     if (this.esUltimo()) return void this.submit();
     this.paso.update((p) => Math.min(p + 1, this.pasos().length - 1));
   }
@@ -700,6 +723,7 @@ export class PersonalRegistroPage implements OnDestroy {
     this.lecturaDocOk.set([]);
     this.rostroDudoso.set(false);
     this.dupAviso.set([]);
+    this.vetoAviso.set(null);
     this.paso.set(0);
     this.hydrated = true;
     this.hoja.set('form');

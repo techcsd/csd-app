@@ -33,7 +33,7 @@ export class AgentesService {
   async tareasIngeniero(): Promise<IngenieroTarea[]> {
     const { data, error } = await this.supabase.client
       .from('agente_ingeniero_tareas')
-      .select('id, titulo, estado, repo, severidad, zona_roja, pr_url, motivo, updated_at')
+      .select('id, titulo, estado, repo, origen, severidad, zona_roja, pr_url, motivo, updated_at')
       .order('updated_at', { ascending: false })
       .limit(20);
     if (error) return [];

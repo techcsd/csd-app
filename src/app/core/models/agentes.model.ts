@@ -4,7 +4,15 @@
  * y `sql/2026-11-01-df3-agentes-aprobaciones-cronista.sql`, ya desplegados al
  * Supabase de dev. RLS: `sgc.is_admin() or sgc.es_tecnologia()`.
  */
-export type AgenteClave = 'vigia' | 'capataz' | 'soporte' | 'auditor' | 'escriba' | 'cronista';
+// ED15 — claves nuevas de los agentes de Raykler (SGC 162-F8: ámbito flota / inventario).
+// OJO: el servidor puede añadir claves sin que la app se actualice → "| string" mantiene
+// el tipo abierto (nunca lanzar ante una clave desconocida).
+export type AgenteClave =
+  | 'vigia' | 'capataz' | 'soporte' | 'auditor' | 'escriba' | 'cronista'
+  | 'pendientes' | 'ingeniero' | 'guardian'
+  | 'vigia_flota' | 'auditor_combustible' | 'vigia_almacen' | 'conciliador_odoo' | 'resumen_raykler'
+  | (string & {});
+export type AgenteAmbito = 'sistema' | 'flota' | 'inventario' | (string & {});
 export type AgenteEventoEstado = 'observando' | 'trabajando' | 'esperando_ok' | 'error' | 'inactivo';
 export type AgenteHallazgoEstado = 'abierto' | 'en_progreso' | 'resuelto' | 'descartado';
 export type AgenteAprobacionEstado = 'pendiente' | 'aprobada' | 'ajuste' | 'descartada';
@@ -16,6 +24,8 @@ export interface Agente {
   rol: string;
   nivel_max: 1 | 2 | 3;
   activo: boolean;
+  /** ED15 — ámbito del agente (la RLS lo usa: flota/inventario los ve su jefe, no solo admin). */
+  ambito?: AgenteAmbito | null;
 }
 
 export interface AgenteEvento {
@@ -54,13 +64,41 @@ export interface AgenteAccion {
  */
 export type IngenieroEstado =
   | 'nueva' | 'analizando' | 'plan_listo' | 'en_codigo' | 'en_revision' | 'en_dev' | 'en_prod'
-  | 'rechazada' | 'necesita_humano' | 'revertida' | 'propuesta';
+  | 'rechazada' | 'necesita_humano' | 'revertida' | 'propuesta'
+  | (string & {}); // ED19/162-F13 — tolerar estados nuevos del servidor
+
+/** ED19 — origen de la tarea (xaviel = asignada en español desde la web; 162-F13). Abierto. */
+export type IngenieroOrigen = 'reporte_usuario' | 'crash_app' | 'error_web' | 'barrido' | 'xaviel' | (string & {});
+
+const ETIQUETA_ESTADO_TAREA: Record<string, string> = {
+  nueva: 'Nueva', analizando: 'Analizando', plan_listo: 'Plan listo', en_codigo: 'Escribiendo código',
+  en_revision: 'En revisión del Guardián', en_dev: 'En pruebas (dev)', en_prod: 'En producción',
+  rechazada: 'Rechazada', necesita_humano: 'Necesita a una persona', revertida: 'Revertida', propuesta: 'Propuesta',
+};
+
+/** Etiqueta (clave i18n) del estado; un estado desconocido se devuelve tal cual, sin lanzar. */
+export function etiquetaEstadoTarea(estado: string | null | undefined): string {
+  const e = String(estado ?? '');
+  return ETIQUETA_ESTADO_TAREA[e] ?? e;
+}
+
+const ORIGEN_LABEL: Record<string, string> = {
+  reporte_usuario: 'Reporte de usuario', crash_app: 'Error de la app', error_web: 'Error de la web',
+  barrido: 'Barrido', xaviel: 'Tarea de Xaviel',
+};
+
+/** Etiqueta (clave i18n) del origen; desconocido → tal cual. */
+export function etiquetaOrigenTarea(origen: string | null | undefined): string {
+  const o = String(origen ?? '');
+  return ORIGEN_LABEL[o] ?? o;
+}
 
 export interface IngenieroTarea {
   id: string;
   titulo: string;
   estado: IngenieroEstado;
   repo: 'sgc' | 'csd-app';
+  origen?: IngenieroOrigen | null;
   severidad: 'baja' | 'media' | 'alta' | 'critica';
   zona_roja: boolean;
   pr_url: string | null;

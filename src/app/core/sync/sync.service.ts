@@ -101,8 +101,16 @@ export function parseCampoMotivo(error: unknown): { campo?: string; motivo?: str
  * Handlers call this instead of blindly throwing PermanentSyncError on any error.
  */
 export function throwSyncError(error: unknown): never {
-  const e = error as { message?: string; code?: string; status?: number; statusCode?: number };
-  const message = e?.message ?? String(error);
+  const e = error as { message?: string; code?: string; status?: number; statusCode?: number; details?: unknown };
+  let message = e?.message ?? String(error);
+  // ED4 — el trigger del veto rechaza con 'persona_vetada' (P0001, detail=motivo).
+  // Es PERMANENTE (reintentar no ayuda) y debe llegar al usuario con el motivo, no
+  // perderse como un "error de validación" genérico.
+  if (/persona_vetada/i.test(message)) {
+    const motivo = typeof e?.details === 'string' ? e.details.trim() : '';
+    message = 'Rechazada: persona vetada' + (motivo ? ' — ' + motivo : '');
+    throw new PermanentSyncError(message, 'validacion', undefined, motivo || undefined, 'P0001');
+  }
   const code = String(e?.code ?? '');
   const status = Number(e?.status ?? e?.statusCode ?? 0);
   // Permanente por CÓDIGO (SQLSTATE del RPC/tabla o error de PostgREST): reintentar

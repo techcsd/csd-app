@@ -1,0 +1,119 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
+
+import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
+import { EstadoChip } from '../../../shared/ui/estado-chip/estado-chip';
+import { TranslatePipe } from '../../../core/i18n/translate.pipe';
+import { AgentesService } from '../../../core/services/agentes.service';
+import { ClaudeConectorService } from '../../../core/services/claude-conector.service';
+import { UserContextService } from '../../../core/services/user-context.service';
+import { NetworkService } from '../../../core/services/network.service';
+import { Agente, AgenteHallazgo } from '../../../core/models/agentes.model';
+import { ClaudeBorrador } from '../../../core/models/claude-conector.model';
+import { TecTono } from '../../../shared/utils/tec-tono.util';
+import { formatFechaRelativa } from '../../../core/util/fecha';
+
+const AMBITOS_RAYKLER = ['flota', 'inventario'];
+
+/** ED15 — severidad alta/crítica primero. */
+export function ordenSeveridad(s: AgenteHallazgo['severidad']): number {
+  return { critica: 0, alta: 1, media: 2, baja: 3 }[s] ?? 4;
+}
+
+/** ED15 — hallazgos de los agentes de Flota/Inventario, ordenados por severidad y fecha. */
+export function hallazgosDeAmbito(hallazgos: AgenteHallazgo[], agentes: Agente[]): AgenteHallazgo[] {
+  const ids = new Set(agentes.filter((a) => AMBITOS_RAYKLER.includes(String(a.ambito ?? ''))).map((a) => a.id));
+  return hallazgos
+    .filter((h) => ids.has(h.agente_id))
+    .sort((a, b) => ordenSeveridad(a.severidad) - ordenSeveridad(b.severidad) || b.creado_en.localeCompare(a.creado_en));
+}
+
+/**
+ * ED15 (PROMPT-163) — "Resumen del día" de los agentes de Flota + Inventario (Raykler).
+ * Solo lectura: hallazgos abiertos de su ámbito + borradores de Claude por confirmar.
+ * Gate real = RLS (`agente_ambito_visible`); la ruta solo decide a quién se le pinta.
+ * Reutiliza el SCSS de Agentes (sin CSS nuevo). La Oficina 3D NO se porta a la app.
+ */
+@Component({
+  selector: 'app-resumen-dia',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Skeleton, EmptyState, EstadoChip, TranslatePipe],
+  templateUrl: './resumen-dia.html',
+  styleUrl: '../../tecnologia/agentes/agentes.scss',
+})
+export class ResumenDiaPage {
+  private service = inject(AgentesService);
+  private claude = inject(ClaudeConectorService);
+  private ctx = inject(UserContextService);
+  private network = inject(NetworkService);
+  private router = inject(Router);
+  private location = inject(Location);
+
+  loading = signal(true);
+  error = signal(false);
+  agentes = signal<Agente[]>([]);
+  hallazgos = signal<AgenteHallazgo[]>([]);
+  borradores = signal<ClaudeBorrador[]>([]);
+
+  delAmbito = computed(() => this.agentes().filter((a) => AMBITOS_RAYKLER.includes(String(a.ambito ?? ''))));
+  hallazgosAmbito = computed(() => hallazgosDeAmbito(this.hallazgos(), this.agentes()));
+  nombreAgente = (id: string) => this.agentes().find((a) => a.id === id)?.nombre ?? '';
+
+  get online(): boolean {
+    return this.network.online();
+  }
+
+  constructor() {
+    if (!this.ctx.verResumenAgentes()) {
+      void this.router.navigate(['/home'], { replaceUrl: true });
+      return;
+    }
+    void this.load();
+  }
+
+  async load(): Promise<void> {
+    this.loading.set(true);
+    this.error.set(false);
+    // Tope 12 s (mismo criterio ED7): nunca un esqueleto eterno.
+    const tope = setTimeout(() => {
+      if (this.loading()) {
+        this.loading.set(false);
+        this.error.set(true);
+      }
+    }, 12000);
+    try {
+      const [agentes, hallazgos, borradores] = await Promise.all([
+        this.service.listarAgentes(),
+        this.service.hallazgosAbiertos(),
+        this.claude.borradoresPendientes().catch(() => [] as ClaudeBorrador[]),
+      ]);
+      this.agentes.set(agentes);
+      this.hallazgos.set(hallazgos);
+      this.borradores.set(borradores);
+    } catch {
+      this.error.set(true);
+    } finally {
+      clearTimeout(tope);
+      this.loading.set(false);
+    }
+  }
+
+  tono(sev: AgenteHallazgo['severidad']): TecTono {
+    return sev === 'critica' ? 'danger' : sev === 'alta' ? 'warning' : sev === 'media' ? 'info' : 'neutral';
+  }
+
+  relativo(iso: string | null): string {
+    return formatFechaRelativa(iso);
+  }
+
+  abrirBorrador(id: string): void {
+    void this.router.navigate(['/borrador', id]);
+  }
+
+  back(): void {
+    this.location.back();
+  }
+}

@@ -445,6 +445,11 @@ export function notifAppRoute(n: {
   // mostraría). El padre aún no manda `referencia_id` de la nota; si lo hace en
   // una ronda futura, esto puede saltar directo a `/tecnologia/dev-notes/<id>`.
   if (n.tipo === 'agente_pendientes') return '/tecnologia/dev-notes';
+  // ED15 — resumen diario (7:00 a. m.) de los agentes de Raykler (Flota + Inventario).
+  if (n.tipo === 'agente_resumen' || n.tipo === 'resumen_raykler' || r.startsWith('/resumen-dia')) return '/resumen-dia';
+  // ED4 — "Persona vetada": el servidor manda la ruta WEB `/proyectos/personal/vetados`;
+  // en la app esa vista es la lista de personal (tarjeta "Personas vetadas en obra").
+  if (r.startsWith('/proyectos/personal/vetados')) return '/proyectos/personal';
   // EB F5 — el Ingeniero/Guardián quedó bloqueado o necesita a una persona: el aviso (canal de
   // notificaciones existente; lo emite SGC, `tipo` que empieza por `agente_ingeniero`) abre la
   // vista de solo lectura de agentes.

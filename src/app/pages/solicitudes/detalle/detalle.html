@@ -269,12 +269,34 @@
         <div class="reqd__panel">
           <h3 class="reqd__sec">{{ 'Aprobar y despachar' | t }}</h3>
           <p class="reqd__panel-sub">{{ 'Se despacha lo disponible del almacén; el faltante genera una solicitud de compra automáticamente.' | t }}</p>
-          <label class="field-label">{{ 'Almacén de despacho' | t }}</label>
-          <app-collapsible-select [label]="'Almacén' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" [searchable]="true" [searchPlaceholder]="'Buscar almacén…' | t" (picked)="onBodegaElegida($event)" />
-          <!-- EB-09 — ubicación de origen del conduce que genera (solo si el almacén tiene más de una) -->
-          <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación de origen" [selectedId]="ubicacionId()" (picked)="ubicacionId.set($event)" />
+          <!-- ED18 — por renglón: sale del almacén o se compra (aunque haya stock) -->
+          @if (modoComprarDisponible) {
+            <div class="reqd__acciones">
+              <button type="button" class="btn-ghost" (click)="setTodoModo('comprar')">{{ 'Todo a compra' | t }}</button>
+              <button type="button" class="btn-ghost" (click)="setTodoModo('despachar')">{{ 'Todo del almacén' | t }}</button>
+            </div>
+            <ul class="reqd__stock">
+              @for (it of req()!.items; track it.id) {
+                <li class="reqd__stock-row">
+                  <span class="reqd__stock-name">{{ it.descripcion }} · {{ it.cantidad }}</span>
+                  <span class="reqd__acciones">
+                    <button type="button" [class]="modoDeRenglon(it.id) === 'despachar' ? 'btn-cta' : 'btn-ghost'" (click)="setModoRenglon(it.id, 'despachar')">{{ 'Del almacén' | t }}</button>
+                    <button type="button" [class]="modoDeRenglon(it.id) === 'comprar' ? 'btn-cta' : 'btn-ghost'" (click)="setModoRenglon(it.id, 'comprar')">{{ 'Comprar' | t }}</button>
+                  </span>
+                </li>
+              }
+            </ul>
+            <p class="reqd__panel-sub">{{ resumenAprob().delAlmacen }} {{ 'del almacén' | t }} · {{ resumenAprob().aCompra }} {{ 'a compra' | t }}</p>
+          }
 
-          @if (bodegaId()) {
+          @if (!todoCompra()) {
+            <label class="field-label">{{ 'Almacén de despacho' | t }}</label>
+            <app-collapsible-select [label]="'Almacén' | t" icon="🏬" [options]="bodegaOptions()" [selectedId]="bodegaId()" [searchable]="true" [searchPlaceholder]="'Buscar almacén…' | t" (picked)="onBodegaElegida($event)" />
+            <!-- EB-09 — ubicación de origen del conduce que genera (solo si el almacén tiene más de una) -->
+            <app-ubicacion-select [bodegaId]="bodegaId()" label="Ubicación de origen" [selectedId]="ubicacionId()" (picked)="ubicacionId.set($event)" />
+          }
+
+          @if (bodegaId() && !todoCompra()) {
             <!-- AT7 — stock por renglón del almacén elegido -->
             <ul class="reqd__stock">
               @for (it of req()!.items; track it.id) {
@@ -297,7 +319,7 @@
           <input class="field" type="text" [ngModel]="observaciones()" (ngModelChange)="observaciones.set($event)" [placeholder]="'Notas del despacho' | t" />
           @if (!online) { <p class="reqd__off">{{ 'Necesitas conexión para aprobar.' | t }}</p> }
           <div class="reqd__acciones reqd__mt">
-            <button type="button" class="btn-cta" [disabled]="!bodegaId() || procesando() || !online" (click)="confirmarAprobar()">{{ procesando() ? 'Aprobando…' : 'Confirmar aprobación' }}</button>
+            <button type="button" class="btn-cta" [disabled]="(!bodegaId() && !todoCompra()) || procesando() || !online" (click)="confirmarAprobar()">{{ procesando() ? 'Aprobando…' : 'Confirmar aprobación' }}</button>
             <button type="button" class="btn-ghost" [disabled]="procesando()" (click)="cancelarAccion()">{{ 'Cancelar' | t }}</button>
           </div>
         </div>

@@ -23,6 +23,7 @@ import {
   AgenteHallazgo,
   IngenieroTarea,
   AgenteInformeDiario,
+  etiquetaEstadoTarea,
 } from '../../../core/models/agentes.model';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 import { formatFechaRelativa } from '../../../core/util/fecha';
@@ -130,7 +131,7 @@ export class AgentesPage implements OnDestroy {
       return {
         agente,
         estado: u?.estado ?? null,
-        estadoLabel: this.i18n.t(u ? ESTADO_LABEL[u.estado] : 'Sin eventos aún'),
+        estadoLabel: this.i18n.t(u ? (ESTADO_LABEL[u.estado] ?? u.estado) : 'Sin eventos aún'),
         tono: tonoDeEstado(u?.estado ?? null),
         ultimoResumen: u?.resumen ?? null,
         ultimoCuando: u?.creado_en ?? null,
@@ -140,12 +141,7 @@ export class AgentesPage implements OnDestroy {
 
   /** EB F5 — etiqueta en español simple del estado de una tarea del Ingeniero. */
   estadoTarea(e: string): string {
-    const m: Record<string, string> = {
-      nueva: 'Nueva', analizando: 'Analizando', plan_listo: 'Plan listo', en_codigo: 'Escribiendo código',
-      en_revision: 'En revisión del Guardián', en_dev: 'En pruebas (dev)', en_prod: 'En producción',
-      rechazada: 'Rechazada', necesita_humano: 'Necesita a una persona', revertida: 'Revertida', propuesta: 'Propuesta',
-    };
-    return this.i18n.t(m[e] ?? e);
+    return this.i18n.t(etiquetaEstadoTarea(e)); // ED19 — tolera estados nuevos/desconocidos
   }
 
   acciones7dias = computed(() => this.acciones().filter((a) => !a.deshecha_en));

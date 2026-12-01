@@ -83,6 +83,11 @@ export class PersonalExpedientePage implements OnInit {
   readonly aseguramientoLabel = ASEGURAMIENTO_LABEL; // AV4
 
   personal = signal<PersonalObra | null>(null);
+  /** ED4 — veto vigente de esta persona (banner + sin carnet). */
+  veto = computed(() => {
+    const p = this.personal();
+    return p ? this.service.vetadoDe(p.id) : null;
+  });
   fotos = signal<Partial<Record<FotoTipo, string>>>({});
   firmas = signal<PersonalFirma[]>([]);
   cargos = signal<Cargo[]>([]);
@@ -170,6 +175,7 @@ export class PersonalExpedientePage implements OnInit {
         return;
       }
       this.personal.set(p);
+      void this.service.cargarVetados(p.proyecto_id); // ED4
       const [fotos, firmas] = await Promise.all([this.service.getFotos(id), this.service.getFirmas(id)]);
       this.firmas.set(firmas);
       await this.cargarLineas(firmas); // CF1
@@ -307,6 +313,7 @@ export class PersonalExpedientePage implements OnInit {
   async compartirCarnet(): Promise<void> {
     const p = this.personal();
     if (!p || this.compartiendo()) return;
+    if (this.veto()) return; // ED4 — no se emite/comparte carnet de una persona vetada
     if (!p.carnet_numero) {
       this.toast.error(this.i18n.t('El carnet aún no se ha emitido. Se emite al sincronizar.'));
       return;

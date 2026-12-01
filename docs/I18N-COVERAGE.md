@@ -3,14 +3,14 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8569 textos medidos en 297 pantallas)
-- Textos con t(): 8568 · sin t(): 1
-- Pantallas `enforce:true`: 252 de 297
+- **English: 99.98%** · **Kreyòl: 99.98%** (8596 textos medidos en 298 pantallas)
+- Textos con t(): 8595 · sin t(): 1
+- Pantallas `enforce:true`: 252 de 298
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/models | 157 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/models | 172 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/services | 259 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 162 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -29,6 +29,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/admin/vault/vault-entrada | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/vault/vault-generador | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/versiones | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/agentes/resumen-dia | 9 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/auth/login | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-acceso-change | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-change | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -123,9 +124,9 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos | 20 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/avisos | 4 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/cronograma | 80 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/proyectos/detalle | 31 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/proyectos/detalle | 33 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/form | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/proyectos/personal | 211 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/proyectos/personal | 219 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reportar | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reuniones/reunion-detalle | 20 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -134,7 +135,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/rrhh/empleados | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/bandeja | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/solicitudes/detalle | 130 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/solicitudes/detalle | 135 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/mis | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/pedir | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/soporte | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -143,7 +144,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/tecnologia-inventario | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia-inventario/equipo-detalle | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia-inventario/equipo-form | 92 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/agentes | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/tecnologia/agentes | 40 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/compras-tec | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/cotizaciones | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/cotizaciones/cotizacion-detalle | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -176,7 +177,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/conductores | 60 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/confirmaciones | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/cupo | 40 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/despachos | 31 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/despachos | 30 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/devolver-material | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/echada-detalle | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/estado-chofer | 12 | 0 | 0 | 0 | 100% | 100% | ✅ |

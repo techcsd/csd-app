@@ -351,11 +351,12 @@ export class SolicitudesService {
    */
   async aprobarRequisicion(input: {
     id: string;
-    bodegaId: string;
+    /** ED18 — null SOLO si todos los renglones van en modo 'comprar' (el servidor lo exige). */
+    bodegaId: string | null;
     fecha: string;
     responsable?: string | null;
     observaciones?: string | null;
-    items: { articulo_id: string | null; descripcion: string; cantidad: number; unidad: string | null; talla: string | null }[];
+    items: { articulo_id: string | null; descripcion: string; cantidad: number; unidad: string | null; talla: string | null; modo?: 'comprar' }[];
     /** EB-09 — ubicación de ORIGEN del conduce que genera (solo si el almacén tiene >1). */
     ubicacionOrigenId?: string | null;
   }): Promise<{ errorUbicacion: string | null; ubicacionPendiente: boolean }> {
@@ -378,7 +379,7 @@ export class SolicitudesService {
     if (!salidaId) {
       // La aprobación no crea la salida: se recuerda en ESTE dispositivo (almacén + ubicación) para precargarla en el
       // conduce de despacho. Otro dispositivo/usuario no la ve: allí se elige de nuevo (necesitaría una columna en SGC).
-      await this.guardarUbicacionDespacho(input.id, input.bodegaId, input.ubicacionOrigenId).catch(() => undefined);
+      if (input.bodegaId) await this.guardarUbicacionDespacho(input.id, input.bodegaId, input.ubicacionOrigenId).catch(() => undefined);
       return { errorUbicacion: null, ubicacionPendiente: true };
     }
     const { error: eU } = await this.supabase.client.rpc('conduce_fijar_ubicacion_origen', {

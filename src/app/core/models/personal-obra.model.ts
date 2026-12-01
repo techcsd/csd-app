@@ -164,3 +164,34 @@ export const ESTADO_LABEL: Record<string, string> = {
   activo: 'Activo',
   inactivo: 'Inactivo',
 };
+
+// ED4 — veto de personal de obra (consumo; vetar/levantar se hace en la web).
+/** Resultado de `personal_obra_veto_consultar`. */
+export interface VetoConsulta {
+  vetado: boolean;
+  veto: {
+    id: string;
+    nombre: string;
+    categoria: string | null;
+    motivo: string | null;
+    vetado_por: string | null;
+    vetado_por_nombre: string | null;
+    vetado_at: string | null;
+  } | null;
+  posible_coincidencia: { veto_id: string; nombre: string; categoria: string | null; tiene_documento: boolean }[];
+}
+
+/** Fila de `personal_obra_vetados_en_obra`. */
+export interface VetadoEnObra {
+  personal_id: string;
+  proyecto_id: string;
+  proyecto_nombre: string | null;
+  nombre: string;
+  documento: string | null;
+  veto_id: string;
+  categoria: string | null;
+  motivo: string | null;
+  vetado_por_nombre: string | null;
+  vetado_at: string | null;
+  activo_en_obra: boolean;
+}
