@@ -571,6 +571,13 @@ export class PerfilPage {
     void this.router.navigate(['/soporte']);
   }
 
+  /** ED15 — ¿ve el Resumen del día de los agentes de Flota/Inventario? */
+  verResumenAgentes = this.ctx.verResumenAgentes;
+
+  resumenAgentes(): void {
+    void this.router.navigate(['/resumen-dia']);
+  }
+
   /** CR1 — Perfil › Claude (estado de la conexión + borradores pendientes). */
   claudeConector(): void {
     void this.router.navigate(['/perfil/claude']);

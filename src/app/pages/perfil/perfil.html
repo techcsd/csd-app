@@ -273,6 +273,13 @@
       🤖 {{ 'Claude y el SGC — mi conexión' | t }}
     </button>
 
+    <!-- ED15 — Resumen del día de los agentes de Flota + Inventario (solo quien los ve por RLS). -->
+    @if (verResumenAgentes()) {
+      <button type="button" class="btn-ghost perfil__btn" (click)="resumenAgentes()">
+        {{ 'Resumen del día (agentes)' | t }}
+      </button>
+    }
+
     <button type="button" class="btn-ghost perfil__btn" (click)="soporte()">
       🛟 {{ 'Soporte y ayuda' | t }}
     </button>
