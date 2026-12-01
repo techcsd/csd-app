@@ -6,3 +6,4 @@
 - Qué NO se probó: la actualización in-app 2.73/2.78.1 → 2.78.2 en un teléfono real (CL4/CP5); veto con el registro encolado SIN conexión (estado «Rechazada: persona vetada» en la outbox — solo probado por unit test); aprobación MIXTA (algunos renglones del almacén, otros a compra) en la app; push real del resumen de las 7:00 a. m.; iOS.
 - Efectos en dev: sesión QA y PIN 1234 en el emulador; creada la requisición de prueba REQ-009020 (es_prueba=true) y aprobada «todo a compra» (generó una solicitud de compra de prueba en dev). No se escribió nada en prod.
 - Resultado: probado en dev con las salvedades de arriba. **Falta el OK de Xaviel y la prueba de actualización in-app en su teléfono antes de prod.**
+- OK: Xaviel confirmó en la sesión el 2026-12-01 («si, confirmo. ok y --yes continua») la publicación a prod de la 2.78.2, sabiendo que la actualización in-app en teléfono real NO se probó (solo emulador + APK instalada con adb).
