@@ -44,6 +44,7 @@ import {
   AseguramientoEstado,
   PersonalObra,
   VetoConsulta,
+  etiquetaCategoriaVeto,
 } from '../../../core/models/personal-obra.model';
 
 /** URL base de la web SGC (verificación del carnet por QR → expediente web). */
@@ -313,6 +314,7 @@ export class PersonalRegistroPage implements OnDestroy {
   private dupCheckToken = 0;
   /** ED4 — veto vigente por documento (bloquea) / coincidencia por nombre (aviso). */
   vetoAviso = signal<VetoConsulta | null>(null);
+  categoriaVeto = etiquetaCategoriaVeto;
 
   primaryBtn = computed(() => {
     if (this.submitting()) return this.i18n.t('Registrando…');

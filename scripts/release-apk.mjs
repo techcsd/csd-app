@@ -46,9 +46,12 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-11-30';
 
-const TITULO = 'Aviso claro cuando no tienes permiso para abrir una requisición';
+const TITULO = 'Personal vetado, resumen de agentes y requisiciones con «Comprar»';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Transporte', d: 'En «Por despachar», si el servidor no te deja abrir el detalle de una requisición, la pantalla ahora dice que no tienes permiso en lugar de «Revisa la conexión».' },
+  { t: 'nuevo', m: 'Personal de obra', d: 'Personal vetado: al registrar, la app avisa con el motivo y no deja registrar a una persona vetada; verás la insignia VETADO y las alertas por obra.' },
+  { t: 'nuevo', m: 'Agentes', d: 'Resumen del día de los agentes de Flota e Inventario, con sus hallazgos y los borradores por confirmar.' },
+  { t: 'nuevo', m: 'Requisiciones', d: 'Al aprobar una requisición puedes marcar cada renglón como «Del almacén» o «Comprar».' },
+  { t: 'mejora', m: 'General', d: 'Las pantallas que no cargan en 20 segundos muestran un aviso con «Reintentar» en vez de quedarse cargando.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

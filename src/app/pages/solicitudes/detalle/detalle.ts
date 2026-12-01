@@ -35,7 +35,6 @@ import {
 import { Proyecto } from '../../../core/models/bitacora.model';
 import { formatFechaMedia, fechaLocalISO } from '../../../core/util/fecha';
 import { combinarUnidades } from '../../../core/util/unidades';
-import { environment } from '../../../../environments/environment';
 import { itemsConModo, modoDe, ModoRenglon, ModosPorRenglon, resumenModos, todoA, todoComprar } from '../../../core/util/requisicion-modo';
 import { MotionService } from '../../../core/services/motion.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -110,9 +109,8 @@ export class RequisicionDetallePage {
   motivoRechazoFalta = computed(() => motivoFalta(this.rechazoNota()));
   procesando = signal(false);
   // ED18 — "Del almacén / Comprar" por renglón. El servidor (aprobar_requisicion con `modo`, 162-F10)
-  // ya está en dev; en prod se activa cuando el padre aplique esa migración: poner true AL MISMO
-  // TIEMPO que ese SQL en prod (ver HANDOFF). Apagado = la pantalla se comporta como siempre.
-  readonly modoComprarDisponible = environment.entorno === 'dev';
+  // está en dev Y en prod (verificado 1-dic-2026). Se deja como bandera por si hubiera que apagarlo.
+  readonly modoComprarDisponible = true;
   modosPorRenglon = signal<ModosPorRenglon>({});
   resumenAprob = computed(() => resumenModos(this.req()?.items ?? [], this.modosPorRenglon()));
   /** Con todo en "Comprar" el almacén no hace falta (y se oculta). */

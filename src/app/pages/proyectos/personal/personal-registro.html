@@ -71,7 +71,7 @@
             @if (vt.vetado && vt.veto) {
               <div class="preg__band preg__band--warn" role="alert">
                 <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
-                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ vt.veto.categoria }} }
+                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                 @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
               </div>
             } @else if (vt.posible_coincidencia.length) {
@@ -159,7 +159,7 @@
               @if (vt.vetado && vt.veto) {
                 <div class="preg__band preg__band--warn" role="alert">
                   <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
-                  <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ vt.veto.categoria }} }
+                  <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                   @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
                 </div>
               } @else if (vt.posible_coincidencia.length) {
@@ -259,7 +259,7 @@
             @if (vt.vetado && vt.veto) {
               <div class="preg__band preg__band--warn" role="alert">
                 <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
-                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ vt.veto.categoria }} }
+                <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                 @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
               </div>
             } @else if (vt.posible_coincidencia.length) {

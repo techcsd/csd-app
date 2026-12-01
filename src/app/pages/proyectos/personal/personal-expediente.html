@@ -14,7 +14,7 @@
       @if (veto(); as v) {
         <div class="pe-card" role="alert">
           <b>{{ 'PERSONA VETADA' | t }}</b><br />
-          {{ 'Motivo' | t }}: {{ v.motivo || ('Sin motivo registrado' | t) }}@if (v.categoria) { · {{ v.categoria }} }
+          {{ 'Motivo' | t }}: {{ v.motivo || ('Sin motivo registrado' | t) }}@if (v.categoria) { · {{ categoriaVeto(v.categoria) }} }
           @if (v.vetado_por_nombre) { <br />{{ 'Vetado por' | t }} {{ v.vetado_por_nombre }} }
         </div>
       }
