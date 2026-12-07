@@ -1,18 +1,18 @@
 {
-  "en": 99.64,
-  "ht": 99.64,
+  "en": 99.98,
+  "ht": 99.98,
   "literales": 8642,
-  "conT": 8640,
-  "sinT": 2,
+  "conT": 8641,
+  "sinT": 1,
   "pantallas": 298,
   "byScreen": {
     "": {
       "conT": 22,
       "sinT": 0,
-      "faltaEn": 1,
-      "faltaHt": 1,
-      "en": 95,
-      "ht": 95
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "core/buscador": {
       "conT": 0,
@@ -81,8 +81,8 @@
     "core/services": {
       "conT": 260,
       "sinT": 0,
-      "faltaEn": 1,
-      "faltaHt": 1,
+      "faltaEn": 0,
+      "faltaHt": 0,
       "en": 100,
       "ht": 100
     },
@@ -97,10 +97,10 @@
     "core/util": {
       "conT": 166,
       "sinT": 0,
-      "faltaEn": 4,
-      "faltaHt": 4,
-      "en": 98,
-      "ht": 98
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "core/utils": {
       "conT": 3,
@@ -225,10 +225,10 @@
     "pages/agentes/resumen-dia": {
       "conT": 14,
       "sinT": 0,
-      "faltaEn": 5,
-      "faltaHt": 5,
-      "en": 64,
-      "ht": 64
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/auth/login": {
       "conT": 28,
@@ -417,10 +417,10 @@
     "pages/compa": {
       "conT": 27,
       "sinT": 0,
-      "faltaEn": 3,
-      "faltaHt": 3,
-      "en": 89,
-      "ht": 89
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/compa/compartida-detalle": {
       "conT": 8,
@@ -657,10 +657,10 @@
     "pages/inventario/existencias": {
       "conT": 10,
       "sinT": 0,
-      "faltaEn": 3,
-      "faltaHt": 3,
-      "en": 70,
-      "ht": 70
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/inventario/kardex": {
       "conT": 27,
@@ -1153,10 +1153,10 @@
     "pages/tecnologia/compras-tec": {
       "conT": 34,
       "sinT": 0,
-      "faltaEn": 1,
-      "faltaHt": 1,
-      "en": 97,
-      "ht": 97
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/tecnologia/cotizaciones": {
       "conT": 14,
@@ -1169,18 +1169,18 @@
     "pages/tecnologia/cotizaciones/cotizacion-detalle": {
       "conT": 21,
       "sinT": 0,
-      "faltaEn": 5,
-      "faltaHt": 5,
-      "en": 76,
-      "ht": 76
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/tecnologia/cotizaciones/cotizacion-subir": {
       "conT": 31,
       "sinT": 0,
-      "faltaEn": 5,
-      "faltaHt": 5,
-      "en": 84,
-      "ht": 84
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "pages/tecnologia/dev-notes": {
       "conT": 12,
@@ -1207,12 +1207,12 @@
       "ht": 100
     },
     "pages/tecnologia/proveedores/proveedor-detalle": {
-      "conT": 40,
-      "sinT": 1,
+      "conT": 41,
+      "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
-      "en": 98,
-      "ht": 98
+      "en": 100,
+      "ht": 100
     },
     "pages/transporte": {
       "conT": 55,
@@ -1857,10 +1857,10 @@
     "shared/ui/articulo-picker": {
       "conT": 12,
       "sinT": 0,
-      "faltaEn": 1,
-      "faltaHt": 1,
-      "en": 92,
-      "ht": 92
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
     },
     "shared/ui/avatar-editor": {
       "conT": 6,
