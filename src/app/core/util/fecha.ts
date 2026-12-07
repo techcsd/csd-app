@@ -90,6 +90,8 @@ export function fechaLocalISO(d: Date = new Date()): string {
 /** `YYYY-MM-DD` local de un timestamp (para comparar días calendario, sin UTC). */
 function diaLocal(ts: string | null | undefined): string {
   if (!ts) return '';
+  // EG — un date-only (YYYY-MM-DD) ya ES el dia local; new Date lo leeria como UTC y lo correria un dia atras en RD.
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ts)) return ts;
   const dt = new Date(ts);
   if (isNaN(dt.getTime())) return '';
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;

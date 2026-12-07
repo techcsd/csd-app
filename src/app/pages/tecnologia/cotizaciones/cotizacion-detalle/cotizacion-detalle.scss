@@ -68,6 +68,7 @@
 .cotd__linea {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   font-size: 14px;
   color: var(--color-text-secondary);
   font-variant-numeric: tabular-nums;

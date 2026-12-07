@@ -43,7 +43,7 @@
         </div>
       }
 
-      @if (d.notas) {
+      @if (d.notas && d.notas !== d.condiciones) {
         <p class="cotd__notas">{{ d.notas }}</p>
       }
 
