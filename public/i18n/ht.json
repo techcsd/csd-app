@@ -6041,5 +6041,16 @@
   "Error de la web": "Erè sit entènèt la",
   "Barrido": "Bale",
   "Tarea de Xaviel": "Travay Xaviel",
-  "Resumen del día (agentes)": "Rezime jounen an (ajan)"
+  "Resumen del día (agentes)": "Rezime jounen an (ajan)",
+  "Enviar a compra lo que no alcance en el almacén": "Voye nan achat sa depo a pa ka kouvri",
+  "Se despacha": "Ki soti nan depo",
+  "A compra": "Pou achte",
+  "Queda pendiente": "Rete annatant",
+  "Generando PDF…": "Y ap kreye PDF la…",
+  "Mapea el renglón al catálogo o márcalo como Comprar": "Konekte liy lan ak katalòg la oswa make l kòm Achte",
+  "Requisición aprobada. Se despachó lo disponible; el faltante quedó pendiente.": "Rekizisyon an apwouve. Sa ki disponib la voye; sa ki manke a rete annatant.",
+  "Requisición aprobada. Se despachó lo solicitado.": "Rekizisyon an apwouve. Tout sa yo mande a voye.",
+  "Talla (opcional)": "Tay (opsyonèl)",
+  "Ej. M, 42, 10…": "Egz. M, 42, 10…",
+  "La cantidad debe ser 1 o más.": "Kantite a dwe 1 oswa plis."
 }

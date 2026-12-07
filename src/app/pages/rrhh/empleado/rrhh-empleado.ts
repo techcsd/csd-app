@@ -44,6 +44,9 @@ export class RrhhEmpleadoPage {
   categoria = signal('');
   itemTipo = signal<AsignacionItemTipo>('libre');
   notas = signal('');
+  // EF5 — cantidad (default 1) y talla opcional.
+  cantidad = signal(1);
+  talla = signal('');
   foto = signal<CapturedPhoto | null>(null);
   guardando = signal(false);
 
@@ -105,6 +108,8 @@ export class RrhhEmpleadoPage {
     this.categoria.set('');
     this.itemTipo.set('libre');
     this.notas.set('');
+    this.cantidad.set(1);
+    this.talla.set('');
     this.foto.set(null);
     this.registrando.set(true);
   }
@@ -118,6 +123,11 @@ export class RrhhEmpleadoPage {
       this.toast.error(this.i18n.t('Escribe qué le asignas.'));
       return;
     }
+    const cant = Math.floor(Number(this.cantidad()));
+    if (!Number.isFinite(cant) || cant < 1) {
+      this.toast.error(this.i18n.t('La cantidad debe ser 1 o más.'));
+      return;
+    }
     this.guardando.set(true);
     try {
       await this.rrhh.enqueueAsignar({
@@ -127,6 +137,8 @@ export class RrhhEmpleadoPage {
         categoria: this.categoria().trim() || null,
         notas: this.notas().trim() || null,
         foto: this.foto()?.blob ?? null,
+        cantidad: cant,
+        talla: this.talla().trim() || null,
       });
       // Optimista: aparece en la lista como asignado.
       this.asignaciones.update((l) => [
@@ -142,6 +154,8 @@ export class RrhhEmpleadoPage {
           asignado_en: new Date().toISOString(),
           devuelto_en: null,
           notas: this.notas().trim() || null,
+          cantidad: cant,
+          talla: this.talla().trim() || null,
         },
         ...l,
       ]);

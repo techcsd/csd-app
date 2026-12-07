@@ -1,8 +1,8 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8597,
-  "conT": 8596,
+  "literales": 8607,
+  "conT": 8606,
   "sinT": 1,
   "pantallas": 298,
   "byScreen": {
@@ -1039,7 +1039,7 @@
       "ht": 100
     },
     "pages/rrhh/empleado": {
-      "conT": 30,
+      "conT": 35,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1071,7 +1071,7 @@
       "ht": 100
     },
     "pages/solicitudes/detalle": {
-      "conT": 135,
+      "conT": 140,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
