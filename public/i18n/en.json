@@ -6179,5 +6179,16 @@
   "Error de la web": "Web error",
   "Barrido": "Sweep",
   "Tarea de Xaviel": "Task from Xaviel",
-  "Resumen del día (agentes)": "Daily summary (agents)"
+  "Resumen del día (agentes)": "Daily summary (agents)",
+  "Enviar a compra lo que no alcance en el almacén": "Send to purchasing whatever the warehouse can't cover",
+  "Se despacha": "Dispatched",
+  "A compra": "To purchase",
+  "Queda pendiente": "Remains pending",
+  "Generando PDF…": "Generating PDF…",
+  "Mapea el renglón al catálogo o márcalo como Comprar": "Map the line to the catalog or mark it as Buy",
+  "Requisición aprobada. Se despachó lo disponible; el faltante quedó pendiente.": "Requisition approved. What was available was dispatched; the shortfall remains pending.",
+  "Requisición aprobada. Se despachó lo solicitado.": "Requisition approved. Everything requested was dispatched.",
+  "Talla (opcional)": "Size (optional)",
+  "Ej. M, 42, 10…": "E.g. M, 42, 10…",
+  "La cantidad debe ser 1 o más.": "Quantity must be 1 or more."
 }

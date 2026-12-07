@@ -36,6 +36,8 @@
             <div class="re-asig__body">
               <span class="re-asig__nombre">{{ a.item_nombre }}</span>
               @if (a.categoria) { <span class="re-asig__cat">{{ a.categoria }}</span> }
+              <!-- EF5 — cantidad y talla (filas viejas: 1 y sin talla) -->
+              <span class="re-asig__cat">{{ 'Cantidad' | t }}: {{ a.cantidad ?? 1 }}@if (a.talla) { · {{ 'Talla' | t }} {{ a.talla }} }</span>
               <span class="re-asig__estado re-asig__estado--{{ a.estado }}" [appEstadoPulse]="a.estado">{{ estadoLabel(a.estado) }}</span>
             </div>
           </div>
@@ -69,6 +71,12 @@
 
       <label class="field-label re-mt">{{ 'Categoría (opcional)' | t }}</label>
       <input class="field" type="text" [ngModel]="categoria()" (ngModelChange)="categoria.set($event)" [placeholder]="'Ej. EPP, herramienta, equipo TI…' | t" />
+
+      <label class="field-label re-mt">{{ 'Cantidad' | t }}</label>
+      <input class="field" type="number" inputmode="numeric" min="1" step="1" [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" />
+
+      <label class="field-label re-mt">{{ 'Talla (opcional)' | t }}</label>
+      <input class="field" type="text" [ngModel]="talla()" (ngModelChange)="talla.set($event)" [placeholder]="'Ej. M, 42, 10…' | t" />
 
       <label class="field-label re-mt">{{ 'Nota (opcional)' | t }}</label>
       <input class="field" type="text" [ngModel]="notas()" (ngModelChange)="notas.set($event)" [placeholder]="'Detalle…' | t" />

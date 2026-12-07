@@ -44,14 +44,14 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-11-30';
+const RELEASED_AT = '2026-12-04';
 
-const TITULO = 'Personal vetado, resumen de agentes y requisiciones con «Comprar»';
+const TITULO = 'Compartir PDF de la requisición, faltante a compra explícito y dotación con talla y cantidad';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Personal de obra', d: 'Personal vetado: al registrar, la app avisa con el motivo y no deja registrar a una persona vetada; verás la insignia VETADO y las alertas por obra.' },
-  { t: 'nuevo', m: 'Agentes', d: 'Resumen del día de los agentes de Flota e Inventario, con sus hallazgos y los borradores por confirmar.' },
-  { t: 'nuevo', m: 'Requisiciones', d: 'Al aprobar una requisición puedes marcar cada renglón como «Del almacén» o «Comprar».' },
-  { t: 'mejora', m: 'General', d: 'Las pantallas que no cargan en 20 segundos muestran un aviso con «Reintentar» en vez de quedarse cargando.' },
+  { t: 'nuevo', m: 'Requisiciones', d: 'Botón «Compartir PDF» en el detalle de la requisición: hoja con renglones, despachado, pendiente y líneas de firma.' },
+  { t: 'mejora', m: 'Requisiciones', d: 'Al aprobar, una casilla «Enviar a compra lo que no alcance en el almacén» y un resumen exacto antes de confirmar: se despacha, a compra y queda pendiente.' },
+  { t: 'mejora', m: 'Requisiciones', d: 'Un renglón sin artículo del catálogo no se puede despachar del almacén: la app pide mapearlo o marcarlo como «Comprar».' },
+  { t: 'nuevo', m: 'RRHH', d: 'Dotación: al asignar un artículo puedes indicar cantidad y talla, y se ven en la lista de lo asignado al empleado.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

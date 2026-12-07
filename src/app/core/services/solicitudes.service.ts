@@ -9,6 +9,7 @@ import { MiOrdenCompra, RequisicionAvanceItem, RequisicionBandeja, RequisicionCo
 
 import { I18nService } from '../i18n/i18n.service';
 import { LocalStore } from './local-store.service';
+import { paramFaltante } from '../util/requisicion-modo';
 /** AS7 — filtros de la bandeja de requisiciones. */
 export interface RequisicionFiltros {
   estado?: string | null;
@@ -359,8 +360,11 @@ export class SolicitudesService {
     items: { articulo_id: string | null; descripcion: string; cantidad: number; unidad: string | null; talla: string | null; modo?: 'comprar' }[];
     /** EB-09 — ubicación de ORIGEN del conduce que genera (solo si el almacén tiene >1). */
     ubicacionOrigenId?: string | null;
+    /** EF4 — false = el faltante NO se envía a compra (queda pendiente). Solo viaja si es false (164-F1; default true en servidor). */
+    faltanteACompra?: boolean;
   }): Promise<{ errorUbicacion: string | null; ubicacionPendiente: boolean }> {
     const { data, error } = await this.supabase.client.rpc('aprobar_requisicion', {
+      ...paramFaltante(input.faltanteACompra ?? true),
       p_solicitud_id: input.id,
       p_bodega_id: input.bodegaId,
       p_fecha: input.fecha,

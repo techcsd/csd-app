@@ -210,6 +210,11 @@
         </ul>
       }
 
+      <!-- EF6 — compartir PDF de la requisición -->
+      <div class="reqd__acciones">
+        <button type="button" class="btn-ghost" appTapScale [disabled]="pdfBusy()" (click)="compartirPdf()">{{ (pdfBusy() ? 'Generando PDF…' : 'Compartir PDF') | t }}</button>
+      </div>
+
       <!-- ── Acciones por estado ── -->
       @if (modo() === 'none') {
         <div class="reqd__acciones">
@@ -313,13 +318,27 @@
             </ul>
           }
 
+          <!-- EF4 — faltante a compra explícito + resumen previo exacto -->
+          @if (!todoCompra()) {
+            <label class="field-label reqd__mt">
+              <input type="checkbox" [checked]="faltanteACompra()" (change)="setFaltanteACompra($any($event.target).checked)" />
+              {{ 'Enviar a compra lo que no alcance en el almacén' | t }}
+            </label>
+          }
+          @if (sinCatalogo().length) {
+            <p class="reqd__off">{{ msgSinCatalogo | t }}: {{ sinCatalogo()[0].descripcion }}{{ sinCatalogo().length > 1 ? ' +' + (sinCatalogo().length - 1) : '' }}</p>
+          }
+          @if (resumenFinal(); as rf) {
+            <p class="reqd__panel-sub"><b>{{ 'Se despacha' | t }}:</b> {{ rf.despacha }} · <b>{{ 'A compra' | t }}:</b> {{ rf.aCompra }} · <b>{{ 'Queda pendiente' | t }}:</b> {{ rf.pendiente }}</p>
+          }
+
           <label class="field-label reqd__mt">{{ 'Responsable (opcional)' | t }}</label>
           <input class="field" type="text" [ngModel]="responsable()" (ngModelChange)="responsable.set($event)" [placeholder]="'Quién recibe/despacha' | t" />
           <label class="field-label reqd__mt">{{ 'Observaciones (opcional)' | t }}</label>
           <input class="field" type="text" [ngModel]="observaciones()" (ngModelChange)="observaciones.set($event)" [placeholder]="'Notas del despacho' | t" />
           @if (!online) { <p class="reqd__off">{{ 'Necesitas conexión para aprobar.' | t }}</p> }
           <div class="reqd__acciones reqd__mt">
-            <button type="button" class="btn-cta" [disabled]="(!bodegaId() && !todoCompra()) || procesando() || !online" (click)="confirmarAprobar()">{{ procesando() ? 'Aprobando…' : 'Confirmar aprobación' }}</button>
+            <button type="button" class="btn-cta" [disabled]="(!bodegaId() && !todoCompra()) || sinCatalogo().length > 0 || procesando() || !online" (click)="confirmarAprobar()">{{ procesando() ? 'Aprobando…' : 'Confirmar aprobación' }}</button>
             <button type="button" class="btn-ghost" [disabled]="procesando()" (click)="cancelarAccion()">{{ 'Cancelar' | t }}</button>
           </div>
         </div>
