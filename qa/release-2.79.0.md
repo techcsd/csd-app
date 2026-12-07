@@ -8,3 +8,4 @@
 - Efectos en dev: REQ-009034 (es_prueba) aprobada; la dotación de prueba se borró.
 - Resultado: OK en dev. Con el OK de Xaviel («do the pending things») se promueve dev → main y se publica el APK de prod.
 - Fecha: 2026-12-07
+**OK de Xaviel** (2026-12-07): «hazlo, tienes mi ok y mi --yes» — autoriza publicar la 2.79.0 en prod.
