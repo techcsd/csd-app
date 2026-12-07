@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatFechaMedia } from './fecha';
+import { etiquetaDiaChat, formatFechaMedia } from './fecha';
 
 describe('formatFechaMedia (EG-H1)', () => {
   it('una fecha sin hora no retrocede un día (2026-10-20 → 20 oct, no 19)', () => {
@@ -14,5 +14,13 @@ describe('formatFechaMedia (EG-H1)', () => {
   });
   it('un timestamp con hora sigue formateándose', () => {
     expect(formatFechaMedia('2026-10-20T15:00:00')).toBe('20 oct 2026');
+  });
+});
+
+describe('etiquetaDiaChat con fecha sin hora (EG)', () => {
+  it('el dia de hoy como YYYY-MM-DD es Hoy, no Ayer', () => {
+    const d = new Date();
+    const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    expect(etiquetaDiaChat(hoy)).toBe('Hoy');
   });
 });
