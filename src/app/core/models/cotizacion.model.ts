@@ -18,6 +18,14 @@ export interface LecturaCotizacionArticulo {
 
 /** Lo que la edge `leer-cotizacion` extrajo del PDF/foto (revisable, nunca autoritativo). */
 export interface LecturaCotizacion {
+  // EG2 — campos nuevos de la edge (opcionales: un servidor sin la ronda EG no los manda).
+  titulo?: string | null;
+  numero?: string | null;
+  vigencia?: string | null;
+  condiciones?: string | null;
+  texto_detalle?: string | null;
+  subtotal?: number | null;
+  cuadra?: boolean | null;
   proveedor: string | null;
   fecha: string | null;
   moneda: string | null;
@@ -49,6 +57,12 @@ export interface CotizacionRow {
   archivo_path: string | null;
   archivo_nombre: string | null;
   notas: string | null;
+  // EG2/EG3 — columnas nuevas (ausentes/null si el servidor aún no las tiene).
+  proveedor_id?: string | null;
+  numero?: string | null;
+  vigencia?: string | null;
+  condiciones?: string | null;
+  detalle_texto?: string | null;
   creado_por: string | null;
   created_at: string;
   // resuelto en el cliente (chips de vínculo)

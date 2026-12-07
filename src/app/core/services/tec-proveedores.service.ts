@@ -36,8 +36,36 @@ export class TecProveedoresService {
     });
     if (error) throw new Error(error.message);
     const rows = ((data ?? []) as TecProveedorRow[]).map((r) => ({ ...r, etiquetas: r.etiquetas ?? [] }));
+    await this.enriquecer(rows);
     if (!texto && !incluirInactivos) void this.guardarCache(rows);
     return rows;
+  }
+
+  /**
+   * EG1/EG6 — teléfono/WhatsApp/correo y ciudad PROPIOS del proveedor (columnas nuevas). Segunda
+   * consulta tolerante: si el servidor aún no las tiene (o no hay permiso) falla en silencio y la
+   * lista se ve como antes.
+   */
+  private async enriquecer(rows: TecProveedorRow[]): Promise<void> {
+    if (!rows.length) return;
+    try {
+      const { data, error } = await this.supabase.client
+        .from('tec_proveedores')
+        .select('id, telefono, whatsapp, correo, ciudad')
+        .in('id', rows.map((r) => r.id));
+      if (error || !data) return;
+      const porId = new Map((data as { id: string; telefono: string | null; whatsapp: string | null; correo: string | null; ciudad: string | null }[]).map((d) => [d.id, d]));
+      for (const r of rows) {
+        const d = porId.get(r.id);
+        if (!d) continue;
+        r.telefono = d.telefono;
+        r.whatsapp = d.whatsapp;
+        r.correo = d.correo;
+        r.ciudad = d.ciudad;
+      }
+    } catch {
+      /* best-effort */
+    }
   }
 
   async leerCache(): Promise<TecProveedorRow[]> {
@@ -59,12 +87,28 @@ export class TecProveedoresService {
 
   async detalle(id: string): Promise<TecProveedorDetalle | null> {
     const db = this.supabase.client;
-    const { data: p, error } = await db
+    const COLS = 'id, nombre, nombre_comercial, rnc, servicio, etiquetas, direccion, ciudad, web, notas, estado, valoracion, categoria:tec_proveedor_categorias(nombre)';
+    // EG1/EG6 — columnas nuevas; si el servidor aún no las tiene la consulta falla y se reintenta sin ellas.
+    const conNuevas = await db
       .from('tec_proveedores')
-      .select('id, nombre, nombre_comercial, rnc, servicio, etiquetas, direccion, ciudad, web, notas, estado, valoracion, categoria:tec_proveedor_categorias(nombre)')
+      .select(`${COLS}, provincia_id, municipio_id, sector_id, telefono, whatsapp, correo`)
       .eq('id', id)
       .maybeSingle();
+    const { data: p0, error: e0 } = conNuevas.error
+      ? await db.from('tec_proveedores').select(COLS).eq('id', id).maybeSingle()
+      : conNuevas;
+    const p = p0 as (typeof p0 & { provincia_id?: number | null; municipio_id?: number | null; sector_id?: number | null; telefono?: string | null; whatsapp?: string | null; correo?: string | null }) | null;
+    const error = e0;
     if (error || !p) return null;
+    let sectorNombre: string | null = null;
+    if (p.sector_id) {
+      try {
+        const { data: s } = await db.from('sectores').select('nombre').eq('id', p.sector_id).maybeSingle();
+        sectorNombre = (s as { nombre?: string } | null)?.nombre ?? null;
+      } catch {
+        /* best-effort */
+      }
+    }
     const [contactos, trabajos, facturas] = await Promise.all([
       db
         .from('tec_proveedor_contactos')
@@ -99,6 +143,13 @@ export class TecProveedoresService {
       notas: p.notas,
       estado: p.estado,
       valoracion: p.valoracion,
+      provincia_id: p.provincia_id ?? null,
+      municipio_id: p.municipio_id ?? null,
+      sector_id: p.sector_id ?? null,
+      sector_nombre: sectorNombre,
+      telefono: p.telefono ?? null,
+      whatsapp: p.whatsapp ?? null,
+      correo: p.correo ?? null,
     };
     return {
       ficha,

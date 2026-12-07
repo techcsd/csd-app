@@ -191,6 +191,19 @@ export class CompaPage {
     // explícito manda sobre el borrador guardado (es una intención directa).
     const q = (this.route.snapshot.queryParamMap.get('q') ?? '').trim();
     if (q) this.texto.set(q);
+    // EG11 — viene de «Resumen del día» (?ctx=resumen-dia&ambito=…): Compa sabe desde dónde pregunta.
+    // Una entrada sin ctx quita cualquier contexto previo (el store es un singleton).
+    const ctx = (this.route.snapshot.queryParamMap.get('ctx') ?? '').trim();
+    if (ctx === 'resumen-dia') {
+      const ambito = (this.route.snapshot.queryParamMap.get('ambito') ?? '').trim() || undefined;
+      this.store.fijarContexto({ pantalla: ctx, ambito }, [
+        this.i18n.t('¿Qué es lo más urgente hoy?'),
+        this.i18n.t('¿Qué requisiciones llevan más tiempo?'),
+        this.i18n.t('¿Qué conduces faltan por cerrar?'),
+      ]);
+    } else {
+      this.store.fijarContexto(null);
+    }
     // DG6 — autoscroll: reacciona a cualquier cambio de hilo (mensajes nuevos o el
     // indicador "escribiendo…"), sin acoplar el scroll al flujo de envío del store
     // (la ventana flotante dispara los mismos cambios y necesita lo mismo).

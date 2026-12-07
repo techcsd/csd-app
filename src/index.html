@@ -39,18 +39,61 @@
     </script>
     <script>
       // DU2 — red de seguridad de arranque (ES5, sin dependencias). Si la app no pinta
-      // nada dentro de <app-root> en 15 s (era 8: en iPhone el primer arranque tras una actualización tarda y daba falsos rescates), o salta un error/promesa rechazada ANTES del
-      // primer render, o un <script> falla al cargar/parsear (p. ej. regex no soportado
-      // en iOS viejo, chunk servido como HTML), muestra una pantalla en español en vez
-      // de dejar el teléfono en blanco. Reintentar = recargar; Reparar = limpia el SW y
-      // las cachés y, SOLO con confirmación, la base local (avisa cuántos envíos se pierden).
+      // nada dentro de <app-root> en 25 s (EG12: era 15; en una red lenta el primer arranque
+      // tras una actualización tarda y daba falsos rescates), o salta un error/promesa
+      // rechazada ANTES del primer render, o un <script> falla al cargar/parsear (p. ej.
+      // regex no soportado en iOS viejo, chunk servido como HTML), muestra una pantalla en
+      // español en vez de dejar el teléfono en blanco. Reintentar = recargar; Reparar =
+      // limpia el SW y las cachés y, SOLO con confirmación, la base local (avisa cuántos
+      // envíos se pierden).
+      // EG12 — comparte con UpdateService (update.service.ts) UNA sola autoridad de recarga:
+      //   sessionStorage 'csd-reparando-hasta' (alguien está recargando: no competir),
+      //   localStorage 'csd-repair-at' (máx. 1 auto-reparación / 10 min / dispositivo),
+      //   sessionStorage 'csd-repair-paso' (1 = recarga suave hecha, 2 = reparación dura hecha),
+      //   localStorage 'csd-reload-reason' (por qué recargó; la app lo reporta al arrancar).
+      // Mismos nombres y reglas: si cambias uno, cambia el otro.
       (function () {
         var shown = false;
         var DB_NAMES = ['csd-app', 'csd-dev'];
+        var T_RESCATE = 25000;
+        var t0 = Date.now();
+        // <app-root> trae la pantalla de carga (#csd-splash); Angular la reemplaza al pintar.
         function rootVacio() {
           var r = document.querySelector('app-root');
-          return !r || r.childNodes.length === 0;
+          if (!r) return true;
+          for (var i = 0; i < r.childNodes.length; i++) {
+            var n = r.childNodes[i];
+            if (n.nodeType === 3 && !/\S/.test(n.nodeValue || '')) continue; // espacios entre etiquetas
+            if (n.id !== 'csd-splash') return false;
+          }
+          return true;
         }
+        function reparandoActivo() {
+          try { return Number(sessionStorage.getItem('csd-reparando-hasta') || 0) > Date.now(); } catch (e) { return false; }
+        }
+        function marcarReparando() {
+          try { sessionStorage.setItem('csd-reparando-hasta', String(Date.now() + 30000)); } catch (e) {}
+        }
+        function marcarRecarga(motivo) {
+          try { localStorage.setItem('csd-reload-reason', JSON.stringify({ motivo: motivo, t: Date.now() })); } catch (e) {}
+        }
+        // Tiempo hasta pintar (ms desde que arrancó el documento): lo reporta la app al arrancar sana.
+        try {
+          var mo = new MutationObserver(function () {
+            if (!rootVacio()) {
+              window.__csdPaintMs = Math.round(performance.now());
+              mo.disconnect();
+              var w = document.getElementById('csd-rescate');
+              if (w && w.parentNode) w.parentNode.removeChild(w); // pintó tarde: fuera el rescate
+            }
+          });
+          mo.observe(document.documentElement, { childList: true, subtree: true });
+        } catch (e) {}
+        // «Sigue cargando…» si la red es lenta (antes del rescate, para no dejar un blanco mudo).
+        setTimeout(function () {
+          var s = document.getElementById('csd-splash-msg');
+          if (s && rootVacio()) s.textContent = 'Sigue cargando… la señal está lenta.';
+        }, 8000);
         function guardarMotivo(motivo) {
           // La app lo reporta a error_reports en el próximo arranque sano (DU2e).
           try {
@@ -107,6 +150,8 @@
           } catch (e) { fin(); }
         }
         function reparar() {
+          marcarReparando();
+          marcarRecarga('rescate_reparar');
           limpiarSwYCaches(function () {
             contarOutbox(function (n) {
               var msg = n === null
@@ -126,10 +171,11 @@
           shown = true;
           guardarMotivo(motivo);
           var wrap = el('div', 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;background:#1e3a5f;color:#fff;font-family:-apple-system,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;');
+          wrap.id = 'csd-rescate';
           wrap.appendChild(el('h1', 'font-size:22px;margin:0 0 12px;', 'No pudimos abrir la app'));
           wrap.appendChild(el('p', 'font-size:16px;line-height:1.4;max-width:320px;margin:0 0 24px;', 'Toca Reintentar. Si sigue igual, toca Reparar (limpia la caché de la app). Si tu iPhone es muy viejo, actualiza iOS.'));
           var b1 = el('button', 'font-size:17px;padding:14px 28px;border:0;border-radius:12px;background:#f97316;color:#fff;margin:6px;min-width:200px;', 'Reintentar');
-          b1.onclick = function () { location.reload(); };
+          b1.onclick = function () { marcarReparando(); marcarRecarga('rescate_reintentar'); location.reload(); };
           var b2 = el('button', 'font-size:17px;padding:14px 28px;border:2px solid #fff;border-radius:12px;background:transparent;color:#fff;margin:6px;min-width:200px;', 'Reparar');
           b2.onclick = reparar;
           wrap.appendChild(b1);
@@ -141,24 +187,40 @@
         // existe tras un deploy. Recargar NO basta (el SW devuelve el mismo index): hay que
         // desregistrar el SW y vaciar cachés (sin tocar la base local) y recargar. UNA vez por
         // sesión/5 min; si vuelve a fallar, se muestra la pantalla de rescate.
-        function autoReparar() {
+        // EG12 — auto-reparación en DOS pasos y como máximo UNA cada 10 min por dispositivo:
+        //   paso 1 (suave): pedir al SW la versión nueva y recargar, sin borrar cachés;
+        //   paso 2 (dura, solo si vuelve a fallar en la misma sesión): desregistrar SW + cachés.
+        // Devuelve true si ya se ocupó (recargando o delegando en la otra autoridad).
+        function autoReparar(motivo) {
+          if (reparandoActivo()) return true; // UpdateService (u otra pasada) ya recarga: no competir
+          var paso;
+          try { paso = Number(sessionStorage.getItem('csd-repair-paso') || 0); } catch (e) { return false; }
+          if (paso >= 2) return false; // ya se hizo todo: pantalla de rescate
+          if (paso === 0) {
+            try {
+              var last = Number(localStorage.getItem('csd-repair-at') || 0);
+              if (last && Date.now() - last < 600000) return false;
+              localStorage.setItem('csd-repair-at', String(Date.now()));
+            } catch (e) { return false; }
+          }
+          var duro = paso >= 1;
+          try { sessionStorage.setItem('csd-repair-paso', duro ? '2' : '1'); } catch (e) { return false; }
+          marcarReparando();
+          marcarRecarga(motivo + (duro ? '_duro' : ''));
+          if (duro) { limpiarSwYCaches(function () { location.reload(); }); return true; }
+          var hecho = false;
+          function recargar() { if (hecho) return; hecho = true; location.reload(); }
           try {
-            var k = 'csd-boot-auto', last = Number(sessionStorage.getItem(k) || 0);
-            if (last && Date.now() - last < 300000) return false;
-            sessionStorage.setItem(k, String(Date.now()));
-          } catch (e) { return false; }
-          limpiarSwYCaches(function () { location.reload(); });
+            navigator.serviceWorker.getRegistration().then(function (r) { return r && r.update ? r.update() : null; }).then(recargar, recargar);
+            setTimeout(recargar, 3000);
+          } catch (e) { recargar(); }
           return true;
         }
         function onErr(msg) {
           if (!rootVacio()) return; // ya pintó: lo maneja ErrorReportService
-          if (/^script no carg/.test(String(msg)) || CHUNK.test(String(msg))) { if (autoReparar()) return; }
-          // Chunk perdido (deploy nuevo + caché vieja): una recarga limpia basta, UNA vez.
-          if (CHUNK.test(String(msg))) {
-            try {
-              var k = 'csd-boot-reload', last = Number(sessionStorage.getItem(k) || 0);
-              if (!last || Date.now() - last > 60000) { sessionStorage.setItem(k, String(Date.now())); location.reload(); return; }
-            } catch (e) {}
+          // Chunk perdido (deploy nuevo + caché vieja) o script que no cargó: reparación en 2 pasos.
+          if (/^script no carg/.test(String(msg)) || CHUNK.test(String(msg))) {
+            if (autoReparar(CHUNK.test(String(msg)) ? 'chunk_perdido' : 'script_no_cargo')) return;
           }
           window.__csdBootFail(msg);
         }
@@ -171,16 +233,25 @@
           var r = e && e.reason;
           onErr((r && (r.message || r)) || 'promesa rechazada');
         });
-        var t0 = Date.now();
+        // Sin render en 25 s = red lenta o arranque colgado. NO se auto-repara (borrar cachés
+        // haría el siguiente arranque aún más lento): se ofrece Reintentar y luego Reparar.
         var iv = setInterval(function () {
           if (!rootVacio()) { clearInterval(iv); return; }
-          if (Date.now() - t0 > 15000) { clearInterval(iv); if (autoReparar()) return; window.__csdBootFail('timeout 15s sin render'); }
+          if (reparandoActivo()) return; // alguien está recargando: esperar su resultado
+          if (Date.now() - t0 > T_RESCATE) { clearInterval(iv); window.__csdBootFail('timeout 25s sin render'); }
         }, 500);
       })();
     </script>
   </head>
   <body>
-    <app-root></app-root>
+    <!-- EG12 — pantalla de arranque visible mientras Angular pinta (Angular la reemplaza). Estilos en línea a propósito: el CSS de la app aún no cargó. -->
+    <app-root>
+      <div id="csd-splash" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1e3a5f;color:#fff;font-family:-apple-system,Helvetica,Arial,sans-serif;text-align:center;padding:24px;">
+        <img src="icons/icon-192x192.png" alt="" width="96" height="96" style="border-radius:22px;margin-bottom:20px;" />
+        <div style="font-size:18px;font-weight:600;">CSD App</div>
+        <div id="csd-splash-msg" style="font-size:15px;opacity:.85;margin-top:8px;">Cargando…</div>
+      </div>
+    </app-root>
     <noscript>Necesitas activar JavaScript para usar CSD App.</noscript>
   </body>
 </html>

@@ -1,0 +1,20 @@
+# Release 2.80.0 — ronda EG (PROMPT-167)
+- Equipo/dispositivo: **PENDIENTE** — a probar por Xaviel: Android Chrome (PWA instalada), iPhone Safari (PWA instalada) y escritorio, contra `app-dev.sgcconstructorasd.com`; y APK dev en un teléfono real.
+- Versión de origen: **PENDIENTE** (2.79.0 en prod / 2.79.0-dev en el bucket dev; la actualización in-app y el A→B de la PWA se prueban DESDE ahí).
+- Qué se probó (automático, sin teléfono): `ng build` (dev y production) sin errores; `ng test` 218/218 (nuevas: `update.service.spec` 7, `cotizacion-lectura.spec`, `resumen-dia.util.spec`, `fecha.spec`, `nav-progress.service.spec`); `prebuild` (verify-i18n, tokens, tropes, pickers, ios) verde.
+- Casillas por ID (marcar al probar en dev):
+  - [ ] **EG12 PWA A→B** (Fast 3G): instalar build A, publicar build B con chunks nuevos, abrir A → ve «Cargando…», una sola recarga, sin pantalla de rescate. Probar en **Android Chrome**, **iPhone Safari instalada** y **escritorio**. Anotar secuencia antes/después.
+  - [ ] **EG12** rescate tras 25 s sin pintar: aparece «Reintentar» primero y «Reparar» después; si pinta tarde, el rescate desaparece solo.
+  - [ ] **EG12** telemetría: en «errores recientes» salen `arranque: recarga por version_nueva|chunk_perdido|rescate_*` con `paint_ms`, `de`→`a`, `instalada`.
+  - [ ] **EG2** Subir cotización (PDF Endapa): título de la IA (no el archivo), número, vigencia, condiciones en Notas, subtotal 101 694,92, «Texto leído por la IA» editable, sin aviso de montos si cuadran.
+  - [ ] **EG3** el proveedor «Endapa» queda elegido en «Proveedor registrado» (no hay «Crear proveedor» en la app).
+  - [ ] **EG-H1** la cotización del 20-oct-2026 se ve «20 oct 2026» (no 19) en el detalle.
+  - [ ] **EG1/EG6** ficha de proveedor: Ubicación «Sector, Municipio, Provincia», teléfono/WhatsApp/correo del proveedor con Llamar/WhatsApp/Correo; la lista muestra la ciudad.
+  - [ ] **EG5** compra registrada después de comprar: insignia «Registrada después de comprar» + «Fecha de compra» en la ficha.
+  - [ ] **EG7** Existencias: «Actualizar existencias» (con Odoo respondiendo y con Odoo caído → mensaje «No se pudo confirmar con Odoo…»); los de 0 al final; «(copia)» → «posible duplicado»; selector de artículos igual.
+  - [ ] **EG9** Resumen del día: grupos con conteo, «21 conduces con A cancelado en Odoo» en una tarjeta con «Ver los 21», tiempos en días, «Ir», «Ocultar/Mostrar resumen» recordado tras cerrar y abrir la app.
+  - [ ] **EG11** «Preguntar a mis agentes» abre Compa con 3 sugerencias y la respuesta sabe del ámbito.
+  - [ ] **EG4** barra fina arriba al cambiar de módulo con Fast 3G; 5 pantallas medidas antes/después (Inicio, Conduces, Requisiciones, Resumen del día, Tecnología › Cotizaciones).
+- Qué NO se probó: nada en teléfono/PWA instalada; iOS; el A→B real; Odoo en vivo desde la app; PROD.
+- Resultado: **PENDIENTE de la prueba de Xaviel**
+- Fecha: 2026-12-07

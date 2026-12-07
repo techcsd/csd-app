@@ -539,7 +539,7 @@ export class HomePage implements OnDestroy {
       // mientras la app estaba en background (otro recibió/despachó), el número
       // del icono no debe quedar viejo hasta que el usuario reabra el Home.
       void CapApp.addListener('resume', () => {
-        void this.badges.load();
+        void this.badges.load({ force: true });
         void this.conduces
           .misTransferenciasPendientes()
           .then((l) => this.transferenciasPendientes.set(l.length))
@@ -555,7 +555,7 @@ export class HomePage implements OnDestroy {
       }
       if (this.sync.pendingCount() === 0) {
         void this.cargarPorRecibir();
-        void this.badges.load(); // DE3/A1 — recuenta al drenar el outbox (algo se envió)
+        void this.badges.load({ force: true }); // DE3/A1 — recuenta al drenar el outbox (algo se envió)
         void this.conduces
           .misTransferenciasPendientes()
           .then((l) => this.transferenciasPendientes.set(l.length))

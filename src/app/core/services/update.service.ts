@@ -7,6 +7,7 @@ import { SyncService } from '../sync/sync.service';
 import { ErrorReportService } from './error-report.service';
 
 import { I18nService } from '../i18n/i18n.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * PWA update handling (Deployment doc §3 / AU10). Una PWA es una página web: cuando
@@ -41,11 +42,26 @@ export class UpdateService {
   /** Watcher de respaldo mientras la recarga está diferida. */
   private reloadTimer: ReturnType<typeof setInterval> | null = null;
   private static readonly RELOAD_GUARD_KEY = 'sw-reloaded-at';
-  /** CO1 — segundo candado, más largo, exclusivo de la auto-reparación (distinto
-   *  del de la recarga normal: una reparación es más cara y no debe repetirse en
-   *  bucle si el SW sigue roto tras intentarlo). */
-  private static readonly REPAIR_GUARD_KEY = 'sw-repaired-at';
-  private static readonly REPAIR_GUARD_WINDOW_MS = 60_000;
+
+  /**
+   * EG12 — UNA sola autoridad de recarga. `index.html` (rescate de arranque) y este
+   * servicio trabajaban sin hablarse: uno recargaba mientras el otro reparaba →
+   * blanco → recarga sola → pantalla de rescate. Ahora ambos respetan:
+   *  - REPARANDO_KEY (sessionStorage): epoch ms hasta el que alguien repara/recarga;
+   *    si está vigente, el otro NO recarga.
+   *  - LAST_REPAIR_KEY (localStorage): máximo UNA auto-reparación cada 10 min por
+   *    dispositivo (sobrevive a recargas y a cerrar la PWA).
+   *  - PASO_KEY (sessionStorage): 1 = recarga suave hecha · 2 = reparación dura hecha.
+   * Mismos nombres en `src/index.html` (ES5): si cambias uno, cambia el otro.
+   */
+  static readonly REPARANDO_KEY = 'csd-reparando-hasta';
+  static readonly LAST_REPAIR_KEY = 'csd-repair-at';
+  static readonly PASO_KEY = 'csd-repair-paso';
+  static readonly RELOAD_REASON_KEY = 'csd-reload-reason';
+  static readonly REPARANDO_TTL_MS = 30_000;
+  static readonly AUTO_REPAIR_COOLDOWN_MS = 10 * 60_000;
+  /** Tras este tiempo sana, la sesión «perdona» el paso de reparación ya hecho. */
+  private static readonly PASO_RESET_MS = 120_000;
 
   /** CO1 — cuántas instalaciones de versión fallaron esta sesión (sin recargar). */
   private installFailures = 0;
@@ -56,6 +72,15 @@ export class UpdateService {
   necesitaReparar = signal(false);
 
   init(): void {
+    // EG12 — la app ya pintó y lleva sana un rato: la próxima falla es un episodio nuevo.
+    setTimeout(() => {
+      try {
+        sessionStorage.removeItem(UpdateService.PASO_KEY);
+        sessionStorage.removeItem(UpdateService.REPARANDO_KEY);
+      } catch {
+        /* best-effort */
+      }
+    }, UpdateService.PASO_RESET_MS);
     if (this.swUpdate.isEnabled) {
       this.swUpdate.versionUpdates.subscribe((evt) => {
         if (evt.type === 'VERSION_READY') {
@@ -155,6 +180,8 @@ export class UpdateService {
     if (!this.pendingReload) return;
     // (a) No interrumpir un formulario/firma/wizard ni una subida del outbox en curso.
     if (this.navGuard.formActivo || this.sync.syncing()) return;
+    // EG12 — si el rescate de arranque (index.html) o una reparación ya recarga, no competir.
+    if (this.reparandoActivo()) return;
 
     // (c) Anti-bucle: no repetir una recarga si ya hicimos una hace muy poco.
     const last = Number(sessionStorage.getItem(UpdateService.RELOAD_GUARD_KEY) || 0);
@@ -166,6 +193,8 @@ export class UpdateService {
     this.pendingReload = false;
     this.finishReloadWatcher();
     sessionStorage.setItem(UpdateService.RELOAD_GUARD_KEY, String(Date.now()));
+    this.marcarReparando();
+    UpdateService.marcarRecarga('version_nueva');
     this.toast.show(this.i18n.t('Actualizando a la última versión…'), 'info', 1500);
     setTimeout(() => document.location.reload(), 800);
   }
@@ -186,11 +215,34 @@ export class UpdateService {
    * para no repetir la reparación en bucle si el SW sigue roto.
    */
   async autoRepair(motivo: string): Promise<void> {
-    const last = Number(sessionStorage.getItem(UpdateService.REPAIR_GUARD_KEY) || 0);
-    if (last && Date.now() - last < UpdateService.REPAIR_GUARD_WINDOW_MS) return;
-    sessionStorage.setItem(UpdateService.REPAIR_GUARD_KEY, String(Date.now()));
-    this.necesitaReparar.set(true);
-    void this.errorReport.report('sync', `sw_update: auto-reparando (${motivo})`, { sw_motivo: motivo });
+    // EG12 — otra autoridad (index.html u otra llamada) ya está recargando: no pelear.
+    if (this.reparandoActivo()) return;
+    const dosPasos = motivo === 'chunk_perdido';
+    const paso = Number(sessionStorage.getItem(UpdateService.PASO_KEY) || 0);
+    if (paso >= 2) return; // ya se hizo todo en esta sesión: queda el rescate manual
+    if (paso === 0) {
+      // Máximo UNA auto-reparación por dispositivo cada 10 min (episodio = paso 1 + paso 2).
+      if (!this.puedeAutoReparar()) return;
+      try {
+        localStorage.setItem(UpdateService.LAST_REPAIR_KEY, String(Date.now()));
+      } catch {
+        /* best-effort */
+      }
+    }
+    // chunk_perdido en DOS pasos: 1º activar + recarga normal (sin borrar cachés; casi
+    // siempre basta: el SW trae el build nuevo con sus chunks); solo si vuelve a fallar
+    // en la misma sesión se desregistra el SW y se borran las cachés (lo de siempre).
+    const duro = !dosPasos || paso >= 1;
+    try {
+      sessionStorage.setItem(UpdateService.PASO_KEY, String(duro ? 2 : 1));
+    } catch {
+      /* best-effort */
+    }
+    void this.errorReport.report('sync', `sw_update: auto-reparando (${motivo})`, {
+      sw_motivo: motivo,
+      sw_paso: duro ? 'duro' : 'suave',
+      sw_de: environment.version,
+    });
 
     // No interrumpir un formulario/firma en curso: se reintenta cuando sea seguro,
     // igual que una recarga normal diferida.
@@ -199,7 +251,74 @@ export class UpdateService {
       if (!this.reloadTimer) this.reloadTimer = setInterval(() => this.tryReload(), 3000);
       return;
     }
-    await this.reparar();
+    if (duro) {
+      this.necesitaReparar.set(true);
+      UpdateService.marcarRecarga(motivo === 'chunk_perdido' ? 'chunk_perdido_duro' : motivo);
+      await this.reparar();
+    } else {
+      UpdateService.marcarRecarga('chunk_perdido');
+      await this.recargaSuave();
+    }
+  }
+
+  /** EG12 — paso 1 de chunk_perdido: activar la versión nueva y recargar, SIN borrar nada. */
+  private async recargaSuave(): Promise<void> {
+    this.marcarReparando();
+    if (this.swUpdate.isEnabled) {
+      try {
+        await Promise.race([
+          this.swUpdate.checkForUpdate().then(() => this.swUpdate.activateUpdate()),
+          new Promise((resolve) => setTimeout(resolve, 4000)),
+        ]);
+      } catch {
+        /* SW no listo: la recarga igual lo intenta */
+      }
+    }
+    this.toast.show(this.i18n.t('Actualizando la app…'), 'info', 1500);
+    setTimeout(() => document.location.reload(), 800);
+  }
+
+  /** EG12 — ¿hay una reparación/recarga en curso (propia o del rescate de index.html)? */
+  reparandoActivo(): boolean {
+    try {
+      return Number(sessionStorage.getItem(UpdateService.REPARANDO_KEY) || 0) > Date.now();
+    } catch {
+      return false;
+    }
+  }
+
+  private marcarReparando(): void {
+    try {
+      sessionStorage.setItem(UpdateService.REPARANDO_KEY, String(Date.now() + UpdateService.REPARANDO_TTL_MS));
+    } catch {
+      /* best-effort */
+    }
+  }
+
+  /** EG12 — ¿pasaron ≥10 min desde la última auto-reparación de este dispositivo? */
+  puedeAutoReparar(): boolean {
+    try {
+      const last = Number(localStorage.getItem(UpdateService.LAST_REPAIR_KEY) || 0);
+      return !last || Date.now() - last >= UpdateService.AUTO_REPAIR_COOLDOWN_MS;
+    } catch {
+      return true;
+    }
+  }
+
+  /**
+   * EG12 — telemetría de arranque: anota POR QUÉ se va a recargar (y desde qué versión).
+   * El próximo arranque sano lo reporta (app.config; firmas estables «arranque: recarga
+   * por <motivo>»). Mismo formato que escribe index.html.
+   */
+  static marcarRecarga(motivo: string): void {
+    try {
+      localStorage.setItem(
+        UpdateService.RELOAD_REASON_KEY,
+        JSON.stringify({ motivo, de: environment.version, t: Date.now() }),
+      );
+    } catch {
+      /* best-effort */
+    }
   }
 
   /**
@@ -208,6 +327,7 @@ export class UpdateService {
    * de 60s (el usuario decidió tocarla). Nunca borra el outbox (IndexedDB/Dexie).
    */
   async reparar(): Promise<void> {
+    this.marcarReparando();
     try {
       const regs = await navigator.serviceWorker?.getRegistrations?.();
       if (regs) await Promise.all(regs.map((r) => r.unregister()));

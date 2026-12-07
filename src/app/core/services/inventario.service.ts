@@ -1001,6 +1001,31 @@ export class InventarioService {
     void this.catalog.invalidate(`inv_almacen_${bodegaId}_nz`).catch(() => {});
   }
 
+  /**
+   * EG7 — «Actualizar existencias»: pide a la edge `odoo-stock-refrescar` (166-F5) que lea EN VIVO de Odoo la
+   * cantidad de estos artículos en el almacén y refresque la copia local. Nunca lanza: si la edge no existe
+   * todavía (servidor sin la ronda EG), Odoo no responde o no hay red, devuelve `odoo: false` + motivo y la
+   * pantalla sigue con la última lectura (el trabajo de campo no se bloquea).
+   */
+  async refrescarExistencias(
+    bodegaId: string,
+    articuloIds: string[],
+  ): Promise<{ odoo: boolean; actualizados: number; motivo?: string }> {
+    const ids = [...new Set(articuloIds)].slice(0, 200); // la edge acepta máx. 200 por llamada
+    if (!ids.length) return { odoo: false, actualizados: 0, motivo: 'sin_articulos' };
+    try {
+      const { data, error } = await this.supabase.client.functions.invoke('odoo-stock-refrescar', {
+        body: { bodega_id: bodegaId, articulo_ids: ids },
+      });
+      if (error) return { odoo: false, actualizados: 0, motivo: 'no_disponible' };
+      const r = (data ?? {}) as { odoo?: boolean; actualizados?: number; motivo?: string };
+      if (r.odoo) await this.catalog.invalidate(`existencias_v3_${bodegaId}`).catch(() => {});
+      return { odoo: r.odoo === true, actualizados: r.actualizados ?? 0, motivo: r.motivo };
+    } catch {
+      return { odoo: false, actualizados: 0, motivo: 'sin_conexion' };
+    }
+  }
+
   async getExistencias(bodegaId: string): Promise<Existencia[]> {
     // Z18/Z16/Z17: bumped key a _v3 para traer categoria_id + propiedad + imagen_url.
     const key = `existencias_v3_${bodegaId}`;

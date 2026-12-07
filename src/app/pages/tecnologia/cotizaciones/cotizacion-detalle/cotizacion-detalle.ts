@@ -7,6 +7,8 @@ import { Skeleton } from '../../../../shared/ui/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/empty-state/empty-state';
 import { PdfViewer } from '../../../../shared/ui/pdf-viewer/pdf-viewer';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
+import { I18nService } from '../../../../core/i18n/i18n.service';
+import { ToastService } from '../../../../core/services/toast.service';
 import { formatFechaMedia } from '../../../../core/util/fecha';
 import { MOTION_DIRECTIVES } from '../../../../shared/motion';
 
@@ -23,6 +25,8 @@ export class CotizacionDetallePage {
   private service = inject(CotizacionesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private toast = inject(ToastService);
+  private i18n = inject(I18nService);
 
   fmtFecha = formatFechaMedia;
 
@@ -51,6 +55,16 @@ export class CotizacionDetallePage {
       this.error.set(true);
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** EG2 — copia el texto que leyó la IA (portapapeles; si el navegador no deja, avisa). */
+  async copiarTexto(texto: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(texto);
+      this.toast.success(this.i18n.t('Texto copiado.'));
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo copiar. Mantén presionado el texto para copiarlo.'));
     }
   }
 

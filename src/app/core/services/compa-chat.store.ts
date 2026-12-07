@@ -4,7 +4,7 @@ import { IaConsentGate } from './ia-consent-gate.service';
 import { NetworkService } from './network.service';
 import { ToastService } from './toast.service';
 import { I18nService } from '../i18n/i18n.service';
-import { CompaMensaje, Propuesta } from '../models/compa.model';
+import { CompaContexto, CompaMensaje, Propuesta } from '../models/compa.model';
 
 /** BB2 — clave del borrador persistente del composer (sobrevive al navegar). */
 const BORRADOR_KEY = 'compa_borrador';
@@ -62,9 +62,14 @@ export class CompaChatStore {
   /** conversacion_id devuelto por el primer turno; se reenvía en los siguientes. */
   conversacionId = signal<string | null>(null);
 
+  /** EG11 — contexto de pantalla (p. ej. «Resumen del día»); null = Compa como siempre. */
+  contexto = signal<CompaContexto | null>(null);
+
   vacio = computed(() => this.mensajes().length === 0);
 
   private sugerenciasCargadas = false;
+  /** EG11 — chips por rol guardados mientras se muestran los del contexto. */
+  private chipsBase: string[] | null = null;
 
   constructor() {
     // BB2 — el borrador del composer sobrevive al salir/entrar (paridad AY10).
@@ -97,9 +102,25 @@ export class CompaChatStore {
     const s = await this.compa.sugerencias();
     if (!s) return;
     this.sugerenciasCargadas = true;
-    this.sugerencias.set(s.chips);
+    if (this.chipsBase !== null) this.chipsBase = s.chips; // hay contexto activo: son los chips de vuelta
+    else this.sugerencias.set(s.chips);
     if (s.saludo) this.saludo.set(s.saludo);
     if (s.subtitulo) this.subtitulo.set(s.subtitulo);
+  }
+
+  /**
+   * EG11 — entrar a Compa desde una pantalla con contexto: se manda en cada turno y los chips pasan a ser las
+   * preguntas rápidas de esa pantalla. `null` quita el contexto (entrada normal a Compa).
+   */
+  fijarContexto(ctx: CompaContexto | null, chips?: string[]): void {
+    this.contexto.set(ctx);
+    if (ctx && chips?.length) {
+      if (this.chipsBase === null) this.chipsBase = this.sugerencias();
+      this.sugerencias.set(chips);
+    } else if (!ctx && this.chipsBase !== null) {
+      this.sugerencias.set(this.chipsBase);
+      this.chipsBase = null;
+    }
   }
 
   /** Toca un chip de sugerencia → lo envía directo. */
@@ -136,7 +157,7 @@ export class CompaChatStore {
       { id: this.nuevoId(), rol: 'user', texto: t, ts: new Date().toISOString() },
     ]);
     try {
-      const r = await this.compa.enviar(t, this.conversacionId());
+      const r = await this.compa.enviar(t, this.conversacionId(), this.contexto());
       if (r.conversacion_id) this.conversacionId.set(r.conversacion_id);
       this.mensajes.update((list) => [
         ...list,
