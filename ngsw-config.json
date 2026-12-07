@@ -19,7 +19,7 @@
     },
     {
       "name": "lazy-chunks",
-      "installMode": "prefetch",
+      "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
         "files": ["/chunk-*.js", "/worker-basic.min.js", "/safety-worker.js", "/pdf.worker.min.mjs"]
