@@ -35,7 +35,8 @@ import {
 import { Proyecto } from '../../../core/models/bitacora.model';
 import { formatFechaMedia, fechaLocalISO } from '../../../core/util/fecha';
 import { combinarUnidades } from '../../../core/util/unidades';
-import { itemsConModo, modoDe, ModoRenglon, ModosPorRenglon, resumenModos, todoA, todoComprar } from '../../../core/util/requisicion-modo';
+import { RequisicionPdfService } from '../../../core/services/requisicion-pdf.service';
+import { faltanteACompraInicial, itemsConModo, modoDe, ModoRenglon, ModosPorRenglon, MSG_RENGLON_SIN_CATALOGO, renglonesSinCatalogo, resumenAprobacion, resumenModos, todoA, todoComprar } from '../../../core/util/requisicion-modo';
 import { MotionService } from '../../../core/services/motion.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 import { reservarEspacioCompa } from '../../../shared/util/compa-safe-bottom';
@@ -63,6 +64,7 @@ interface EditItem {
 })
 export class RequisicionDetallePage {
   private service = inject(SolicitudesService);
+  private reqPdf = inject(RequisicionPdfService);
   private conduces = inject(ConducesService);
   private inventario = inject(InventarioService);
   private ctx = inject(UserContextService);
@@ -115,6 +117,25 @@ export class RequisicionDetallePage {
   resumenAprob = computed(() => resumenModos(this.req()?.items ?? [], this.modosPorRenglon()));
   /** Con todo en "Comprar" el almacén no hace falta (y se oculta). */
   todoCompra = computed(() => this.modoComprarDisponible && todoComprar(this.req()?.items ?? [], this.modosPorRenglon()));
+  // EF4 — «Enviar a compra lo que no alcance»: null = valor por defecto (marcada solo si hay renglones en Comprar).
+  private faltanteOverride = signal<boolean | null>(null);
+  faltanteACompra = computed(() => this.faltanteOverride() ?? faltanteACompraInicial(this.req()?.items ?? [], this.modosPorRenglon()));
+  setFaltanteACompra(v: boolean): void {
+    this.faltanteOverride.set(v);
+  }
+  /** EF4 — renglones «Del almacén» sin artículo del catálogo (bloquean la aprobación). */
+  sinCatalogo = computed(() => renglonesSinCatalogo(this.req()?.items ?? [], this.modosPorRenglon()));
+  readonly msgSinCatalogo = MSG_RENGLON_SIN_CATALOGO;
+  /** EF4 — «Se despacha: X · A compra: Y · Queda pendiente: Z» (null mientras no se elija almacén). */
+  resumenFinal = computed(() => {
+    const stock = this.stockPorArticulo();
+    return resumenAprobacion(
+      this.req()?.items ?? [],
+      this.modosPorRenglon(),
+      this.bodegaId() ? (id) => stock[id] ?? 0 : null,
+      this.faltanteACompra(),
+    );
+  });
   modoDeRenglon = (id: string): ModoRenglon => modoDe(this.modosPorRenglon(), id);
   setModoRenglon(id: string, m: ModoRenglon): void {
     this.modosPorRenglon.update((cur) => ({ ...cur, [id]: m }));
@@ -364,6 +385,7 @@ export class RequisicionDetallePage {
 
   abrirAprobar(): void {
     this.modosPorRenglon.set({});
+    this.faltanteOverride.set(null);
     this.modo.set('aprobar');
   }
   abrirRechazar(): void {
@@ -398,16 +420,23 @@ export class RequisicionDetallePage {
       this.toast.error(this.i18n.t('Elige el almacén de despacho.'));
       return;
     }
+    if (this.sinCatalogo().length) {
+      this.toast.error(this.i18n.t(MSG_RENGLON_SIN_CATALOGO));
+      return;
+    }
     if (!this.net.online()) {
       this.toast.error(this.i18n.t('Necesitas conexión para aprobar.'));
       return;
     }
+    // EF4 — el aviso de compra solo si de verdad se envió a compra (según el resumen previo exacto).
+    const rf = this.resumenFinal();
     this.procesando.set(true);
     try {
       const res = await this.service.aprobarRequisicion({
         id: r.id,
         bodegaId: this.todoCompra() ? null : this.bodegaId(),
         ubicacionOrigenId: this.todoCompra() ? null : this.ubicacionId(),
+        faltanteACompra: this.faltanteACompra(),
         fecha: this.hoy(),
         responsable: this.responsable().trim() || null,
         observaciones: this.observaciones().trim() || null,
@@ -428,7 +457,11 @@ export class RequisicionDetallePage {
         this.i18n.t(
           this.todoCompra()
             ? 'Requisición aprobada. Todo se envió a compra.'
-            : 'Requisición aprobada. Se despachó lo disponible; el faltante generó una compra.',
+            : rf && rf.aCompra > 0
+              ? 'Requisición aprobada. Se despachó lo disponible; el faltante generó una compra.'
+              : rf && rf.pendiente > 0
+                ? 'Requisición aprobada. Se despachó lo disponible; el faltante quedó pendiente.'
+                : 'Requisición aprobada. Se despachó lo solicitado.',
         ),
       );
       if (res.errorUbicacion) {
@@ -735,6 +768,24 @@ export class RequisicionDetallePage {
       case 'rechazada': return this.i18n.t('Rechazada');
       case 'cancelada': return this.i18n.t('Cancelada');
       default: return e;
+    }
+  }
+
+  /** EF6 — comparte el PDF de la requisición (share sheet → WhatsApp / descarga en web). */
+  pdfBusy = signal(false);
+  async compartirPdf(): Promise<void> {
+    const r = this.req();
+    if (!r || this.pdfBusy()) return;
+    this.pdfBusy.set(true);
+    try {
+      await this.reqPdf.compartir(r, this.avance(), this.estadoLabel(r.estado));
+    } catch (e) {
+      // El usuario cerró la hoja de compartir: no es un error.
+      if (!(e instanceof Error && /cancel|abort|dismiss/i.test(`${e.name} ${e.message}`))) {
+        this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo generar el PDF.'));
+      }
+    } finally {
+      this.pdfBusy.set(false);
     }
   }
 

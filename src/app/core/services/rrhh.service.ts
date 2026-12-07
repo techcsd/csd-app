@@ -33,6 +33,9 @@ export interface Asignacion {
   asignado_en: string | null;
   devuelto_en: string | null;
   notas: string | null;
+  // EF5 — cantidad y talla (opcionales; filas viejas = 1 / sin talla).
+  cantidad?: number | null;
+  talla?: string | null;
 }
 
 /** AH16 — datos para registrar una asignación de item a un empleado. */
@@ -43,12 +46,17 @@ export interface AsignarCaptura {
   categoria: string | null;
   notas: string | null;
   foto: Blob | null;
+  // EF5 — cantidad (default 1) y talla opcional.
+  cantidad?: number;
+  talla?: string | null;
 }
 
 const EMP_SELECT =
   'id, cedula, nombre, apellido, cargo, departamento, telefono, email, fecha_ingreso, tipo_contrato, activo';
 const ASIG_SELECT =
   'id, empleado_id, item_tipo, item_id, item_nombre, categoria, foto_path, estado, asignado_en, devuelto_en, notas';
+// EF5 — columnas nuevas (164-F5). Si el servidor aún no las tiene se reintenta con el SELECT de antes.
+const ASIG_SELECT_EF5 = `${ASIG_SELECT}, cantidad, talla`;
 const AUDIT_BUCKET_RRHH = 'sgc-rrhh';
 
 /**
@@ -89,11 +97,10 @@ export class RrhhService {
   }
 
   async asignacionesDe(empleadoId: string): Promise<Asignacion[]> {
-    const { data, error } = await this.supabase.client
-      .from('empleado_asignaciones')
-      .select(ASIG_SELECT)
-      .eq('empleado_id', empleadoId)
-      .order('asignado_en', { ascending: false });
+    const q = (cols: string) =>
+      this.supabase.client.from('empleado_asignaciones').select(cols).eq('empleado_id', empleadoId).order('asignado_en', { ascending: false });
+    let { data, error } = await q(ASIG_SELECT_EF5);
+    if (error) ({ data, error } = await q(ASIG_SELECT)); // servidor sin EF5
     if (error) return [];
     return (data as unknown as Asignacion[]) ?? [];
   }
@@ -116,6 +123,8 @@ export class RrhhService {
         item_tipo: input.itemTipo,
         categoria: input.categoria,
         notas: input.notas,
+        cantidad: input.cantidad ?? 1,
+        talla: input.talla?.trim() || null,
       },
       fotos,
       resumen: { tipo: 'rrhh_asignar_item', empleado_id: input.empleadoId, capturado_en },
@@ -138,6 +147,34 @@ export class RrhhService {
 
   private registerHandler(): void {
     this.sync.register('rrhh_asignar_item', async (payload, photoPaths) => {
+      // EF5 — con cantidad > 1 o talla se usa `dotacion_registrar_entrega` (acta + cantidad/talla, 164-F5);
+      // sin ellas sigue el RPC de siempre (también funciona en un servidor sin EF5, y conserva la foto).
+      const cantidad = Number(payload['cantidad'] ?? 1) || 1;
+      const talla = (payload['talla'] as string | null) ?? null;
+      if (cantidad > 1 || talla) {
+        const { data: actaId, error: eD } = await this.supabase.client.rpc('dotacion_registrar_entrega', {
+          p_empleado_id: payload['empleado_id'],
+          p_items: [
+            {
+              item_nombre: payload['item_nombre'],
+              item_tipo: payload['item_tipo'] ?? 'libre',
+              categoria: payload['categoria'] ?? null,
+              cantidad,
+              talla,
+              notas: payload['notas'] ?? null,
+            },
+          ],
+          p_notas: null,
+        });
+        if (eD) throwSyncError(eD);
+        // La entrega por acta no recibe foto: se enlaza al renglón recién creado (mejor esfuerzo).
+        const foto = photoPaths['asig_foto'];
+        if (foto && typeof actaId === 'string') {
+          const { data: fila } = await this.supabase.client.from('empleado_asignaciones').select('id').eq('acta_id', actaId).limit(1).maybeSingle();
+          if (fila?.id) await this.supabase.client.from('empleado_asignaciones').update({ foto_path: foto }).eq('id', fila.id);
+        }
+        return;
+      }
       const { error } = await this.supabase.client.rpc('asignar_item_empleado', {
         p_empleado_id: payload['empleado_id'],
         p_item_nombre: payload['item_nombre'],

@@ -1,5 +1,17 @@
 # HANDOFF — CSD App
 
+## 4-dic-2026 — PROMPT-165 (EF1, EF4, EF5, EF6; EF2/EF3/EF8–EF12 no aplican) — v2.79.0 EN RAMA `feature/ef-ronda-04122026` (sin push ni merge)
+
+**En dev / En prod:** **En dev:** nada todavía (rama local, sin APK ni merge a `dev`). **En prod:** 2.78.2 intacta. Orden de despliegue: **SGC primero** (`sql/2026-12-04-ef4-aprobar-requisicion-faltante.sql`, `ef5-dotacion.sql`; ya presentes en el Supabase de dev: `aprobar_requisicion` con `p_faltante_a_compra` y `dotacion_registrar_entrega`), app después.
+- **EF1:** ya hecho en 2.78.2 (selector «Del almacén / Comprar»). No se verificó en dispositivo en esta ronda; el reporte lo cierra 164-F10.
+- **EF4 (paridad):** casilla «Enviar a compra lo que no alcance en el almacén» (por defecto marcada solo si hay renglones en «Comprar»), resumen exacto «Se despacha · A compra · Queda pendiente» (stock del almacén elegido), renglón «Del almacén» sin artículo del catálogo bloquea (`Mapea el renglón al catálogo o márcalo como Comprar`), aviso de compra solo si de verdad hubo. `p_faltante_a_compra` viaja SOLO cuando es `false` → compatible con un servidor sin 164-F1. Lógica pura en `core/util/requisicion-modo.ts` (+7 tests).
+- **EF6:** botón «Compartir PDF» en `solicitudes/detalle` (sirve «Mis requisiciones» y aprobación: misma pantalla). `core/services/requisicion-pdf.service.ts` (jsPDF + share sheet, sin dependencias nuevas). **Falta en el PDF:** el almacén (el detalle de la requisición no lo trae). Sin probar en Android con 1 y 40 renglones.
+- **EF5:** asignar item en RRHH › empleado con cantidad (default 1) y talla. Con cantidad>1 o talla usa `dotacion_registrar_entrega` (1 renglón); si no, el RPC de siempre (conserva la foto y funciona sin EF5). Con foto + talla/cantidad la foto se enlaza al renglón en mejor esfuerzo (update directo; **no verificado que la RLS lo permita**). Lista: «Cantidad: N · Talla X»; `asignacionesDe` reintenta sin las columnas nuevas si el servidor no las tiene. Acta imprimible y vista global = solo web.
+- **EF2/EF3/EF8–EF12:** no aplican a la app (la app no tiene OC ni envía correo). F4: el SQL ef9 solo toca el canal email («sin tocar in-app/push») → los avisos de la app no cambian.
+- **Verificado:** `npm run build` OK, `test:canal` OK, specs de requisición/conduce-ubicación OK (23). i18n en/ht agregado. **Sin probar en dispositivo;** `qa/release-2.79.0.md` es un stub PENDIENTE. HawkScan no corrió (sin runtime/API key). graphify: sin `graphify-out` en el worktree.
+- **Pendiente Xaviel:** OK para commit/push/PR a `dev`, APK dev y prueba en teléfono (aprobar con casilla marcada/desmarcada, PDF, dotación con talla).
+- **Gotchas:** worktree `../csd-app-ef` (node_modules por junction, `.env.local` y `canal.generated.ts` copiados); no usar `python -` con heredoc en este shell (se cuelga).
+
 ## 1-dic-2026 — PROMPT-163 (ED4, ED7, ED15, ED18 + verificaciones ED19–ED23) — v2.78.2 PUBLICADA EN PROD (PRs #192–#195, dev→main #191)
 
 **En dev / En prod:** **En dev:** 2.78.2 publicada (APK dev en bucket, `version_publicada`=2.78.2; PWA app-dev. por Vercel). **En prod:** 2.78.2 (publicada=true; `minima` intacta en 2.71.5; APK 200; PWA 200; `release-check` 4/4; incluye 2.78.1). OK de Xaviel 1-dic («ok y --yes»). Probada en EMULADOR Android 14 (ver `qa/release-2.78.2.md`); el teléfono físico (Android ≤10, sin depuración inalámbrica) dejó de ser reconocido por USB. **Sin hacer:** la prueba de actualización in-app 2.78.0→2.78.2 en un teléfono real (CL4/CP5).
