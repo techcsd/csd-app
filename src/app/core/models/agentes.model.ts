@@ -44,6 +44,8 @@ export interface AgenteHallazgo {
   titulo: string;
   detalle: string | null;
   origen: string | null;
+  /** EG9 — ruta WEB de la pantalla del hallazgo (la app la traduce con `rutaApp`); ausente en filas viejas. */
+  ruta?: string | null;
   estado: AgenteHallazgoEstado;
   creado_en: string;
 }

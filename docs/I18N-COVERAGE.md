@@ -3,17 +3,17 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8607 textos medidos en 298 pantallas)
-- Textos con t(): 8606 · sin t(): 1
+- **English: 99.64%** · **Kreyòl: 99.64%** (8642 textos medidos en 298 pantallas)
+- Textos con t(): 8640 · sin t(): 2
 - Pantallas `enforce:true`: 252 de 298
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
-| (raíz) | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| (raíz) | 22 | 0 | 1 | 1 | 95% | 95% | ✅ |
 | core/models | 172 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 259 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/util | 162 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 260 | 0 | 1 | 1 | 100% | 100% | ✅ |
+| core/util | 166 | 0 | 4 | 4 | 98% | 98% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -29,7 +29,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/admin/vault/vault-entrada | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/vault/vault-generador | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/versiones | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/agentes/resumen-dia | 9 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/agentes/resumen-dia | 14 | 0 | 5 | 5 | 64% | 64% |  |
 | pages/auth/login | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-acceso-change | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-change | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -53,7 +53,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/borrador | 31 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/buscador | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/claude | 51 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/compa | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/compa | 27 | 0 | 3 | 3 | 89% | 89% | ✅ |
 | pages/compa/compartida-detalle | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/compa/compartidas | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/compras-proyecto | 37 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -83,7 +83,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/inventario/conteo | 45 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/conteos | 12 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/entrada | 41 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/inventario/existencias | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/inventario/existencias | 10 | 0 | 3 | 3 | 70% | 70% | ✅ |
 | pages/inventario/kardex | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/material-no-catalogado | 42 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/inventario/recibir | 64 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -145,14 +145,14 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/tecnologia-inventario/equipo-detalle | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia-inventario/equipo-form | 92 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/agentes | 40 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/compras-tec | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/tecnologia/compras-tec | 34 | 0 | 1 | 1 | 97% | 97% | ✅ |
 | pages/tecnologia/cotizaciones | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/cotizaciones/cotizacion-detalle | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/cotizaciones/cotizacion-subir | 26 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/tecnologia/cotizaciones/cotizacion-detalle | 21 | 0 | 5 | 5 | 76% | 76% | ✅ |
+| pages/tecnologia/cotizaciones/cotizacion-subir | 31 | 0 | 5 | 5 | 84% | 84% | ✅ |
 | pages/tecnologia/dev-notes | 12 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/dev-notes/editor | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/tecnologia/proveedores | 19 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/tecnologia/proveedores/proveedor-detalle | 38 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/tecnologia/proveedores/proveedor-detalle | 40 | 1 | 0 | 0 | 98% | 98% | ✅ |
 | pages/transporte | 55 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/acta-detalle | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/apoyo-transporte | 81 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -225,7 +225,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/components/onboarding | 19 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/components/permisos-onboarding | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/components/tienda-aviso | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| shared/ui/articulo-picker | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/articulo-picker | 12 | 0 | 1 | 1 | 92% | 92% | ✅ |
 | shared/ui/avatar-editor | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/ayudante-picker | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/celebracion | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |

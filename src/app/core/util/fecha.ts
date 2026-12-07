@@ -24,6 +24,10 @@ export function formatFecha(fecha: string | null | undefined): string {
 /** `timestamptz` → `14 jul 2026` (sin hora). El offset `Z` hace `new Date` correcto. */
 export function formatFechaMedia(ts: string | null | undefined): string {
   if (!ts) return '—';
+  // EG-H1 — una fecha sin hora (`YYYY-MM-DD`) NO es un instante: `new Date('2026-10-20')` es
+  // medianoche UTC y en RD (UTC−4) retrocedía un día (20 → 19). Se arma con partes locales.
+  const solo = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ts);
+  if (solo) return `${Number(solo[3])} ${MESES[Number(solo[2]) - 1]} ${solo[1]}`;
   const dt = new Date(ts);
   if (isNaN(dt.getTime())) return '—';
   return `${dt.getDate()} ${MESES[dt.getMonth()]} ${dt.getFullYear()}`;

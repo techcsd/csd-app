@@ -57,9 +57,62 @@ export class AgentesService {
       .select('*')
       .in('estado', ['abierto', 'en_progreso'])
       .order('creado_en', { ascending: false })
-      .limit(50);
+      .limit(200); // EG9 — el resumen agrupa: con 50 se cortaban los repetidos (21 + 11 + …)
     if (error) throw new Error(error.message);
     return (data ?? []) as AgenteHallazgo[];
+  }
+
+  // ── EG9 — «Ocultar resumen», recordado por persona ───────────────────────────────────────────────
+  /**
+   * Misma preferencia que la web: `usuario_preferencias.oficina_prefs` vía `mi_oficina_prefs()` /
+   * `set_mi_oficina_pref(clave, 'true'|'false')`, clave `resumen_oculto_<ámbito>` (166-F10). Si esas RPC aún no
+   * existen en el servidor, se usa `localStorage` y, cuando existan, se migra solo.
+   */
+  async resumenOculto(ambitos: string[]): Promise<boolean> {
+    const local = this.leerOcultoLocal();
+    try {
+      const { data, error } = await this.supabase.client.rpc('mi_oficina_prefs');
+      if (error) throw new Error(error.message);
+      const prefs = (data ?? {}) as Record<string, string>;
+      const claves = ambitos.map((a) => `resumen_oculto_${a}`);
+      const conValor = claves.filter((k) => k in prefs);
+      if (conValor.length) return conValor.every((k) => prefs[k] === 'true');
+      // El servidor no tiene valor todavía: si había uno local, se migra.
+      if (local !== null) void this.setResumenOculto(local, ambitos);
+      return local ?? false;
+    } catch {
+      return local ?? false;
+    }
+  }
+
+  async setResumenOculto(oculto: boolean, ambitos: string[]): Promise<void> {
+    this.guardarOcultoLocal(oculto);
+    try {
+      await Promise.all(
+        ambitos.map((a) =>
+          this.supabase.client.rpc('set_mi_oficina_pref', { p_clave: `resumen_oculto_${a}`, p_valor: String(oculto) }),
+        ),
+      );
+    } catch {
+      /* sin RPC / sin red: queda en local y se migra después */
+    }
+  }
+
+  private leerOcultoLocal(): boolean | null {
+    try {
+      const v = localStorage.getItem('csd-resumen-oculto');
+      return v === null ? null : v === 'true';
+    } catch {
+      return null;
+    }
+  }
+
+  private guardarOcultoLocal(v: boolean): void {
+    try {
+      localStorage.setItem('csd-resumen-oculto', String(v));
+    } catch {
+      /* best-effort */
+    }
   }
 
   /** "Lo que arreglaron solos" — últimas acciones Nivel 2 ejecutadas. */

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { I18nService } from '../i18n/i18n.service';
-import { CompaArchivo, CompaCompartida, CompaMensajeCompartido, CompaRespuesta, Propuesta } from '../models/compa.model';
+import { CompaArchivo, CompaCompartida, CompaContexto, CompaMensajeCompartido, CompaRespuesta, Propuesta } from '../models/compa.model';
 
 /** CP2 — usuario para el picker de "¿Con quién?" (mismo contrato que buscar_usuarios en otros servicios). */
 export interface CompaUsuarioBusqueda {
@@ -41,10 +41,11 @@ export class CompaService {
    * edge devuelve una respuesta sintética (mensaje amable según el status) para
    * pintarla como burbuja del asistente.
    */
-  async enviar(mensaje: string, conversacionId: string | null): Promise<CompaRespuesta> {
+  async enviar(mensaje: string, conversacionId: string | null, contexto: CompaContexto | null = null): Promise<CompaRespuesta> {
     try {
       const { data, error } = await this.supabase.client.functions.invoke('assistant', {
-        body: { mensaje, conversacion_id: conversacionId },
+        // EG11 — `contexto` solo viaja si lo hay (un servidor sin la ronda EG lo ignora).
+        body: contexto ? { mensaje, conversacion_id: conversacionId, contexto } : { mensaje, conversacion_id: conversacionId },
       });
       if (error) {
         return this.errorComoRespuesta(error, conversacionId);

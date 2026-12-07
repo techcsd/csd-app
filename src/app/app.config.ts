@@ -196,10 +196,32 @@ export const appConfig: ApplicationConfig = {
         } catch {
           /* best-effort */
         }
-        if (fallosArranque.length || previo) {
+        // EG12 — telemetría de arranque con firmas ESTABLES (para agrupar en «errores recientes»):
+        // el detalle variable (URL del script, etc.) va en el contexto, no en el mensaje.
+        let recarga: { motivo?: string; de?: string | null; t?: number } | null = null;
+        try {
+          const raw = localStorage.getItem('csd-reload-reason');
+          if (raw) {
+            recarga = JSON.parse(raw) as { motivo?: string; de?: string | null; t?: number };
+            localStorage.removeItem('csd-reload-reason');
+          }
+        } catch {
+          /* best-effort */
+        }
+        const paintMs = (window as unknown as { __csdPaintMs?: number }).__csdPaintMs ?? null;
+        const nav = navigator as Navigator & { standalone?: boolean };
+        const instalada = !!nav.standalone || (window.matchMedia?.('(display-mode: standalone)').matches ?? false);
+        const ctxArranque = { instalada, paint_ms: paintMs, de: recarga?.de ?? null, a: environment.version };
+        if (fallosArranque.length || previo || recarga || (paintMs !== null && paintMs > 8000)) {
           const er = inject(ErrorReportService);
           if (fallosArranque.length) void er.report('crash', `arranque: servicios fallidos — ${fallosArranque.join(' | ')}`, {});
-          if (previo) void er.report('crash', `arranque: pantalla de rescate — ${previo.motivo ?? 'sin motivo'}`, { ua: previo.ua ?? null });
+          if (previo) {
+            const m = (previo.motivo ?? '').toLowerCase();
+            const tipo = m.startsWith('timeout') ? 'timeout' : m.startsWith('script') ? 'script_no_cargo' : /chunk|module|mime/.test(m) ? 'chunk_perdido' : 'error';
+            void er.report('crash', `arranque: pantalla de rescate (${tipo})`, { ua: previo.ua ?? null, detalle: previo.motivo ?? null, ...ctxArranque });
+          }
+          if (recarga) void er.report('info', `arranque: recarga por ${recarga.motivo ?? 'desconocido'}`, ctxArranque);
+          else if (paintMs !== null && paintMs > 8000) void er.report('info', 'arranque: lento (más de 8 s hasta pintar)', ctxArranque);
         }
       } catch {
         /* best-effort */

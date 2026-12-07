@@ -58,6 +58,13 @@
         </h2>
       </header>
       <div class="ctec__ficha-body">
+        <!-- EG5: compra ya hecha, registrada después -->
+        @if (d.registro_posterior) {
+          <p class="ctec__card-meta">
+            <span class="ctec__lectura-badge">{{ 'Registrada después de comprar' | t }}</span>
+            @if (d.fecha_compra) { · {{ 'Fecha de compra' | t }}: {{ fmtFecha(d.fecha_compra) }} }
+          </p>
+        }
         @if (cotizacionPrincipal(d); as c) {
           <div class="ctec__preview">
             @if (esPdf(c.nombre) && c.url) {

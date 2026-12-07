@@ -126,7 +126,23 @@ export class ArticuloPicker {
     return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
 
-  visible = computed(() => {
+  /** EG7 — «posible duplicado»: el servidor lo marca, o el nombre trae «(copia)» (duplicados que llegan de Odoo). */
+  esDuplicado(a: ArticuloCat): boolean {
+    return (a as ArticuloCat & { posible_duplicado?: boolean }).posible_duplicado === true || /\(copia\)/i.test(a.nombre);
+  }
+
+  /** EG7 — con mapa de existencias, los que tienen existencia van primero y los de 0 al final (orden estable). */
+  private conExistenciaPrimero(lista: ArticuloCat[]): ArticuloCat[] {
+    if (!this.stock()) return lista;
+    return lista
+      .map((a, i) => ({ a, i, sin: this.sinStock(a) ? 1 : 0 }))
+      .sort((x, y) => x.sin - y.sin || x.i - y.i)
+      .map((x) => x.a);
+  }
+
+  visible = computed(() => this.conExistenciaPrimero(this.visibleSinOrden()));
+
+  private visibleSinOrden = computed(() => {
     const q = this.norm(this.query().trim());
     const items = this.disponibles();
     if (q) {

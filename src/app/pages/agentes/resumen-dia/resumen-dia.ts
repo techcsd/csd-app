@@ -14,6 +14,9 @@ import { Agente, AgenteHallazgo } from '../../../core/models/agentes.model';
 import { ClaudeBorrador } from '../../../core/models/claude-conector.model';
 import { TecTono } from '../../../shared/utils/tec-tono.util';
 import { formatFechaRelativa } from '../../../core/util/fecha';
+import { agruparResumenDia, GrupoResumen, ItemResumen, rutaApp } from '../../../core/util/resumen-dia.util';
+import { abrirUrlExterna } from '../../../core/utils/abrir-url.util';
+import { environment } from '../../../../environments/environment';
 
 const AMBITOS_RAYKLER = ['flota', 'inventario'];
 
@@ -62,6 +65,26 @@ export class ResumenDiaPage {
   hallazgosAmbito = computed(() => hallazgosDeAmbito(this.hallazgos(), this.agentes()));
   nombreAgente = (id: string) => this.agentes().find((a) => a.id === id)?.nombre ?? '';
 
+  /** EG9 — el resumen se pinta desde los hallazgos (no desde texto): tarjetas por grupo, repetidos agrupados, días. */
+  grupos = computed<GrupoResumen[]>(() =>
+    agruparResumenDia(
+      this.hallazgosAmbito().map((h) => ({
+        id: h.id, severidad: h.severidad, titulo: h.titulo, detalle: h.detalle, ruta: h.ruta ?? null, origen: h.origen,
+      })),
+    ),
+  );
+  urgentesTotal = computed(() => this.grupos().reduce((n, g) => n + g.urgentes, 0));
+
+  /** EG9 — «Ocultar resumen / Mostrar resumen», recordado por persona. */
+  oculto = signal(false);
+  /** Items repetidos con la lista completa desplegada («Ver los 21»). */
+  private expandidos = signal<Set<string>>(new Set());
+
+  private get ambitosPref(): string[] {
+    const a = [...new Set(this.delAmbito().map((x) => String(x.ambito)))];
+    return a.length ? a : ['flota', 'inventario'];
+  }
+
   get online(): boolean {
     return this.network.online();
   }
@@ -93,6 +116,7 @@ export class ResumenDiaPage {
       this.agentes.set(agentes);
       this.hallazgos.set(hallazgos);
       this.borradores.set(borradores);
+      this.oculto.set(await this.service.resumenOculto(this.ambitosPref));
     } catch {
       this.error.set(true);
     } finally {
@@ -107,6 +131,47 @@ export class ResumenDiaPage {
 
   relativo(iso: string | null): string {
     return formatFechaRelativa(iso);
+  }
+
+  alternarOculto(): void {
+    const nuevo = !this.oculto();
+    this.oculto.set(nuevo);
+    void this.service.setResumenOculto(nuevo, this.ambitosPref);
+  }
+
+  claveItem(g: GrupoResumen, it: ItemResumen): string {
+    return `${g.clave}|${it.titulo}`;
+  }
+  expandido(g: GrupoResumen, it: ItemResumen): boolean {
+    return this.expandidos().has(this.claveItem(g, it));
+  }
+  alternarExpandido(g: GrupoResumen, it: ItemResumen): void {
+    const k = this.claveItem(g, it);
+    this.expandidos.update((s) => {
+      const n = new Set(s);
+      if (n.has(k)) n.delete(k);
+      else n.add(k);
+      return n;
+    });
+  }
+
+  /** EG9 — «Ir»: la pantalla equivalente de la app o, si no la hay, la web. */
+  tieneIr(ruta: string | null): boolean {
+    return !!ruta;
+  }
+  ir(ruta: string | null): void {
+    if (!ruta) return;
+    const interna = rutaApp(ruta);
+    if (interna) void this.router.navigateByUrl(interna);
+    else void abrirUrlExterna(`${environment.webUrl}${ruta.startsWith('/') ? ruta : '/' + ruta}`);
+  }
+
+  /** EG11 — «Preguntar a mis agentes»: abre Compa sabiendo desde qué pantalla y de qué ámbito pregunta. */
+  preguntarAgentes(): void {
+    const primero = this.hallazgosAmbito()[0];
+    const ag = primero ? this.agentes().find((a) => a.id === primero.agente_id) : this.delAmbito()[0];
+    const ambito = String(ag?.ambito ?? this.ambitosPref[0]);
+    void this.router.navigate(['/compa'], { queryParams: { ctx: 'resumen-dia', ambito } });
   }
 
   abrirBorrador(id: string): void {

@@ -84,3 +84,13 @@ export interface CompaMensaje {
   /** CP3 — archivos devueltos por el asistente en este turno (PDFs, etc.). */
   archivos?: CompaArchivo[];
 }
+
+/**
+ * EG11 — contexto de pantalla que se manda a la edge `assistant` (campo OPCIONAL `contexto`): la edge lo añade
+ * al sistema y prioriza las herramientas de ese ámbito + los hallazgos de hoy. Sin él, Compa responde igual que hoy.
+ */
+export interface CompaContexto {
+  pantalla: string;
+  ambito?: string;
+  agente?: string;
+}

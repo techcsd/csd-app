@@ -35,7 +35,21 @@
       <input class="field" type="text" [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" [placeholder]="'Ej. Dell G16 Xaviel' | t" />
 
       <label class="field-label">{{ 'Proveedor' | t }}</label>
-      <input class="field" type="text" [ngModel]="proveedor()" (ngModelChange)="proveedor.set($event)" />
+      <input class="field" type="text" [ngModel]="proveedor()" (ngModelChange)="proveedor.set($event); proveedorId.set(null)" />
+
+      <!-- Proveedor registrado (EG3) -->
+      @if (proveedores().length) {
+        <label class="field-label">{{ 'Proveedor registrado' | t }}</label>
+        <select class="field" [ngModel]="proveedorId()" (ngModelChange)="elegirProveedor($event)">
+          <option [ngValue]="null">{{ 'Otro / sin registrar' | t }}</option>
+          @for (p of proveedores(); track p.id) {
+            <option [ngValue]="p.id">{{ p.nombre }}</option>
+          }
+        </select>
+        @if (proveedorId()) {
+          <p class="cotsub__estado cotsub__estado--ok">{{ 'Proveedor vinculado' | t }}</p>
+        }
+      }
 
       <label class="field-label">{{ 'Fecha' | t }}</label>
       <input class="field" type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" />
@@ -61,8 +75,20 @@
         </div>
       </div>
 
+      @if (montosNoCuadran()) {
+        <p class="cotsub__estado cotsub__estado--warn">{{ 'Los montos no cuadran: revisa el subtotal, el ITBIS y el total.' | t }}</p>
+      }
+
       <label class="field-label">{{ 'Notas' | t }}</label>
       <textarea class="field" rows="2" [ngModel]="notas()" (ngModelChange)="notas.set($event)"></textarea>
+
+      <!-- Texto leído por la IA (EG2) -->
+      @if (leido() || textoLeido()) {
+        <details class="cotsub__texto">
+          <summary class="field-label">{{ 'Texto leído por la IA' | t }}</summary>
+          <textarea class="field" rows="8" [ngModel]="textoLeido()" (ngModelChange)="textoLeido.set($event)"></textarea>
+        </details>
+      }
 
       <label class="field-label">{{ 'Ligar a una compra tecnológica (opcional)' | t }}</label>
       <select class="field" [ngModel]="compraSeleccionada()" (ngModelChange)="compraSeleccionada.set($event)">

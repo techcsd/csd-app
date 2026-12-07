@@ -100,13 +100,14 @@ export class ProveedoresPage {
   }
 
   telefono(r: TecProveedorRow): string {
-    return telUrl(r.contacto_telefono || r.contacto_whatsapp);
+    // EG6 — contacto principal primero; si no hay, el teléfono propio del proveedor.
+    return telUrl(r.contacto_telefono || r.contacto_whatsapp || r.telefono || r.whatsapp);
   }
   whatsapp(r: TecProveedorRow): string {
-    return whatsappUrl(r.contacto_whatsapp || r.contacto_telefono);
+    return whatsappUrl(r.contacto_whatsapp || r.contacto_telefono || r.whatsapp || r.telefono);
   }
   correo(r: TecProveedorRow): string {
-    return correoUrl(r.contacto_correo);
+    return correoUrl(r.contacto_correo || r.correo);
   }
 
   contactar(ev: Event, url: string): void {
