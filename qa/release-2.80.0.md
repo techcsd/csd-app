@@ -19,3 +19,5 @@
 - Qué NO se probó: iPhone; escritorio; PWA instalada en `app-dev.`; actualización in-app del APK desde 2.79.0; Odoo en vivo desde la app; EG5 y EG4 en pantalla; PROD.
 - Resultado: **OK de Xaviel (2026-12-08): probó en iPhone, todo bien, autoriza pasar a prod.** Antes: EN DEV, probado por Claude en Galaxy A20.
 - Fecha: 2026-12-07
+
+**OK de Xaviel** (2026-12-08): «probé en el iphone, todo bien, pásalo a prod» y «todo eso lo puedes hacer tú» — autoriza publicar la 2.80.0 en prod.
