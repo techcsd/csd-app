@@ -17,5 +17,5 @@
   - [ ] **EG4** barra fina de navegación y medición antes/después de 5 pantallas: no medido en dispositivo.
 - Hallazgos de la prueba en el teléfono (corregidos en esta ronda): (1) «ayer» en Novedades; (2) condiciones pegadas a la etiqueta y repetidas en el detalle de cotización; (3) el botón «+ Subir cotización» quedaba tapado por el botón de Compa.
 - Qué NO se probó: iPhone; escritorio; PWA instalada en `app-dev.`; actualización in-app del APK desde 2.79.0; Odoo en vivo desde la app; EG5 y EG4 en pantalla; PROD.
-- Resultado: **EN DEV, probado parcialmente por Claude; falta la prueba de Xaviel (iPhone/PWA instalada) y su OK antes de prod**
+- Resultado: **OK de Xaviel (2026-12-08): probó en iPhone, todo bien, autoriza pasar a prod.** Antes: EN DEV, probado por Claude en Galaxy A20.
 - Fecha: 2026-12-07
