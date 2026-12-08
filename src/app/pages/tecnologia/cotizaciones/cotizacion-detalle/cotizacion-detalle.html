@@ -34,8 +34,26 @@
         </div>
       }
 
-      @if (d.notas) {
+      <!-- Número, vigencia y condiciones (EG2) -->
+      @if (d.numero || d.vigencia || d.condiciones) {
+        <div class="cotd__totales">
+          @if (d.numero) { <div class="cotd__linea"><span>{{ 'Número' | t }}</span><span>{{ d.numero }}</span></div> }
+          @if (d.vigencia) { <div class="cotd__linea"><span>{{ 'Vigencia' | t }}</span><span>{{ d.vigencia }}</span></div> }
+          @if (d.condiciones) { <div class="cotd__linea"><span>{{ 'Condiciones' | t }}</span><span>{{ d.condiciones }}</span></div> }
+        </div>
+      }
+
+      @if (d.notas && d.notas !== d.condiciones) {
         <p class="cotd__notas">{{ d.notas }}</p>
+      }
+
+      <!-- Texto leído por la IA (EG2) -->
+      @if (d.detalle_texto) {
+        <details class="cotd__texto">
+          <summary class="cotd__vinculos-h">{{ 'Texto leído por la IA' | t }}</summary>
+          <pre class="cotd__texto-pre">{{ d.detalle_texto }}</pre>
+          <button type="button" class="btn-ghost" (click)="copiarTexto(d.detalle_texto)">{{ 'Copiar' | t }}</button>
+        </details>
       }
 
       @if (d.lectura?.articulos?.length) {

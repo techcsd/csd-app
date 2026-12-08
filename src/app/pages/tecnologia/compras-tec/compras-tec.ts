@@ -10,7 +10,7 @@ import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { EmptyState } from '../../../shared/ui/empty-state/empty-state';
 import { PdfViewer } from '../../../shared/ui/pdf-viewer/pdf-viewer';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
-import { formatFechaCortaHora } from '../../../core/util/fecha';
+import { formatFechaCortaHora, formatFechaMedia } from '../../../core/util/fecha';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 
 /**
@@ -33,6 +33,7 @@ export class ComprasTecPage {
   private i18n = inject(I18nService);
 
   fmtFechaHora = formatFechaCortaHora;
+  fmtFecha = formatFechaMedia;
 
   loading = signal(true);
   lista = signal<CompraTecRow[]>([]);

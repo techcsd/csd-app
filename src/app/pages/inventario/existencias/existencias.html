@@ -16,6 +16,11 @@
         [placeholder]="'Buscar material…' | t"
       />
 
+      <!-- EG7 — leer de Odoo en vivo -->
+      <button type="button" class="btn-ghost" appTapScale [disabled]="actualizando() || !online()" (click)="actualizarExistencias()">
+        {{ (actualizando() ? 'Actualizando…' : 'Actualizar existencias') | t }}
+      </button>
+
       @if (loading()) {
         <app-skeleton [rows]="5" />
       } @else {
@@ -46,6 +51,7 @@
                       <span class="stock-row__name">{{ e.nombre }}</span>
                       <span class="stock-row__code">
                         {{ e.codigo }}
+                        @if (esDuplicado(e)) { <span class="stock-row__badge">{{ 'posible duplicado' | t }}</span> }
                         <!-- Z16 — badge de propiedad -->
                         <span class="stock-row__badge" [class.stock-row__badge--ext]="esExterno(e)">{{ propiedadLabel(e.propiedad) }}</span>
                       </span>

@@ -32,7 +32,18 @@
               @if (d.ficha.categoria) { <p class="prov__dato"><b>{{ 'Categoría' | t }}:</b> {{ d.ficha.categoria }}</p> }
               @if (d.ficha.servicio) { <p class="prov__dato"><b>{{ 'Servicio' | t }}:</b> {{ d.ficha.servicio }}</p> }
               @if (d.ficha.rnc) { <p class="prov__dato"><b>{{ 'RNC' | t }}:</b> {{ d.ficha.rnc }}</p> }
-              @if (d.ficha.direccion || d.ficha.ciudad) { <p class="prov__dato"><b>{{ 'Dirección' | t }}:</b> {{ d.ficha.direccion }} {{ d.ficha.ciudad }}</p> }
+              @if (ubicacion(d.ficha)) { <p class="prov__dato"><b>{{ 'Ubicación' | t }}:</b> {{ ubicacion(d.ficha) }}</p> }
+              @if (d.ficha.direccion) { <p class="prov__dato"><b>{{ 'Dirección' | t }}:</b> {{ d.ficha.direccion }}</p> }
+              @if (d.ficha.telefono) { <p class="prov__dato"><b>{{ 'Teléfono' | t }}:</b> {{ d.ficha.telefono }}</p> }
+              @if (d.ficha.whatsapp) { <p class="prov__dato"><b>{{ 'WhatsApp' | t }}:</b> {{ d.ficha.whatsapp }}</p> }
+              @if (d.ficha.correo) { <p class="prov__dato"><b>{{ 'Correo' | t }}:</b> {{ d.ficha.correo }}</p> }
+              @if (telProv(d.ficha) || waProv(d.ficha) || mailProv(d.ficha)) {
+                <div class="prov__acciones">
+                  @if (telProv(d.ficha); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'Llamar' | t }}</button> }
+                  @if (waProv(d.ficha); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'WhatsApp' | t }}</button> }
+                  @if (mailProv(d.ficha); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'Correo' | t }}</button> }
+                </div>
+              }
               @if (d.ficha.valoracion) { <p class="prov__dato"><b>{{ 'Valoración' | t }}:</b> {{ d.ficha.valoracion }}/5</p> }
               @if (d.ficha.estado === 'inactivo') { <p class="prov__dato">{{ 'Proveedor inactivo' | t }}</p> }
               @if (d.ficha.etiquetas.length) {
@@ -63,7 +74,7 @@
                   </div>
                   <div class="prov__acciones">
                     @if (tel(c); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'Llamar' | t }}</button> }
-                    @if (wa(c); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">WhatsApp</button> }
+                    @if (wa(c); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'WhatsApp' | t }}</button> }
                     @if (mail(c); as u) { <button type="button" class="prov__btn" (click)="abrir(u)">{{ 'Correo' | t }}</button> }
                   </div>
                 </div>

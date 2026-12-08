@@ -36,14 +36,19 @@ export class ComprasTecService {
   }
 
   async detalle(id: string): Promise<CompraTecDetalle | null> {
-    const { data, error } = await this.supabase.client
+    const COLS =
+      'id, estado, titulo, urgencia, notas, created_at, enviada_at, solicitante_id, aprobador_id, decidida_por, decidida_at, motivo_rechazo, itbis_incluido, subtotal, itbis, total';
+    // EG5 — registro_posterior/fecha_compra son columnas nuevas: si el servidor no las tiene falla y se reintenta sin ellas.
+    let res = await this.supabase.client
       .from('solicitudes_compra')
-      .select(
-        'id, estado, titulo, urgencia, notas, created_at, enviada_at, solicitante_id, aprobador_id, decidida_por, decidida_at, motivo_rechazo, itbis_incluido, subtotal, itbis, total',
-      )
+      .select(`${COLS}, registro_posterior, fecha_compra`)
       .eq('id', id)
       .eq('categoria', 'tecnologia')
       .maybeSingle();
+    if (res.error) {
+      res = await this.supabase.client.from('solicitudes_compra').select(COLS).eq('id', id).eq('categoria', 'tecnologia').maybeSingle();
+    }
+    const { data, error } = res;
     if (error || !data) return null;
 
     const [itemsRes, adjRes] = await Promise.all([

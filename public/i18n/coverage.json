@@ -1,13 +1,13 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8607,
-  "conT": 8606,
+  "literales": 8642,
+  "conT": 8641,
   "sinT": 1,
   "pantallas": 298,
   "byScreen": {
     "": {
-      "conT": 21,
+      "conT": 22,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -79,7 +79,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 259,
+      "conT": 260,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -95,7 +95,7 @@
       "ht": 100
     },
     "core/util": {
-      "conT": 162,
+      "conT": 166,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -223,7 +223,7 @@
       "ht": 100
     },
     "pages/agentes/resumen-dia": {
-      "conT": 9,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -415,7 +415,7 @@
       "ht": 100
     },
     "pages/compa": {
-      "conT": 24,
+      "conT": 27,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -655,7 +655,7 @@
       "ht": 100
     },
     "pages/inventario/existencias": {
-      "conT": 7,
+      "conT": 10,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1151,7 +1151,7 @@
       "ht": 100
     },
     "pages/tecnologia/compras-tec": {
-      "conT": 32,
+      "conT": 34,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1167,7 +1167,7 @@
       "ht": 100
     },
     "pages/tecnologia/cotizaciones/cotizacion-detalle": {
-      "conT": 14,
+      "conT": 21,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1175,7 +1175,7 @@
       "ht": 100
     },
     "pages/tecnologia/cotizaciones/cotizacion-subir": {
-      "conT": 26,
+      "conT": 31,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1207,7 +1207,7 @@
       "ht": 100
     },
     "pages/tecnologia/proveedores/proveedor-detalle": {
-      "conT": 38,
+      "conT": 41,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1855,7 +1855,7 @@
       "ht": 100
     },
     "shared/ui/articulo-picker": {
-      "conT": 11,
+      "conT": 12,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

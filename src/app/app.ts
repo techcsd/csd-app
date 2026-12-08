@@ -33,6 +33,7 @@ import { NetworkService } from './core/services/network.service';
 import { CatalogService } from './core/sync/catalog.service';
 import { NotifHealthService } from './core/services/notif-health.service';
 import { UpdateService } from './core/services/update.service';
+import { NavProgressService } from './core/services/nav-progress.service';
 import { UpdaterService } from './core/services/updater.service';
 import { SessionService } from './core/services/session.service';
 import { AutoLockService } from './core/services/auto-lock.service';
@@ -77,6 +78,8 @@ export class App {
   private network = inject(NetworkService);
   private catalog = inject(CatalogService);
   private updates = inject(UpdateService);
+  /** EG4 — barra fina de navegación lenta (ver nav-progress.service.ts). */
+  navProgress = inject(NavProgressService);
   updater = inject(UpdaterService);
   private autoLock = inject(AutoLockService);
   version = inject(VersionService);

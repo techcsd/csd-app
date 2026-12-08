@@ -27,6 +27,11 @@ export interface TecProveedorRow {
   /** Dónde coincidió la búsqueda (nombre/servicio/contacto/trabajo/cotizacion/varios). */
   coincidencia: string | null;
   puntaje: number;
+  // EG1/EG6 — datos propios del proveedor (los trae `buscar` con una 2ª consulta tolerante).
+  telefono?: string | null;
+  whatsapp?: string | null;
+  correo?: string | null;
+  ciudad?: string | null;
 }
 
 export interface TecProveedorContacto {
@@ -81,6 +86,14 @@ export interface TecProveedorFicha {
   notas: string | null;
   estado: TecProveedorEstado;
   valoracion: number | null;
+  // EG1/EG6 — opcionales: un servidor sin la ronda EG no los devuelve (se ve como antes).
+  provincia_id?: number | null;
+  municipio_id?: number | null;
+  sector_id?: number | null;
+  sector_nombre?: string | null;
+  telefono?: string | null;
+  whatsapp?: string | null;
+  correo?: string | null;
 }
 
 export interface TecProveedorDetalle {

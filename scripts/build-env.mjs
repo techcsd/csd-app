@@ -79,5 +79,8 @@ if (target === 'dev') patchDistForDev();
 // (si no, el primer arranque tras cada deploy cae en la pantalla de rescate y hay que pulsar «Reparar»).
 // Va DESPUÉS de patchDistForDev: también re-hashea lo que ese parche editó.
 execSync('node scripts/ngsw-precache-inicial.mjs', { stdio: 'inherit' });
+// EG12 — conservar los chunks de la versión publicada antes (clientes con el main viejo no caen en 404).
+// Va DESPUÉS de ngsw-precache-inicial: lo retenido NO entra a ngsw.json (el SW nuevo no lo conoce).
+execSync(`node scripts/retener-chunks-previos.mjs --env ${target}`, { stdio: 'inherit' });
 // EA — source maps ocultos: salen de dist (nunca se despliegan) y van a un bucket privado.
 execSync(`node scripts/sourcemaps.mjs retirar --env ${target} --canal ${canal}`, { stdio: 'inherit' });

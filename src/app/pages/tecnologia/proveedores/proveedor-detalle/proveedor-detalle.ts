@@ -11,6 +11,7 @@ import {
   TecProveedorContacto,
   TecProveedorDetalle,
   TecProveedorFactura,
+  TecProveedorFicha,
   TecProveedorTab,
 } from '../../../../core/models/tec-proveedor.model';
 import { correoUrl, telUrl, whatsappUrl } from '../../../../core/util/tec-proveedor.util';
@@ -100,6 +101,21 @@ export class ProveedorDetallePage {
   mail(c: TecProveedorContacto): string {
     return correoUrl(c.correo);
   }
+  // EG6 — teléfono/WhatsApp/correo del PROVEEDOR (no del contacto).
+  telProv(f: TecProveedorFicha): string {
+    return telUrl(f.telefono || f.whatsapp);
+  }
+  waProv(f: TecProveedorFicha): string {
+    return whatsappUrl(f.whatsapp || f.telefono);
+  }
+  mailProv(f: TecProveedorFicha): string {
+    return correoUrl(f.correo);
+  }
+  /** EG1 — «Sector, Municipio, Provincia» (el servidor ya guarda `ciudad` como «Municipio, Provincia»). */
+  ubicacion(f: TecProveedorFicha): string {
+    return [f.sector_nombre, f.ciudad].filter((x) => !!x).join(', ');
+  }
+
   abrir(url: string): void {
     void abrirUrlExterna(url);
   }

@@ -49,6 +49,9 @@
                 @if (r.contacto_nombre) {
                   <span class="prov__card-meta">{{ r.contacto_nombre }}</span>
                 }
+                @if (r.ciudad) {
+                  <span class="prov__card-meta">{{ r.ciudad }}</span>
+                }
                 @if (r.coincidencia && query() && r.coincidencia !== 'nombre') {
                   <span class="prov__card-chip">{{ 'Coincide en' | t }} {{ coincideEn(r.coincidencia) | t }}</span>
                 }

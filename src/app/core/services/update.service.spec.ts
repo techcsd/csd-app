@@ -24,6 +24,7 @@ describe('UpdateService.autoRepair — no destruye el outbox (DT6)', () => {
   beforeEach(() => {
     vi.useFakeTimers(); // el reload() real queda en un setTimeout que no se dispara
     sessionStorage.clear();
+    localStorage.clear();
     Object.defineProperty(navigator, 'serviceWorker', {
       configurable: true,
       value: { getRegistrations: async () => [{ unregister }] },
@@ -59,13 +60,62 @@ describe('UpdateService.autoRepair — no destruye el outbox (DT6)', () => {
     cachesDelete.mockClear();
   });
 
-  it('chunk_perdido: desregistra el SW y borra caches, sin borrar IndexedDB ni vaciar el outbox', async () => {
-    await service.autoRepair('chunk_perdido');
+  it('chunk_perdido paso 2 (dura): desregistra el SW y borra caches, sin borrar IndexedDB ni vaciar el outbox', async () => {
+    await service.autoRepair('chunk_perdido'); // paso 1 (suave)
+    sessionStorage.removeItem(UpdateService.REPARANDO_KEY);
+    await service.autoRepair('chunk_perdido'); // paso 2 (dura)
     expect(unregister).toHaveBeenCalledTimes(1);
     expect(cachesDelete).toHaveBeenCalledTimes(2);
     expect(deleteDatabase).not.toHaveBeenCalled();
     expect(dexieDelete).not.toHaveBeenCalled();
     expect(outboxClear).not.toHaveBeenCalled();
+  });
+
+  // EG12 — una sola autoridad de recarga, dos pasos, límite de 10 min.
+  it('chunk_perdido paso 1 (suave): recarga normal SIN desregistrar el SW ni borrar cachés', async () => {
+    await service.autoRepair('chunk_perdido');
+    expect(unregister).not.toHaveBeenCalled();
+    expect(cachesDelete).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(UpdateService.PASO_KEY)).toBe('1');
+  });
+
+  it('un tercer chunk_perdido en la misma sesión ya no repara (queda el rescate manual)', async () => {
+    await service.autoRepair('chunk_perdido');
+    sessionStorage.removeItem(UpdateService.REPARANDO_KEY);
+    await service.autoRepair('chunk_perdido');
+    sessionStorage.removeItem(UpdateService.REPARANDO_KEY);
+    unregister.mockClear();
+    await service.autoRepair('chunk_perdido');
+    expect(unregister).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(UpdateService.PASO_KEY)).toBe('2');
+  });
+
+  it('bandera compartida: si index.html (u otra pasada) ya está reparando, no recarga', async () => {
+    sessionStorage.setItem(UpdateService.REPARANDO_KEY, String(Date.now() + 20_000));
+    await service.autoRepair('unrecoverable');
+    expect(unregister).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(UpdateService.PASO_KEY)).toBeNull();
+    expect(service.reparandoActivo()).toBe(true);
+  });
+
+  it('máximo UNA auto-reparación cada 10 min por dispositivo (aunque sea otra sesión)', async () => {
+    await service.autoRepair('unrecoverable');
+    expect(unregister).toHaveBeenCalledTimes(1);
+    // otra sesión (sessionStorage limpio), mismo dispositivo (localStorage vive)
+    sessionStorage.clear();
+    unregister.mockClear();
+    await service.autoRepair('unrecoverable');
+    expect(unregister).not.toHaveBeenCalled();
+    // 11 min después sí se permite otra
+    vi.setSystemTime(Date.now() + 11 * 60_000);
+    await service.autoRepair('unrecoverable');
+    expect(unregister).toHaveBeenCalledTimes(1);
+  });
+
+  it('anota por qué recarga (telemetría de arranque)', async () => {
+    await service.autoRepair('chunk_perdido');
+    const raw = JSON.parse(localStorage.getItem(UpdateService.RELOAD_REASON_KEY) ?? '{}');
+    expect(raw.motivo).toBe('chunk_perdido');
   });
 
   it('"Reparar la app" manual tampoco toca IndexedDB', async () => {

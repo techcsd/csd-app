@@ -79,13 +79,19 @@ export class CotizacionesService {
   }
 
   async detalle(id: string): Promise<CotizacionDetalle | null> {
-    const { data, error } = await this.supabase.client
+    const COLS =
+      'id, titulo, proveedor, fecha, moneda, subtotal, itbis, total, estado, archivo_path, archivo_nombre, lectura, lectura_costo_usd, notas, creado_por, created_at';
+    // EG2/EG3 — columnas nuevas (texto leído, número, vigencia, condiciones, proveedor_id). Si el
+    // servidor aún no las tiene la consulta falla: se reintenta con las de siempre (se ve como hoy).
+    let res = await this.supabase.client
       .from('tec_cotizaciones')
-      .select(
-        'id, titulo, proveedor, fecha, moneda, subtotal, itbis, total, estado, archivo_path, archivo_nombre, lectura, lectura_costo_usd, notas, creado_por, created_at',
-      )
+      .select(`${COLS}, proveedor_id, numero, vigencia, condiciones, detalle_texto`)
       .eq('id', id)
       .maybeSingle();
+    if (res.error) {
+      res = await this.supabase.client.from('tec_cotizaciones').select(COLS).eq('id', id).maybeSingle();
+    }
+    const { data, error } = res;
     if (error || !data) return null;
 
     const [comprasRes, equiposRes] = await Promise.all([
@@ -195,8 +201,14 @@ export class CotizacionesService {
     lectura_costo_usd: number | null;
     archivo: { blob: Blob; nombre: string } | null;
     compraId: string | null;
+    // EG2/EG3 — opcionales; solo viajan si el servidor ya tiene la firma nueva.
+    proveedorId?: string | null;
+    detalleTexto?: string | null;
+    numero?: string | null;
+    vigencia?: string | null;
+    condiciones?: string | null;
   }): Promise<string> {
-    const { data: id, error } = await this.supabase.client.rpc('cotizacion_crear', {
+    const base = {
       p_titulo: payload.titulo,
       p_proveedor: payload.proveedor,
       p_fecha: payload.fecha,
@@ -209,7 +221,22 @@ export class CotizacionesService {
       p_lectura: payload.lectura,
       p_lectura_costo_usd: payload.lectura_costo_usd,
       p_notas: payload.notas,
-    });
+    };
+    const nuevos = {
+      p_proveedor_id: payload.proveedorId ?? null,
+      p_detalle_texto: payload.detalleTexto ?? null,
+      p_numero: payload.numero ?? null,
+      p_vigencia: payload.vigencia ?? null,
+      p_condiciones: payload.condiciones ?? null,
+    };
+    const traeNuevos = Object.values(nuevos).some((v) => v !== null);
+    let res = await this.supabase.client.rpc('cotizacion_crear', traeNuevos ? { ...base, ...nuevos } : base);
+    // Compatibilidad: un servidor sin la ronda EG no conoce los parámetros nuevos (PGRST202) →
+    // se reintenta con la firma de siempre (se pierde solo lo nuevo; el servidor empareja por nombre).
+    if (res.error && traeNuevos && /PGRST202|Could not find the function/i.test(`${res.error.code ?? ''} ${res.error.message}`)) {
+      res = await this.supabase.client.rpc('cotizacion_crear', base);
+    }
+    const { data: id, error } = res;
     if (error) throw new Error(error.message);
     const cotizacionId = id as string;
 

@@ -25,6 +25,10 @@
       {{ 'El almacenamiento de tu teléfono falló. Los envíos sin internet no se guardarán. Cierra Safari por completo y vuelve a abrir la app, o reinstálala.' | t }}
     </div>
   }
+  <!-- EG4 — barra de navegación lenta (aparece pasados 150 ms) -->
+  @if (navProgress.activa()) {
+    <div class="nav-progress" role="progressbar" [attr.aria-label]="'Cargando' | t"></div>
+  }
   <app-toast-host />
   <app-celebracion />
   <app-momento />

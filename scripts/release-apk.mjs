@@ -44,14 +44,18 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-04';
+const RELEASED_AT = '2026-12-07';
 
-const TITULO = 'Compartir PDF de la requisición, faltante a compra explícito y dotación con talla y cantidad';
+const TITULO = 'Arranque más estable, Resumen del día legible y preguntas a tus agentes, cotizaciones con texto leído por la IA';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Requisiciones', d: 'Botón «Compartir PDF» en el detalle de la requisición: hoja con renglones, despachado, pendiente y líneas de firma.' },
-  { t: 'mejora', m: 'Requisiciones', d: 'Al aprobar, una casilla «Enviar a compra lo que no alcance en el almacén» y un resumen exacto antes de confirmar: se despacha, a compra y queda pendiente.' },
-  { t: 'mejora', m: 'Requisiciones', d: 'Un renglón sin artículo del catálogo no se puede despachar del almacén: la app pide mapearlo o marcarlo como «Comprar».' },
-  { t: 'nuevo', m: 'RRHH', d: 'Dotación: al asignar un artículo puedes indicar cantidad y talla, y se ven en la lista de lo asignado al empleado.' },
+  { t: 'arreglo', m: 'Arranque', d: 'La app instalada (PWA) ya no se queda en blanco ni se recarga sola al abrir tras una actualización: una sola recarga a la vez, pantalla de carga visible y rescate con «Reintentar» primero.' },
+  { t: 'mejora', m: 'Resumen del día', d: 'Resumen por grupos (requisiciones, conduces, Odoo, bajo mínimo) con repetidos agrupados, tiempos en días, botón «Ir» y «Ocultar resumen» que se recuerda.' },
+  { t: 'nuevo', m: 'Resumen del día', d: 'Botón «Preguntar a mis agentes»: abre Compa sabiendo desde dónde preguntas, con tres preguntas rápidas.' },
+  { t: 'mejora', m: 'Cotizaciones', d: 'Al subir una cotización la IA llena también título, número, vigencia, condiciones y subtotal, guarda el texto que leyó y empareja el proveedor existente.' },
+  { t: 'arreglo', m: 'Cotizaciones', d: 'La fecha de una cotización ya no sale un día antes.' },
+  { t: 'mejora', m: 'Proveedores', d: 'Se ven la ubicación (sector, municipio, provincia) y el teléfono, WhatsApp y correo del proveedor, con botones para llamar.' },
+  { t: 'mejora', m: 'Inventario', d: 'Existencias: botón «Actualizar existencias» (lee Odoo en vivo), artículos sin existencia al final y marca de «posible duplicado».' },
+  { t: 'mejora', m: 'General', d: 'Barra de progreso al cambiar de módulo cuando la carga tarda, y menos consultas repetidas de avisos.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

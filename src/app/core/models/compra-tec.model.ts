@@ -44,6 +44,9 @@ export interface CompraTecRow {
   itbis: number | null;
   /** Total calculado y guardado server-side; autoritativo cuando no es null. */
   total: number | null;
+  /** EG5 — compra registrada DESPUÉS de comprar (solo la web la registra). Ausente en servidores sin la ronda EG. */
+  registro_posterior?: boolean | null;
+  fecha_compra?: string | null;
 }
 
 export interface CompraTecDetalle extends CompraTecRow {

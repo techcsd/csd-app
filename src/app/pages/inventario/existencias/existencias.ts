@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { CollapsibleSelect } from '../../../shared/ui/collapsible-select/collapsible-select';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { ToastService } from '../../../core/services/toast.service';
+import { NetworkService } from '../../../core/services/network.service';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { Bodega, CategoriaInv, Existencia, esArticuloExterno, propiedadLabel } from '../../../core/models/inventario.model';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -21,6 +23,11 @@ interface GrupoExistencia {
 
 const SIN_CATEGORIA_KEY = 'sin';
 
+/** EG7 — los que tienen existencia primero; los de 0 al final; luego por nombre. */
+function porExistenciaYNombre(a: Existencia, b: Existencia): number {
+  return Number(a.cantidad <= 0) - Number(b.cantidad <= 0) || a.nombre.localeCompare(b.nombre);
+}
+
 /** Consult stock for a bodega, grouped by category (Z18) with tolerant search. */
 @Component({
   selector: 'app-existencias',
@@ -35,6 +42,8 @@ export class ExistenciasPage {
   private location = inject(Location);
   private router = inject(Router);
   private i18n = inject(I18nService);
+  private toast = inject(ToastService);
+  private network = inject(NetworkService);
 
   readonly propiedadLabel = propiedadLabel; // Z16
   esExterno(e: Existencia): boolean {
@@ -81,12 +90,12 @@ export class ExistenciasPage {
     for (const c of cats) {
       const items = porCat.get(String(c.id));
       if (!items?.length) continue;
-      items.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      items.sort(porExistenciaYNombre);
       out.push({ key: String(c.id), nombre: c.nombre, destacada: c.destacada, items, total: items.length });
     }
     const sin = porCat.get(SIN_CATEGORIA_KEY);
     if (sin?.length) {
-      sin.sort((a, b) => a.nombre.localeCompare(b.nombre));
+      sin.sort(porExistenciaYNombre);
       out.push({ key: SIN_CATEGORIA_KEY, nombre: this.i18n.t('Sin categoría'), destacada: false, items: sin, total: sin.length });
     }
     return out;
@@ -116,6 +125,32 @@ export class ExistenciasPage {
     this.bodegaId.set(id);
     this.colapsadas.set(new Set());
     await this.loadStock();
+  }
+
+  online = this.network.online;
+  actualizando = signal(false);
+
+  /** EG7 — ¿posible duplicado de Odoo? (nombre con «(copia)»). */
+  esDuplicado(e: Existencia): boolean {
+    return /\(copia\)/i.test(e.nombre);
+  }
+
+  /** EG7 — lee de Odoo en vivo las cantidades de este almacén y recarga la lista. */
+  async actualizarExistencias(): Promise<void> {
+    const id = this.bodegaId();
+    if (!id || this.actualizando()) return;
+    this.actualizando.set(true);
+    try {
+      const r = await this.inventario.refrescarExistencias(id, this.existencias().map((e) => e.articulo_id));
+      if (r.odoo) {
+        await this.loadStock();
+        this.toast.success(this.i18n.t('Existencias actualizadas desde Odoo.'));
+      } else {
+        this.toast.show(this.i18n.t('No se pudo confirmar con Odoo; se muestra la última lectura.'), 'info', 3500);
+      }
+    } finally {
+      this.actualizando.set(false);
+    }
   }
 
   private async loadStock(): Promise<void> {
