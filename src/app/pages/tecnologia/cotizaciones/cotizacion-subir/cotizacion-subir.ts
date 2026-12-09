@@ -12,6 +12,14 @@ import { I18nService } from '../../../../core/i18n/i18n.service';
 import { CompraTecSelector } from '../../../../core/models/cotizacion.model';
 import { TranslatePipe } from '../../../../core/i18n/translate.pipe';
 import { MOTION_DIRECTIVES } from '../../../../shared/motion';
+import { abrirUrlExterna } from '../../../../core/utils/abrir-url.util';
+import { environment } from '../../../../../environments/environment';
+
+/** EH10 — si la IA no responde en este tiempo, se pasa a «llénalo a mano». */
+const TOPE_LECTURA_S = 40;
+
+/** EH11 — qué se ve en el campo Proveedor: la lista, la pregunta explícita (nombre leído sin coincidencia) o el texto libre. */
+type ProveedorModo = 'lista' | 'pregunta' | 'libre';
 
 /**
  * CZ1/CZ6 — Subir una cotización (foto o PDF), con lectura automática por IA
@@ -40,6 +48,14 @@ export class CotizacionSubirPage {
   leido = signal(false);
   leidoFallo = signal(false);
   guardando = signal(false);
+  /** EH10 — segundos transcurridos mientras la IA lee. */
+  segundosLeyendo = signal(0);
+  private lecturaSeq = 0;
+  private lecturaTimer: ReturnType<typeof setInterval> | null = null;
+  /** EH11 — ver ProveedorModo. */
+  proveedorModo = signal<ProveedorModo>('lista');
+  /** Valor del <select>: id del directorio, '__otro' (texto libre) o '' (sin elegir). */
+  valorProveedor = computed(() => this.proveedorId() ?? (this.proveedorModo() === 'libre' ? '__otro' : ''));
 
   // ── Revisión / formulario (prellenado por la lectura, siempre editable) ──
   titulo = signal('');
@@ -82,11 +98,33 @@ export class CotizacionSubirPage {
     }
   }
 
-  /** EG3 — elegir un proveedor existente (o «Otro» = null). */
-  elegirProveedor(id: string | null): void {
-    this.proveedorId.set(id);
-    const p = this.proveedores().find((x) => x.id === id);
-    if (p) this.proveedor.set(p.nombre);
+  /** EH11 — el <select> de proveedores: uno del directorio, «Otro proveedor…» (texto libre) o sin elegir. */
+  alElegirProveedor(valor: string): void {
+    if (valor === '__otro') {
+      this.proveedorId.set(null);
+      this.proveedorModo.set('libre');
+      return;
+    }
+    const p = this.proveedores().find((x) => x.id === valor);
+    this.proveedorId.set(p?.id ?? null);
+    this.proveedor.set(p?.nombre ?? '');
+    this.proveedorModo.set('lista');
+  }
+
+  /** EH11 — pregunta explícita, opción 1: en la app no se crean proveedores → se abre la web y la cotización queda «sin registrar». */
+  crearProveedorEnWeb(): void {
+    this.proveedorModo.set('libre');
+    void abrirUrlExterna(`${environment.webUrl}/tecnologia/proveedores`);
+  }
+  /** EH11 — pregunta explícita, opción 2. */
+  elegirOtroDeLaLista(): void {
+    this.proveedor.set('');
+    this.proveedorId.set(null);
+    this.proveedorModo.set('lista');
+  }
+  /** EH11 — pregunta explícita, opción 3. */
+  escribirNombreLibre(): void {
+    this.proveedorModo.set('libre');
   }
 
   private async cargarCompras(): Promise<void> {
@@ -112,18 +150,43 @@ export class CotizacionSubirPage {
     await this.leer(doc);
   }
 
+  /** EH10 — «Cancelar y llenar a mano»: se descarta lo que llegue después. */
+  cancelarLectura(): void {
+    this.lecturaSeq++;
+    this.pararReloj();
+    this.leyendo.set(false);
+    this.leidoFallo.set(true);
+    if (!this.titulo().trim()) this.titulo.set(this.archivo()?.nombre ?? '');
+  }
+
+  private pararReloj(): void {
+    if (this.lecturaTimer) clearInterval(this.lecturaTimer);
+    this.lecturaTimer = null;
+  }
+
   private async leer(doc: CapturedDoc): Promise<void> {
     if (!(await this.iaGate.pedir())) return; // CI10 — consentimiento de IA
+    const seq = ++this.lecturaSeq;
     this.leyendo.set(true);
     this.leidoFallo.set(false);
+    this.segundosLeyendo.set(0);
+    this.pararReloj();
+    this.lecturaTimer = setInterval(() => {
+      this.segundosLeyendo.update((n) => n + 1);
+      if (this.segundosLeyendo() >= TOPE_LECTURA_S && seq === this.lecturaSeq) this.cancelarLectura(); // EH10 — a los 40 s: a mano
+    }, 1000);
     try {
       const mime = doc.esImagen ? 'image/jpeg' : 'application/pdf';
       const res = await this.service.leerCotizacion(doc.blob, mime);
+      if (seq !== this.lecturaSeq) return; // cancelada o vencida
       if (res.ok && res.lectura) {
         const l = res.lectura;
         this.proveedor.set(l.proveedor ?? '');
         // EG3 — si el nombre leído empareja con UN proveedor existente, queda elegido.
-        this.proveedorId.set(emparejarProveedor(l.proveedor, this.proveedores())?.id ?? null);
+        const coincide = emparejarProveedor(l.proveedor, this.proveedores());
+        this.proveedorId.set(coincide?.id ?? null);
+        // EH11 — nombre leído SIN coincidencia: pregunta explícita (no se da por sentado que hay que crearlo).
+        this.proveedorModo.set(coincide || !(l.proveedor ?? '').trim() ? 'lista' : 'pregunta');
         this.fecha.set(l.fecha ?? '');
         if (l.moneda === 'USD' || l.moneda === 'DOP') this.moneda.set(l.moneda);
         this.itbis.set(l.itbis ?? null);
@@ -145,11 +208,27 @@ export class CotizacionSubirPage {
         if (!this.titulo().trim()) this.titulo.set(doc.nombre);
       }
     } finally {
-      this.leyendo.set(false);
+      if (seq === this.lecturaSeq) {
+        this.pararReloj();
+        this.leyendo.set(false);
+      }
     }
   }
 
   async guardar(): Promise<void> {
+    // EH11 — no se guarda sin resolver el proveedor.
+    if (this.proveedorModo() === 'pregunta') {
+      this.toast.error(this.i18n.t('Elige qué hacer con el proveedor que leyó la IA.'));
+      return;
+    }
+    if (this.proveedorModo() === 'lista' && !this.proveedorId() && this.proveedores().length) {
+      this.toast.error(this.i18n.t('Elige un proveedor de la lista o «Otro proveedor…».'));
+      return;
+    }
+    if (this.proveedorModo() === 'libre' && !this.proveedorId() && !this.proveedor().trim()) {
+      this.toast.error(this.i18n.t('Escribe el nombre del proveedor.'));
+      return;
+    }
     const t = this.titulo().trim() || this.proveedor().trim();
     if (!t) {
       this.toast.error(this.i18n.t('Escribe al menos el proveedor o un título.'));

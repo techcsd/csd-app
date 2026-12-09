@@ -34,6 +34,11 @@ export class AdminReportesPage {
   adjuntos = signal<ReporteAdjunto[]>([]);
   cargandoAdjuntos = signal(false);
 
+  /** EH7a — asunto del reporte original de un duplicado (si no está en la lista cargada, un texto genérico). */
+  asuntoDe(id: string): string {
+    return this.reportes().find((x) => x.id === id)?.asunto ?? this.i18n.t('otro reporte');
+  }
+
   constructor() {
     void this.load();
   }

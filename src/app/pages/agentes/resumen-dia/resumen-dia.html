@@ -1,4 +1,4 @@
-<div class="screen agentes">
+<div class="screen agentes resumen-dia">
   <header class="agentes__header">
     <button type="button" class="agentes__back" (click)="back()" aria-label="Atrás">←</button>
     <h1 class="agentes__title">{{ 'Resumen del día' | t }}</h1>
@@ -9,22 +9,46 @@
       <p class="agentes__offline">{{ 'Sin conexión — mostrando lo último que se vio.' | t }}</p>
     }
 
-    <!-- EG9/EG11 — acciones del resumen -->
-    @if (!loading() && !error()) {
-      <div class="agentes__fila">
-        <button type="button" class="btn-ghost" (click)="alternarOculto()">{{ (oculto() ? 'Mostrar resumen' : 'Ocultar resumen') | t }}</button>
-        @if (online) {
-          <button type="button" class="btn-cta" (click)="preguntarAgentes()">{{ 'Preguntar a mis agentes' | t }}</button>
-        }
-      </div>
-    }
-
     @if (loading()) {
       <app-skeleton [rows]="5" />
     } @else if (error()) {
       <app-empty-state [title]="'No se pudo cargar el resumen.' | t" />
       <button type="button" class="btn-ghost" (click)="load()">{{ 'Reintentar' | t }}</button>
     } @else {
+      <!-- EH8 — contadores -->
+      <section class="resumen-dia__contadores" aria-label="Resumen en números">
+        <div class="resumen-dia__contador resumen-dia__contador--danger">
+          <span class="resumen-dia__num">{{ urgentesTotal() }}</span>
+          <span class="resumen-dia__etq">{{ 'Urgentes' | t }}</span>
+        </div>
+        <div class="resumen-dia__contador">
+          <span class="resumen-dia__num">{{ paraRevisar() }}</span>
+          <span class="resumen-dia__etq">{{ 'Para revisar' | t }}</span>
+        </div>
+        <div class="resumen-dia__contador">
+          <span class="resumen-dia__num">{{ nuevosHoy() }}</span>
+          <span class="resumen-dia__etq">{{ 'Nuevos hoy' | t }}</span>
+        </div>
+        <div class="resumen-dia__contador">
+          <span class="resumen-dia__num">{{ borradores().length }}</span>
+          <span class="resumen-dia__etq">{{ 'Borradores' | t }}</span>
+        </div>
+      </section>
+
+      <!-- EH5 — los agentes trabajan en el servidor -->
+      <p class="resumen-dia__nota">
+        {{ 'Los agentes revisan en el servidor, aunque cierres la app.' | t }}
+        @if (ultimaRevision(); as ur) { {{ 'Última revisión' | t }} {{ relativo(ur) }} }
+      </p>
+
+      <!-- EG9/EG11/EH4 — acciones del resumen -->
+      <div class="resumen-dia__acciones">
+        <button type="button" class="btn-ghost" (click)="alternarOculto()">{{ (oculto() ? 'Mostrar resumen' : 'Ocultar resumen') | t }}</button>
+        @if (online) {
+          <button type="button" class="btn-cta" (click)="preguntarAgentes()">{{ 'Preguntar a mis agentes' | t }}</button>
+        }
+      </div>
+
       <!-- Agentes de Flota + Inventario -->
       <section class="agentes__sec">
         @for (a of delAmbito(); track a.id) {
@@ -42,34 +66,45 @@
       @if (oculto()) {
         <p class="agentes__fila-resumen">{{ 'Resumen oculto.' | t }} ({{ hallazgosAmbito().length }} {{ 'hallazgos' | t }}, {{ urgentesTotal() }} {{ 'urgentes' | t }})</p>
       } @else {
-      <!-- Hallazgos abiertos, agrupados (EG9) -->
+      <!-- Hallazgos abiertos, agrupados (EG9/EH8/EH15) -->
       <section class="agentes__sec">
         <h2 class="agentes__h2">{{ 'Lo que encontré hoy' | t }} ({{ hallazgosAmbito().length }})</h2>
         @for (g of grupos(); track g.clave) {
-          <h3 class="agentes__h2">
-            {{ g.titulo | t }} ({{ g.total }})
-            @if (g.urgentes) { <app-estado-chip [label]="g.urgentes + ' ' + ('urgentes' | t)" tono="danger" /> }
-          </h3>
-          @for (it of g.items; track it.titulo) {
-            <div class="agentes__hallazgo">
-              <app-estado-chip [label]="it.severidad" [tono]="tono(it.severidad)" />
-              <span class="agentes__hallazgo-titulo">{{ it.titulo }}</span>
-              @if (it.detalle) { <span class="agentes__fila-resumen">{{ it.detalle }}</span> }
-              @if (it.cantidad > 1) {
-                <button type="button" class="btn-ghost" (click)="alternarExpandido(g, it)">
-                  {{ (expandido(g, it) ? 'Ocultar la lista' : 'Ver los') | t }} @if (!expandido(g, it)) { {{ it.cantidad }} }
-                </button>
-                @if (expandido(g, it)) {
-                  @for (m of it.miembros; track m.id) {
-                    <span class="agentes__fila-resumen">{{ m.titulo }}</span>
-                  }
-                }
+          <article class="resumen-dia__grupo">
+            <header class="resumen-dia__grupo-cab">
+              <h3 class="resumen-dia__grupo-titulo">{{ g.titulo | t }}</h3>
+              @if (g.urgentes) { <app-estado-chip [label]="g.urgentes + ' ' + ('urgentes' | t)" tono="danger" /> }
+              <span class="resumen-dia__grupo-total">{{ g.total }}</span>
+            </header>
+            <ul class="resumen-dia__filas">
+              @for (it of g.items; track it.titulo) {
+                <li class="resumen-dia__fila">
+                  <span class="resumen-dia__punto" [class]="'resumen-dia__punto--' + it.severidad" aria-hidden="true"></span>
+                  <div class="resumen-dia__fila-txt">
+                    <span class="resumen-dia__fila-titulo">{{ it.titulo }}</span>
+                    @if (it.detalle) { <span class="resumen-dia__fila-detalle">{{ it.detalle }}</span> }
+                    @if (it.cantidad > 1 && expandido(g, it)) {
+                      <ul class="resumen-dia__miembros">
+                        @for (m of it.miembros; track m.id) {
+                          <li>{{ m.titulo }}</li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                  <div class="resumen-dia__fila-acc">
+                    @if (it.cantidad > 1) {
+                      <button type="button" class="resumen-dia__btn" (click)="alternarExpandido(g, it)">
+                        {{ (expandido(g, it) ? 'Ocultar la lista' : 'Ver los') | t }} @if (!expandido(g, it)) { {{ it.cantidad }} }
+                      </button>
+                    }
+                    @if (tieneIr(it.ruta)) {
+                      <button type="button" class="resumen-dia__btn resumen-dia__btn--ir" (click)="ir(it.ruta)">{{ 'Ir' | t }}</button>
+                    }
+                  </div>
+                </li>
               }
-              @if (tieneIr(it.ruta)) {
-                <button type="button" class="btn-ghost" (click)="ir(it.ruta)">{{ 'Ir' | t }}</button>
-              }
-            </div>
-          }
+            </ul>
+          </article>
         } @empty {
           <p class="agentes__fila-resumen">{{ 'Sin hallazgos abiertos.' | t }}</p>
         }

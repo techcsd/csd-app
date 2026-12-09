@@ -11,6 +11,7 @@ import { NetworkService } from '../../../core/services/network.service';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { Bodega, CategoriaInv, Existencia, esArticuloExterno, propiedadLabel } from '../../../core/models/inventario.model';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
+import { otroConExistencia, OtroConExistencia } from '../../../core/util/duplicados-existencia.util';
 
 /** Z18 — un grupo de existencias por categoría (sección colapsable). */
 interface GrupoExistencia {
@@ -129,6 +130,24 @@ export class ExistenciasPage {
 
   online = this.network.online;
   actualizando = signal(false);
+  /** EH6 — hora de la última lectura EN VIVO de Odoo hecha desde esta pantalla (null = solo la copia guardada). */
+  ultimaLecturaOdoo = signal<string | null>(null);
+
+  /** EH6 — «hay N en <otro código>»: mismo nombre con otro código que sí tiene existencia (solo para los que están en 0). */
+  private gemelos = computed(() => {
+    const todos = this.existencias();
+    const q = (id: string) => todos.find((x) => x.articulo_id === id)?.cantidad ?? 0;
+    const mapa = new Map<string, OtroConExistencia>();
+    for (const e of todos) {
+      if (e.cantidad > 0) continue;
+      const o = otroConExistencia({ id: e.articulo_id, nombre: e.nombre, codigo: e.codigo }, todos.map((x) => ({ id: x.articulo_id, nombre: x.nombre, codigo: x.codigo })), q);
+      if (o) mapa.set(e.articulo_id, o);
+    }
+    return mapa;
+  });
+  hayEnOtro(e: Existencia): OtroConExistencia | null {
+    return this.gemelos().get(e.articulo_id) ?? null;
+  }
 
   /** EG7 — ¿posible duplicado de Odoo? (nombre con «(copia)»). */
   esDuplicado(e: Existencia): boolean {
@@ -144,6 +163,7 @@ export class ExistenciasPage {
       const r = await this.inventario.refrescarExistencias(id, this.existencias().map((e) => e.articulo_id));
       if (r.odoo) {
         await this.loadStock();
+        this.ultimaLecturaOdoo.set(new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
         this.toast.success(this.i18n.t('Existencias actualizadas desde Odoo.'));
       } else {
         this.toast.show(this.i18n.t('No se pudo confirmar con Odoo; se muestra la última lectura.'), 'info', 3500);

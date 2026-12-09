@@ -4,6 +4,7 @@ import { CatalogService } from '../sync/catalog.service';
 import { throwSyncError, SyncService } from '../sync/sync.service';
 import { ArticuloAlias, ArticuloBusqueda, ArticuloCat, Bodega, BodegaAdmin, BodegaUbicacion, CategoriaInv, CompraFerreteriaCaptura, ConteoHistorial, Existencia, Ferreteria, MaterialNoCatalogado } from '../models/inventario.model';
 import { Conduce } from '../models/transporte.model';
+import { refrescarOdooAntesDeValidar } from '../util/odoo-refresco.util';
 
 const CAT_BODEGAS = 'bodegas';
 // DT-T1 — mapa bodega_id → fuente_odoo (RPC sgc.bodegas_fuente_stock). Cacheado offline.
@@ -1620,6 +1621,7 @@ export class InventarioService {
     });
 
     this.sync.register('inv_salida', async (payload, photoPaths) => {
+      await refrescarOdooAntesDeValidar(this.supabase.client, payload['bodega_id'], payload['items']); // EH6
       const { error } = await this.supabase.client.rpc('registrar_salida_app', {
         p_id: payload['id'],
         p_bodega_id: payload['bodega_id'],

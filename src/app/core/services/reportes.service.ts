@@ -14,6 +14,25 @@ export interface ReporteCaptura {
   fotos?: Blob[];
 }
 
+/** EH7a — un reporte propio, tal como lo ve su autor. */
+export interface MiReporte {
+  id: string;
+  tipo: ReporteTipo | string;
+  asunto: string;
+  descripcion: string;
+  estado: string;
+  respuesta_admin: string | null;
+  created_at: string;
+  asignado_a: string | null;
+  editado_en?: string | null;
+  duplicado_de?: string | null;
+}
+
+/** EH7a — ¿el autor todavía puede editarlo? (abierto y nadie lo tomó; el servidor lo vuelve a validar). */
+export function puedeEditarReporte(r: Pick<MiReporte, 'estado' | 'asignado_a'>): boolean {
+  return r.estado === 'abierto' && !r.asignado_a;
+}
+
 /**
  * App feedback write path (pilot users report a problem / suggestion / question).
  * Mirrors MantenimientosService: the report is enqueued in the offline outbox and
@@ -50,6 +69,30 @@ export class ReportesService {
       fotos,
       resumen: { tipo: input.tipo, asunto },
     });
+  }
+
+  /**
+   * EH7a — «Mis reportes»: los reportes que envié, con lo necesario para saber si aún se pueden editar
+   * (abierto y sin asignar). Columnas nuevas tolerantes: sin `editado_en`/`duplicado_de` en el servidor se vuelve a pedir sin ellas.
+   */
+  async misReportes(usuarioId: string): Promise<MiReporte[]> {
+    const base = 'id, tipo, asunto, descripcion, estado, respuesta_admin, created_at, asignado_a';
+    const pedir = (cols: string) =>
+      this.supabase.client.from('reportes_usuario').select(cols).eq('usuario_id', usuarioId).order('created_at', { ascending: false }).limit(50);
+    let r = await pedir(`${base}, editado_en, duplicado_de`);
+    if (r.error) r = await pedir(base);
+    if (r.error) throw new Error(r.error.message);
+    return (r.data as unknown as MiReporte[]) ?? [];
+  }
+
+  /** EH7a — edita asunto y descripción de un reporte propio (RPC `reporte_usuario_editar`; el servidor valida abierto + sin tomar). */
+  async editarReporte(id: string, asunto: string, descripcion: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('reporte_usuario_editar', {
+      p_id: id,
+      p_asunto: asunto.trim(),
+      p_descripcion: descripcion.trim(),
+    });
+    if (error) throw new Error(error.message);
   }
 
   private registerHandler(): void {

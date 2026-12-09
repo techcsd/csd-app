@@ -1,0 +1,90 @@
+// EH7a — «Mis reportes»: solo tokens v2.
+.mis-reportes {
+  background: var(--bg);
+}
+.mis-reportes__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.mis-reportes__back {
+  background: none;
+  border: 0;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text);
+  padding: var(--space-1) var(--space-2);
+  cursor: pointer;
+}
+.mis-reportes__title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.mis-reportes__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.mis-reportes__cab {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.mis-reportes__asunto {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+.mis-reportes__estado {
+  flex: none;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-weight: 700;
+}
+.mis-reportes__estado--ok {
+  background: var(--success-bg);
+  color: var(--success);
+}
+.mis-reportes__meta {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.mis-reportes__desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.mis-reportes__resp {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.mis-reportes__lbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.mis-reportes__acciones {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+.mis-reportes__nuevo {
+  margin-top: var(--space-2);
+}

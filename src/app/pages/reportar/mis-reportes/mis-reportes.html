@@ -1,0 +1,49 @@
+<div class="screen mis-reportes">
+  <header class="mis-reportes__header">
+    <button type="button" class="mis-reportes__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="mis-reportes__title">{{ 'Mis reportes' | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    @if (loading()) {
+      <app-skeleton [rows]="4" />
+    } @else if (error()) {
+      <app-empty-state [title]="'No se pudieron cargar tus reportes.' | t" />
+      <button type="button" class="btn-ghost" (click)="cargar()">{{ 'Reintentar' | t }}</button>
+    } @else {
+      @for (r of lista(); track r.id) {
+        <article class="mis-reportes__card">
+          @if (editandoId() === r.id) {
+            <!-- Edición: solo asunto y descripción -->
+            <label class="mis-reportes__lbl">{{ 'Título' | t }}</label>
+            <input class="field" type="text" maxlength="120" [ngModel]="asunto()" (ngModelChange)="asunto.set($event)" />
+            <label class="mis-reportes__lbl">{{ 'Descripción' | t }}</label>
+            <textarea class="field" rows="5" [ngModel]="descripcion()" (ngModelChange)="descripcion.set($event)"></textarea>
+            <div class="mis-reportes__acciones">
+              <button type="button" class="btn-ghost" [disabled]="guardando()" (click)="cancelar()">{{ 'Cancelar' | t }}</button>
+              <button type="button" class="btn-cta" [disabled]="guardando() || !online()" (click)="guardar(r)">
+                {{ (guardando() ? 'Guardando…' : 'Guardar cambios') | t }}
+              </button>
+            </div>
+          } @else {
+            <header class="mis-reportes__cab">
+              <h2 class="mis-reportes__asunto">{{ r.asunto }}</h2>
+              <span class="mis-reportes__estado" [class.mis-reportes__estado--ok]="r.estado === 'resuelto'">{{ etiquetaEstado(r) }}</span>
+            </header>
+            <p class="mis-reportes__meta">{{ fmtFecha(r.created_at) }}@if (r.editado_en) { · {{ 'editado' | t }} }</p>
+            <p class="mis-reportes__desc">{{ r.descripcion }}</p>
+            @if (r.respuesta_admin) {
+              <p class="mis-reportes__resp"><b>{{ 'Respuesta:' | t }}</b> {{ r.respuesta_admin }}</p>
+            }
+            @if (puedeEditar(r)) {
+              <button type="button" class="btn-ghost" (click)="editar(r)">{{ 'Editar' | t }}</button>
+            }
+          }
+        </article>
+      } @empty {
+        <app-empty-state [title]="'Aún no has enviado reportes.' | t" />
+      }
+      <button type="button" class="btn-cta mis-reportes__nuevo" (click)="nuevo()">{{ 'Reportar un problema' | t }}</button>
+    }
+  </div>
+</div>

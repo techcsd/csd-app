@@ -80,6 +80,13 @@ export class CompaPage {
     const m = texto.match(CompaPage.PDF_RE);
     return m ? m[0] : null;
   }
+  /** EH4 — acciones preparadas por Compa (`proponer_*`): el asistente deja un enlace /borrador/:id; se pinta como tarjeta con «Revisar». */
+  borradorDe(texto: string): string | null {
+    return /\/borrador\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(texto)?.[1] ?? null;
+  }
+  revisarBorrador(id: string): void {
+    void this.router.navigate(['/borrador', id]);
+  }
   abrirPdf(url: string): void {
     this.pdfVisor.set({ url, nombre: 'Reporte' });
   }
