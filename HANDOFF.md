@@ -1,8 +1,8 @@
 # HANDOFF — CSD App
 
-## 9-dic-2026 — PROMPT-169 (EH1–EH15, parte de la app) — v2.81.0 **EN CÓDIGO (rama `feature/eh-ronda-08122026`, worktree `csd-app-eh`), SIN COMMIT, NADA EN DEV NI EN PROD**
+## 9-dic-2026 — PROMPT-169 (EH1–EH15, parte de la app) — v2.81.1 **EN DEV (PR #214 mergeado + hotfix 2.81.1), NADA EN PROD**
 
-**En dev / En prod:** **En dev:** nada todavía (sin commit/push/PR; pendiente de que Xaviel lo autorice). **En prod:** 2.80.0 (sin cambios). Base: `origin/main` `e80ac4f`. SGC (168) ya está en `dev` 1.244.x: contratos leídos de su HANDOFF.
+**En dev / En prod:** **En dev:** 2.81.1 publicada (APK dev en el bucket + PWA `app-dev.`; instalada y probada en un Galaxy A20, ver `qa/release-2.81.0.md`). **En prod:** 2.80.0 (sin cambios). **Bloqueo para prod:** la edge `claude-borrador` de SGC no conoce las herramientas EH2 («Herramienta no reconocida» al confirmar un cambio de OC) → redesplegarla en dev y prod. Base: `origin/main` `e80ac4f`. SGC (168) ya está en `dev` 1.244.x: contratos leídos de su HANDOFF.
 - **Hecho (build + 228 pruebas verdes; NO probado en navegador ni teléfono — ver `qa/release-2.81.0.md`):**
   - **EH8/EH15 (Resumen del día):** `core/util/resumen-dia.util.ts` es de nuevo espejo EXACTO del de SGC (Bajo mínimo por artículo, grupos de Flota `combustible|documentos_vehiculo|vehiculos_uso|mantenimiento`, títulos plurales sin la placa del primero, placas en el detalle). Umbral de colapso = 3 (igual que la web; el prompt decía ≥2: se prefirió paridad). Pantalla con SCSS propio (`resumen-dia.scss`, tokens v2): contadores 2×2 (Urgentes / Para revisar / Nuevos hoy / **Borradores**), tarjetas por grupo, filas de 52 px. **Desvío:** el 4.º contador es «Borradores», no «Resueltos hoy» (`agente_hallazgos` no guarda fecha de resolución).
   - **EH5:** línea «Los agentes revisan en el servidor…» + «Última revisión hace X» vía `agentes_ultimas_corridas` (solo admin/Tecnología; para Raykler la RPC da 42501 y no se muestra nada: tolerante).
