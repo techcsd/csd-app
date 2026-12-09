@@ -43,7 +43,7 @@
           @if (b.resumen) {
             <p class="bdc__resumen">{{ b.resumen }}</p>
           }
-          @if (!detalle().length) {
+          @if (!detalle().length && !b.resumen) {
             <p class="bdc__acciones-nota">{{ 'Este tipo de borrador no se puede mostrar aquí. Ábrelo en la web para revisarlo.' | t }}</p>
           }
           <div class="bdc__detalle" appStagger>

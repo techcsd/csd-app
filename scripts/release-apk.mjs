@@ -46,19 +46,10 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-09';
 
-const TITULO = 'Resumen del día en tarjetas (Inventario y Flota), Mis reportes con edición, proveedor en lista al subir cotizaciones y existencias más claras';
+const TITULO = 'Ajustes de la ronda EH: borradores con resumen y espacio en el proveedor libre de cotizaciones';
 const CAMBIOS_CURADOS = [
-  { t: 'mejora', m: 'Resumen del día', d: 'Rediseño: cuatro contadores arriba y una tarjeta por grupo con filas claras y un solo botón. Bajo mínimo agrupa por artículo («RADIO BAOFENG — 12 almacenes»).' },
-  { t: 'arreglo', m: 'Resumen del día', d: 'Los hallazgos de Flota ya no caen todos en «Otros»: Combustible, Documentos del vehículo y Vehículos y uso, con títulos como «4 vehículos en uso sin señal GPS» y las placas en el detalle.' },
-  { t: 'mejora', m: 'Resumen del día', d: 'Aviso de que los agentes revisan en el servidor aunque cierres la app, y la hora de su última revisión.' },
-  { t: 'mejora', m: 'Compa', d: 'Cuando Compa deja un registro preparado aparece una tarjeta con «Revisar» que abre el borrador.' },
-  { t: 'nuevo', m: 'Borradores', d: 'Se muestran los cambios a una orden de compra y «Alinear con Odoo» con sus títulos, y los botones dicen «Confirmar y aplicar» cuando es un cambio.' },
-  { t: 'nuevo', m: 'Reportes', d: 'Nueva pantalla «Mis reportes» en Soporte: ves lo que enviaste y puedes editar el título y la descripción mientras nadie lo haya tomado.' },
-  { t: 'mejora', m: 'Reportes', d: 'En la lista de reportes de administración se ve cuando uno es duplicado de otro.' },
-  { t: 'mejora', m: 'Cotizaciones', d: 'Mientras la IA lee la cotización se ve un aviso con el nombre del archivo, el tiempo y «Cancelar y llenar a mano»; los campos quedan bloqueados hasta que termine.' },
-  { t: 'mejora', m: 'Cotizaciones', d: 'El proveedor se elige de la lista (con «Otro proveedor…»); si la IA lee uno que no está registrado, la app pregunta qué hacer antes de guardar.' },
-  { t: 'mejora', m: 'Inventario', d: 'Existencias y selector de artículos avisan «hay N en otro código» cuando el mismo material con otro código sí tiene existencia, y Existencias muestra la hora de la última lectura de Odoo.' },
-  { t: 'mejora', m: 'Inventario', d: 'Al enviar una salida o un conduce, la app lee primero la existencia real de Odoo para validar con el dato correcto (si Odoo no responde, sigue como siempre).' },
+  { t: 'arreglo', m: 'Borradores', d: 'Un borrador con resumen ya no dice «ábrelo en la web» cuando el servidor no manda el detalle de líneas.' },
+  { t: 'arreglo', m: 'Cotizaciones', d: 'Con «Otro proveedor…» el campo del nombre ya no queda pegado al selector.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
