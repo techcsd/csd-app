@@ -1,0 +1,17 @@
+# Release 2.81.0 — ronda EH (PROMPT-169)
+- Equipo/dispositivo: **PENDIENTE** — no se probó en teléfono ni navegador (en la sesión de Claude no hubo navegador ni dispositivo). Esto es lo que hay que probar en Android (APK dev) y, si se puede, iPhone (PWA `app-dev.`).
+- Versión de origen: **2.80.0** (= prod, build de `e80ac4f`) → **2.81.0**. La actualización in-app desde 2.80.0 **no se ha probado**.
+- Qué se probó (automático): `ng build` (con `prebuild` completo: tokens, tropos, i18n, pickers) sin errores; `ng test` 228/228 (incluye pruebas nuevas de agrupado Flota/Bajo mínimo y de «hay N en otro código»).
+- Casillas por ID (todas **sin probar en dispositivo**):
+  - [ ] **EH8** Resumen del día (usuario de Flota o Inventario, p. ej. Raykler): 4 contadores 2×2 (Urgentes, Para revisar, Nuevos hoy, Borradores); una tarjeta por grupo con cabecera + «N urgentes» + total; filas con punto de color, título, detalle y un botón; «Ver los N» despliega la lista; «Ir» solo aparece si hay destino. Bajo mínimo: una sola fila «RADIO BAOFENG — 12 almacenes».
+  - [ ] **EH15** Resumen del día de Flota: ya no hay «Otros 16»; salen Combustible («3 echadas anormales»), Documentos del vehículo, Vehículos y uso («4 vehículos en uso sin señal GPS» con placas en el detalle, «4 inspecciones sin completar»).
+  - [ ] **EH5** línea «Los agentes revisan en el servidor, aunque cierres la app.»; «Última revisión hace X» solo aparece para admin/Tecnología (la RPC `agentes_ultimas_corridas` es de ellos); para Raykler no se muestra nada (es lo esperado).
+  - [ ] **EH4** «Preguntar a mis agentes» → Compa; pedirle algo que prepare un registro («prepara una requisición…») muestra la tarjeta «Preparé un borrador…» con «Revisar» → abre `/borrador/:id`.
+  - [ ] **EH2** abrir un borrador `proponer_actualizacion_oc` / `proponer_alinear_oc_con_odoo` (se crean desde Claude Desktop con la edge `mcp` de dev): título correcto, líneas antes/después, botón «Confirmar y aplicar», sin «Editar antes de crear».
+  - [ ] **EH6** Inventario › Existencias: línea «Última lectura de Odoo» (tras «Actualizar existencias» muestra la hora); un artículo en 0 con gemelo «(copia)» que sí tiene existencia muestra «hay N en <código>»; igual en el selector de artículos (salida/requisición) cuando hay mapa de existencias. Enviar una salida/conduce online llama a `odoo-stock-refrescar` antes de validar (ver en Network); sin red o sin la edge, se envía igual.
+  - [ ] **EH7a** Soporte y ayuda › «Mis reportes»: lista los reportes propios; en uno **abierto y sin tomar** aparece «Editar» (título + descripción) y guarda con `reporte_usuario_editar`; uno tomado o resuelto no tiene «Editar». Admin › Reportes muestra «Duplicado de «…»» en un duplicado (el 0a60ae49 de Raykler).
+  - [ ] **EH10** Tecnología › Cotizaciones › Subir: al elegir el PDF aparece el bloque «La IA está leyendo «archivo»» con segundos y barra, los campos están bloqueados, «Cancelar y llenar a mano» los libera; a los 40 s sin respuesta pasa solo a «llénalo a mano».
+  - [ ] **EH11** mismo flujo: el proveedor es un `<select>` con «Otro proveedor (no está en la lista)…»; si la IA lee un nombre sin coincidencia sale la pregunta de tres opciones («Crear en la web» / «Elegir otro de la lista» / «Escribir un nombre libre») y «Guardar» no avanza hasta elegir una.
+- Qué NO se probó: todo lo anterior en pantalla; iPhone; PWA en `app-dev.`; actualización in-app desde 2.80.0; Odoo en vivo desde la app; PROD.
+- Resultado: **EN CÓDIGO, build/tests verdes; pendiente de prueba humana en dev.**
+- Fecha: 2026-12-09

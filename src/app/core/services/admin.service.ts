@@ -11,6 +11,8 @@ export interface Reporte {
   respuesta_admin: string | null;
   created_at: string;
   usuario?: { nombre: string } | null;
+  /** EH7a — si el equipo lo marcó como duplicado, id del reporte original (columna nueva; ausente en servidores viejos). */
+  duplicado_de?: string | null;
 }
 
 /** DX10 — adjuntos de un reporte (fotos antiguas + documentos nuevos). */
@@ -402,13 +404,14 @@ export class AdminService {
 
   // ── Reportes ──────────────────────────────────────────────
   async getReportes(): Promise<Reporte[]> {
-    const { data, error } = await this.supabase.client
-      .from('reportes_usuario')
-      .select('id, tipo, asunto, descripcion, estado, respuesta_admin, created_at, usuario:usuarios!reportes_usuario_usuario_id_fkey(nombre)')
-      .order('created_at', { ascending: false })
-      .limit(100);
-    if (error) throw new Error(error.message);
-    return (data as unknown as Reporte[]) ?? [];
+    const base = 'id, tipo, asunto, descripcion, estado, respuesta_admin, created_at, usuario:usuarios!reportes_usuario_usuario_id_fkey(nombre)';
+    // EH7a — `duplicado_de` es columna nueva: si el servidor aún no la tiene, se vuelve a pedir sin ella.
+    const pedir = (cols: string) =>
+      this.supabase.client.from('reportes_usuario').select(cols).order('created_at', { ascending: false }).limit(100);
+    let r = await pedir(`${base}, duplicado_de`);
+    if (r.error) r = await pedir(base);
+    if (r.error) throw new Error(r.error.message);
+    return (r.data as unknown as Reporte[]) ?? [];
   }
 
   /** DX10 — fotos y documentos de un reporte (best-effort: si la tabla nueva aún no existe, solo fotos). */

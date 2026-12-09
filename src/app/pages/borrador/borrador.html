@@ -43,6 +43,9 @@
           @if (b.resumen) {
             <p class="bdc__resumen">{{ b.resumen }}</p>
           }
+          @if (!detalle().length) {
+            <p class="bdc__acciones-nota">{{ 'Este tipo de borrador no se puede mostrar aquí. Ábrelo en la web para revisarlo.' | t }}</p>
+          }
           <div class="bdc__detalle" appStagger>
             @for (linea of detalle(); track linea.etiqueta + linea.valor) {
               <div class="bdc__linea">
@@ -60,14 +63,16 @@
         }
 
         <div class="bdc__acciones">
-          <span class="bdc__acciones-titulo">{{ '¿Lo creamos?' | t }}</span>
+          <span class="bdc__acciones-titulo">{{ (esCambio() ? '¿Lo aplicamos?' : '¿Lo creamos?') | t }}</span>
           <span class="bdc__acciones-nota">{{ 'Se crea con la misma validación de siempre. Si algo no cumple, te lo dice aquí.' | t }}</span>
           <button type="button" class="bdc__confirmar" [disabled]="enviando()" (click)="confirmar()">
-            {{ (enviando() ? 'Creando…' : 'Confirmar y crear') | t }}
+            {{ (enviando() ? (esCambio() ? 'Aplicando…' : 'Creando…') : (esCambio() ? 'Confirmar y aplicar' : 'Confirmar y crear')) | t }}
           </button>
+          @if (puedeEditar()) {
           <button type="button" class="bdc__editar" [disabled]="enviando()" (click)="editarAntesDeCrear()">
             {{ 'Editar antes de crear' | t }}
           </button>
+          }
           <button type="button" class="bdc__descartar" [disabled]="enviando()" (click)="descartar()">
             {{ 'Descartar borrador' | t }}
           </button>

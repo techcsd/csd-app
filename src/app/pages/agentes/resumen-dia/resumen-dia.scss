@@ -1,0 +1,160 @@
+// EH8/EH15 — «Resumen del día» (Oficina de agentes en la app): tarjetas por grupo, filas de 52 px, 4 contadores.
+// Solo tokens v2. La base (cabecera, filas de agentes, borradores) viene de Agentes.
+@use '../../tecnologia/agentes/agentes';
+
+.resumen-dia__contadores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.resumen-dia__contador {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.resumen-dia__contador--danger {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.resumen-dia__num {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.resumen-dia__contador--danger .resumen-dia__num {
+  color: var(--danger);
+}
+.resumen-dia__etq {
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.resumen-dia__nota {
+  margin: 0 0 var(--space-3);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.resumen-dia__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.resumen-dia__grupo {
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.resumen-dia__grupo-cab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+}
+.resumen-dia__grupo-titulo {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text);
+}
+.resumen-dia__grupo-total {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.resumen-dia__filas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.resumen-dia__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+.resumen-dia__punto {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--text-3);
+}
+.resumen-dia__punto--critica {
+  background: var(--danger);
+}
+.resumen-dia__punto--alta {
+  background: var(--warning);
+}
+.resumen-dia__punto--media {
+  background: var(--accent);
+}
+.resumen-dia__fila-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.resumen-dia__fila-titulo {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.resumen-dia__fila-detalle {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.resumen-dia__miembros {
+  list-style: none;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text-2);
+  li {
+    padding: 2px 0;
+  }
+}
+.resumen-dia__fila-acc {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+}
+.resumen-dia__btn {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.resumen-dia__btn--ir {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}

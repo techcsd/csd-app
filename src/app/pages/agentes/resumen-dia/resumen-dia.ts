@@ -37,7 +37,7 @@ export function hallazgosDeAmbito(hallazgos: AgenteHallazgo[], agentes: Agente[]
  * ED15 (PROMPT-163) — "Resumen del día" de los agentes de Flota + Inventario (Raykler).
  * Solo lectura: hallazgos abiertos de su ámbito + borradores de Claude por confirmar.
  * Gate real = RLS (`agente_ambito_visible`); la ruta solo decide a quién se le pinta.
- * Reutiliza el SCSS de Agentes (sin CSS nuevo). La Oficina 3D NO se porta a la app.
+ * EH8/EH15 — SCSS propio (`resumen-dia.scss`, sobre la base de Agentes). La Oficina 3D NO se porta a la app.
  */
 @Component({
   selector: 'app-resumen-dia',
@@ -45,7 +45,7 @@ export function hallazgosDeAmbito(hallazgos: AgenteHallazgo[], agentes: Agente[]
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Skeleton, EmptyState, EstadoChip, TranslatePipe],
   templateUrl: './resumen-dia.html',
-  styleUrl: '../../tecnologia/agentes/agentes.scss',
+  styleUrl: './resumen-dia.scss',
 })
 export class ResumenDiaPage {
   private service = inject(AgentesService);
@@ -74,6 +74,14 @@ export class ResumenDiaPage {
     ),
   );
   urgentesTotal = computed(() => this.grupos().reduce((n, g) => n + g.urgentes, 0));
+  /** EH8 — contadores de arriba: urgentes / para revisar (el resto) / nuevos hoy / borradores. */
+  paraRevisar = computed(() => Math.max(0, this.hallazgosAmbito().length - this.urgentesTotal()));
+  nuevosHoy = computed(() => {
+    const hoy = new Date().toDateString();
+    return this.hallazgosAmbito().filter((h) => new Date(h.creado_en).toDateString() === hoy).length;
+  });
+  /** EH5 — «última revisión hace X min» (solo si el servidor deja leerla; si no, no se muestra nada). */
+  ultimaRevision = signal<string | null>(null);
 
   /** EG9 — «Ocultar resumen / Mostrar resumen», recordado por persona. */
   oculto = signal(false);
@@ -117,6 +125,7 @@ export class ResumenDiaPage {
       this.hallazgos.set(hallazgos);
       this.borradores.set(borradores);
       this.oculto.set(await this.service.resumenOculto(this.ambitosPref));
+      void this.service.ultimaCorridaServidor().then((v) => this.ultimaRevision.set(v));
     } catch {
       this.error.set(true);
     } finally {

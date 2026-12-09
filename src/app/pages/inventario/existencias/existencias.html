@@ -16,6 +16,10 @@
         [placeholder]="'Buscar material…' | t"
       />
 
+      <!-- EH6 — hora de la última lectura de Odoo -->
+      <p class="existencias__muted">
+        @if (ultimaLecturaOdoo(); as hora) { {{ 'Última lectura de Odoo' | t }}: {{ hora }} } @else { {{ 'Se muestra la última lectura guardada. Toca «Actualizar existencias» para leer Odoo ahora.' | t }} }
+      </p>
       <!-- EG7 — leer de Odoo en vivo -->
       <button type="button" class="btn-ghost" appTapScale [disabled]="actualizando() || !online()" (click)="actualizarExistencias()">
         {{ (actualizando() ? 'Actualizando…' : 'Actualizar existencias') | t }}
@@ -52,6 +56,7 @@
                       <span class="stock-row__code">
                         {{ e.codigo }}
                         @if (esDuplicado(e)) { <span class="stock-row__badge">{{ 'posible duplicado' | t }}</span> }
+                        @if (hayEnOtro(e); as otro) { <span class="stock-row__badge stock-row__badge--ext">{{ 'hay {n} en {codigo}' | t: { n: otro.cantidad, codigo: otro.codigo } }}</span> }
                         <!-- Z16 — badge de propiedad -->
                         <span class="stock-row__badge" [class.stock-row__badge--ext]="esExterno(e)">{{ propiedadLabel(e.propiedad) }}</span>
                       </span>

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ArticuloBusqueda, ArticuloCat, CategoriaInv } from '../../../core/models/inventario.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { otroConExistencia } from '../../../core/util/duplicados-existencia.util';
 
 const SIN_CATEGORIA = -1;
 
@@ -129,6 +130,13 @@ export class ArticuloPicker {
   /** EG7 — «posible duplicado»: el servidor lo marca, o el nombre trae «(copia)» (duplicados que llegan de Odoo). */
   esDuplicado(a: ArticuloCat): boolean {
     return (a as ArticuloCat & { posible_duplicado?: boolean }).posible_duplicado === true || /\(copia\)/i.test(a.nombre);
+  }
+
+  /** EH6 — «hay N en <otro código>»: con mapa de existencias, un artículo en 0 avisa si el mismo material con otro código tiene. */
+  hayEnOtro(a: ArticuloCat): { codigo: string; cantidad: number } | null {
+    const mapa = this.stock();
+    if (!mapa) return null;
+    return otroConExistencia(a, this.articulos(), (id) => mapa[id]);
   }
 
   /** EG7 — con mapa de existencias, los que tienen existencia van primero y los de 0 al final (orden estable). */

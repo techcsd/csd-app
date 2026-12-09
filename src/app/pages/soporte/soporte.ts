@@ -51,6 +51,10 @@ export class SoportePage implements AfterViewInit {
     }, 120);
   }
 
+  /** EH7a — Mis reportes (ver y editar los que envié). */
+  misReportes(): void {
+    void this.router.navigate(['/reportar/mis']);
+  }
   reportar(): void {
     void this.router.navigate(['/reportar']);
   }
