@@ -11,6 +11,7 @@ import { ItemLibre } from '../models/inventario.model';
 
 import { I18nService } from '../i18n/i18n.service';
 import { argsRecepcionItems, RecepcionItemInput } from '../util/recepcion';
+import { refrescarOdooAntesDeValidar } from '../util/odoo-refresco.util';
 const CATALOG_CONDUCES = 'mis_conduces';
 const CATALOG_EXTERNOS = 'mis_conduces_externos'; // CC5 — lista de conduces externos
 const CATALOG_RUTAS = 'mis_rutas';
@@ -2735,6 +2736,7 @@ export class ConducesService {
     // stock; idempotente por UUID.
     this.sync.register('conduce_transportista', async (payload, photoPaths) => {
       const salidaId = payload['id'] as string;
+      await refrescarOdooAntesDeValidar(this.supabase.client, payload['bodega_id'], payload['items']); // EH6
       const { error } = await this.supabase.client.rpc('crear_conduce_transportista', {
         p_id: salidaId,
         p_fecha: payload['fecha'],

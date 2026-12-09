@@ -1,10 +1,10 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8642,
-  "conT": 8641,
+  "literales": 8707,
+  "conT": 8706,
   "sinT": 1,
-  "pantallas": 298,
+  "pantallas": 299,
   "byScreen": {
     "": {
       "conT": 22,
@@ -95,7 +95,7 @@
       "ht": 100
     },
     "core/util": {
-      "conT": 166,
+      "conT": 169,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -159,7 +159,7 @@
       "ht": 100
     },
     "pages/admin/reportes": {
-      "conT": 11,
+      "conT": 13,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -223,7 +223,7 @@
       "ht": 100
     },
     "pages/agentes/resumen-dia": {
-      "conT": 14,
+      "conT": 20,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -391,7 +391,7 @@
       "ht": 100
     },
     "pages/borrador": {
-      "conT": 31,
+      "conT": 46,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -415,7 +415,7 @@
       "ht": 100
     },
     "pages/compa": {
-      "conT": 27,
+      "conT": 29,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -655,7 +655,7 @@
       "ht": 100
     },
     "pages/inventario/existencias": {
-      "conT": 10,
+      "conT": 13,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1014,6 +1014,14 @@
       "en": 100,
       "ht": 100
     },
+    "pages/reportar/mis-reportes": {
+      "conT": 20,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "pages/reuniones/reunion-crear": {
       "conT": 23,
       "sinT": 0,
@@ -1095,7 +1103,7 @@
       "ht": 100
     },
     "pages/soporte": {
-      "conT": 23,
+      "conT": 24,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1175,7 +1183,7 @@
       "ht": 100
     },
     "pages/tecnologia/cotizaciones/cotizacion-subir": {
-      "conT": 31,
+      "conT": 43,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1855,7 +1863,7 @@
       "ht": 100
     },
     "shared/ui/articulo-picker": {
-      "conT": 12,
+      "conT": 13,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

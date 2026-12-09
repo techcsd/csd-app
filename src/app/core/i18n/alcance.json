@@ -358,6 +358,9 @@
     "pages/reportar": {
       "enforce": true
     },
+    "pages/reportar/mis-reportes": {
+      "enforce": false
+    },
     "pages/reuniones/reunion-crear": {
       "enforce": true
     },

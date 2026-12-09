@@ -115,6 +115,21 @@ export class AgentesService {
     }
   }
 
+  /**
+   * EH5 — «Los agentes revisan en el servidor»: fecha de la última corrida buena de cualquier job de agente
+   * (RPC `agentes_ultimas_corridas`, solo admin/tecnología). Tolerante: sin RPC o sin permiso → null (no se pinta nada).
+   */
+  async ultimaCorridaServidor(): Promise<string | null> {
+    try {
+      const { data, error } = await this.supabase.client.rpc('agentes_ultimas_corridas');
+      if (error || !Array.isArray(data)) return null;
+      const fechas = (data as { ultima_ok: string | null }[]).map((r) => r.ultima_ok).filter((x): x is string => !!x);
+      return fechas.length ? fechas.sort().at(-1)! : null;
+    } catch {
+      return null;
+    }
+  }
+
   /** "Lo que arreglaron solos" — últimas acciones Nivel 2 ejecutadas. */
   async accionesRecientes(): Promise<AgenteAccion[]> {
     const { data, error } = await this.supabase.client

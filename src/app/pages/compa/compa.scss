@@ -178,6 +178,23 @@
 }
 .compa__archivos .compa__pdf-link { margin-top: 6px; }
 
+// EH4 — tarjeta de acción preparada
+.compa__accion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.compa__accion-txt {
+  font-size: 13px;
+  color: var(--text);
+}
+
 .compa__pdf-link {
   display: inline-flex;
   align-items: center;

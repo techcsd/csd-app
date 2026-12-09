@@ -25,7 +25,32 @@ const TITULO_POR_TOOL: Record<string, string> = {
   proponer_asignacion_equipo: 'Reasignación de equipo',
   proponer_tipo_equipo: 'Nuevo tipo de equipo',
   proponer_equipos_tecnologicos_lote: 'Lote de equipos tecnológicos',
+  // EH2 — OC existente: cambio (estado/fecha/notas/total) y «Alinear con Odoo» (Odoo manda; el SGC no escribe en Odoo).
+  proponer_actualizacion_oc: 'Cambio en una orden de compra',
+  proponer_alinear_oc_con_odoo: 'Alinear una orden de compra con Odoo',
+  proponer_orden_de_compra: 'Borrador de orden de compra',
+  proponer_cambio_tarea: 'Cambio en una tarea',
+  proponer_decision_requisicion: 'Aprobar o rechazar una requisición',
+  proponer_correccion_conduce: 'Corrección de un conduce',
+  proponer_entrada_inventario: 'Entrada de inventario',
+  proponer_solicitud_movimiento: 'Solicitud de movimiento de material',
+  proponer_reunion: 'Borrador de reunión',
+  proponer_cancelar_reunion: 'Cancelar una reunión',
+  proponer_cerrar_acuerdo: 'Cerrar un acuerdo de reunión',
+  proponer_decision_legal: 'Decisión de una aprobación legal',
+  proponer_actualizacion_expediente: 'Cambio en un expediente legal',
+  proponer_mensaje: 'Mensaje directo',
+  proponer_cambio_envio_automatico: 'Encender o apagar un envío automático',
+  proponer_probar_envio: 'Prueba de un envío automático',
+  proponer_nota_de_version: 'Nota de versión',
 };
+/** EH2 — herramientas que CAMBIAN algo existente (no crean): el texto dice «aplicamos», no «creamos». */
+const TOOLS_DE_CAMBIO = new Set([
+  'proponer_actualizacion_oc', 'proponer_alinear_oc_con_odoo', 'proponer_cambio_tarea', 'proponer_decision_requisicion',
+  'proponer_correccion_conduce', 'proponer_cancelar_reunion', 'proponer_cerrar_acuerdo', 'proponer_decision_legal',
+  'proponer_actualizacion_expediente', 'proponer_cambio_estado_equipo', 'proponer_asignacion_equipo',
+  'proponer_cambio_envio_automatico',
+]);
 /** "Editar antes de crear" → el formulario normal de la app para ese tipo. Mismo
  *  honesto sin-pre-llenado que la web (las params del borrador no se traducen a
  *  estado de formulario en ningún lado todavía — follow-up documentado). */
@@ -77,6 +102,10 @@ export class BorradorPage {
 
   titulo = computed(() => this.i18n.t(TITULO_POR_TOOL[this.borrador()?.tool ?? ''] ?? 'Borrador'));
   fmtRelativa = formatFechaRelativa;
+  /** EH2 — cambio sobre algo existente (p. ej. una OC): botones «Confirmar y aplicar» y sin «Editar antes de crear». */
+  esCambio = computed(() => TOOLS_DE_CAMBIO.has(this.borrador()?.tool ?? ''));
+  /** «Editar antes de crear» solo si hay formulario normal equivalente. */
+  puedeEditar = computed(() => !!RUTA_EDITAR_POR_TOOL[this.borrador()?.tool ?? ''] && !this.esCambio());
 
   constructor() {
     void this.cargar();
@@ -117,7 +146,7 @@ export class BorradorPage {
       this.resultado.set(data);
       if (data.ok) {
         await this.cargar();
-        this.toast.success(data.duplicado ? this.i18n.t('Ya estaba confirmado.') : this.i18n.t('Creado correctamente.'));
+        this.toast.success(data.duplicado ? this.i18n.t('Ya estaba confirmado.') : this.i18n.t(this.esCambio() ? 'Aplicado correctamente.' : 'Creado correctamente.'));
       } else {
         this.toast.error(data.mensaje || this.i18n.t('No se pudo completar.'));
       }

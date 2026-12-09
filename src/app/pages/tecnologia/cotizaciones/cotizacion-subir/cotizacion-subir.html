@@ -24,29 +24,44 @@
       </div>
 
       @if (leyendo()) {
-        <p class="cotsub__estado">{{ 'Leyendo la cotización…' | t }}</p>
+        <!-- EH10 — la IA está leyendo: bloque visible, campos bloqueados -->
+        <div class="cotsub__leyendo" role="status" aria-live="polite">
+          <p class="cotsub__leyendo-tit">{{ 'La IA está leyendo' | t }} «{{ archivo()!.nombre }}»</p>
+          <p class="cotsub__leyendo-txt">{{ 'Espera a que termine: no escribas todavía.' | t }} ({{ segundosLeyendo() }} s)</p>
+          <div class="cotsub__barra" aria-hidden="true"><span></span></div>
+          <button type="button" class="btn-ghost" appTapScale (click)="cancelarLectura()">{{ 'Cancelar y llenar a mano' | t }}</button>
+        </div>
       } @else if (leido()) {
         <p class="cotsub__estado cotsub__estado--ok">{{ 'Lo que el sistema leyó — revísalo' | t }}</p>
       } @else if (leidoFallo()) {
         <p class="cotsub__estado cotsub__estado--warn">{{ 'No pudimos leerla automáticamente. Llena los datos a mano.' | t }}</p>
       }
 
+      <fieldset class="cotsub__campos" [disabled]="leyendo()">
       <label class="field-label">{{ 'Título' | t }}</label>
       <input class="field" type="text" [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" [placeholder]="'Ej. Dell G16 Xaviel' | t" />
 
       <label class="field-label">{{ 'Proveedor' | t }}</label>
-      <input class="field" type="text" [ngModel]="proveedor()" (ngModelChange)="proveedor.set($event); proveedorId.set(null)" />
-
-      <!-- Proveedor registrado (EG3) -->
-      @if (proveedores().length) {
-        <label class="field-label">{{ 'Proveedor registrado' | t }}</label>
-        <select class="field" [ngModel]="proveedorId()" (ngModelChange)="elegirProveedor($event)">
-          <option [ngValue]="null">{{ 'Otro / sin registrar' | t }}</option>
+      @if (proveedorModo() === 'pregunta') {
+        <!-- EH11 — el nombre leído no está en la lista: pregunta explícita -->
+        <div class="cotsub__pregunta" role="group">
+          <p class="cotsub__pregunta-txt">{{ 'La IA leyó el proveedor' | t }} «{{ proveedor() }}», {{ 'pero no está en la lista. ¿Qué hacemos?' | t }}</p>
+          <button type="button" class="btn-ghost" appTapScale (click)="crearProveedorEnWeb()">{{ 'Crear en la web' | t }}</button>
+          <button type="button" class="btn-ghost" appTapScale (click)="elegirOtroDeLaLista()">{{ 'Elegir otro de la lista' | t }}</button>
+          <button type="button" class="btn-ghost" appTapScale (click)="escribirNombreLibre()">{{ 'Escribir un nombre libre' | t }}</button>
+        </div>
+      } @else {
+        <select class="field" [ngModel]="valorProveedor()" (ngModelChange)="alElegirProveedor($event)">
+          <option value="">{{ 'Elige un proveedor…' | t }}</option>
           @for (p of proveedores(); track p.id) {
-            <option [ngValue]="p.id">{{ p.nombre }}</option>
+            <option [value]="p.id">{{ p.nombre }}</option>
           }
+          <option value="__otro">{{ 'Otro proveedor (no está en la lista)…' | t }}</option>
         </select>
-        @if (proveedorId()) {
+        @if (proveedorModo() === 'libre') {
+          <input class="field" type="text" autocomplete="off" [ngModel]="proveedor()" (ngModelChange)="proveedor.set($event)" [placeholder]="'Escribe el nombre del proveedor' | t" />
+          <p class="cotsub__estado cotsub__estado--warn">{{ 'Proveedor sin registrar' | t }}</p>
+        } @else if (proveedorId()) {
           <p class="cotsub__estado cotsub__estado--ok">{{ 'Proveedor vinculado' | t }}</p>
         }
       }
@@ -97,6 +112,8 @@
           <option [ngValue]="c.id">{{ c.titulo || ('Compra tecnológica' | t) }}</option>
         }
       </select>
+
+      </fieldset>
 
       <button type="button" class="btn-ghost cotsub__cambiar" appTapScale (click)="archivo.set(null)">{{ 'Cambiar archivo' | t }}</button>
     }

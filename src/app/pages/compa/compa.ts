@@ -11,6 +11,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
+import { borradorIdDeTexto } from '../../core/util/borrador-enlace.util';
 import { BottomSheet } from '../../shared/ui/bottom-sheet/bottom-sheet';
 import { VoiceRecorder } from '../../shared/ui/voice-recorder/voice-recorder';
 import { MarkdownView } from '../../shared/ui/markdown-view/markdown-view';
@@ -79,6 +80,13 @@ export class CompaPage {
   pdfDe(texto: string): string | null {
     const m = texto.match(CompaPage.PDF_RE);
     return m ? m[0] : null;
+  }
+    /** EH4 — acciones preparadas por Compa (`proponer_*`): el asistente deja un enlace /borrador/:id; se pinta como tarjeta con «Revisar». */
+  borradorDe(texto: string): string | null {
+    return borradorIdDeTexto(texto);
+  }
+  revisarBorrador(id: string): void {
+    void this.router.navigate(['/borrador', id]);
   }
   abrirPdf(url: string): void {
     this.pdfVisor.set({ url, nombre: 'Reporte' });

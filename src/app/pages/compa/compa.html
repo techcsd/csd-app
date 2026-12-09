@@ -39,6 +39,13 @@
           @if (m.rol === 'assistant') {
             <!-- CO6 — enlaces markdown/sueltos del asistente se pintan clicables. -->
             <span class="compa__burbuja"><app-markdown-view [source]="m.texto" /></span>
+            <!-- EH4 — acción preparada: tarjeta con «Revisar» (lo que cambia datos lo confirmas tú). -->
+            @if (borradorDe(m.texto); as bid) {
+              <div class="compa__accion">
+                <span class="compa__accion-txt">{{ 'Preparé un borrador. Todavía no está registrado: revísalo y confírmalo.' | t }}</span>
+                <button type="button" class="compa__pdf-link" appTapScale (click)="revisarBorrador(bid)">{{ 'Revisar' | t }}</button>
+              </div>
+            }
             <!-- CP3 — varios archivos por turno (PDF u otro); reemplaza el detector de 1 solo link. -->
             @if (m.archivos?.length) {
               <div class="compa__archivos">

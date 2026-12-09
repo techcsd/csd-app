@@ -50,6 +50,54 @@ describe('agruparResumenDia (EG9)', () => {
   });
 });
 
+describe('EH8 — bajo mínimo agrupado por artículo', () => {
+  const almacenes = Array.from({ length: 12 }, (_, i) =>
+    h(`b${i}`, `1 artículo(s) bajo mínimo en Almacén ${i}`, { detalle: 'RADIO BAOFENG: 0/5', severidad: 'alta' }));
+  it('12 almacenes con el mismo artículo → UNA fila «RADIO BAOFENG — 12 almacenes»', () => {
+    const g = agruparResumenDia(almacenes);
+    expect(g).toHaveLength(1);
+    expect(g[0].clave).toBe('bajo_minimo');
+    expect(g[0].total).toBe(12);
+    expect(g[0].items).toHaveLength(1);
+    expect(g[0].items[0].titulo).toBe('RADIO BAOFENG — 12 almacenes');
+    expect(g[0].items[0].detalle).toBe('Sin existencia en todos.');
+    expect(g[0].items[0].miembros).toHaveLength(12);
+  });
+});
+
+describe('EH15 — Flota: ningún hallazgo cae en «Otros»', () => {
+  // los 16 hallazgos de la captura de Raykler
+  const flota = [
+    h('m1', 'Matrícula vencido', { detalle: 'L571938', origen: 'vehiculos', severidad: 'alta' }),
+    h('m2', 'Matrícula vencido', { detalle: 'L561114', origen: 'vehiculos', severidad: 'alta' }),
+    h('e1', 'Echada anormal (L542136)', { origen: 'registros_combustible', detalle: '10.5 km/gal' }),
+    h('e2', 'Echada anormal (L571938)', { origen: 'registros_combustible', detalle: '11.2 km/gal' }),
+    h('e3', 'Echada anormal (L473027)', { origen: 'registros_combustible', detalle: '201.56 km/gal' }),
+    ...['L571938', 'A111111', 'B222222', 'C333333'].map((p, i) =>
+      h(`g${i}`, `Vehículo en uso sin señal: ${p}`, { origen: 'chofer_ultima_posicion' })),
+    ...['G661182', 'A111111', 'B222222', 'C333333'].map((p, i) =>
+      h(`i${i}`, `Inspección sin completar: ${p}`, { origen: 'checklists_vehiculo' })),
+    ...[1, 2, 3].map((n) => h(`t${n}`, 'Transferencia de conduce sin responder', { origen: 'conduce_transferencias' })),
+  ];
+  const g = agruparResumenDia(flota);
+  it('sin grupo «otros»', () => expect(g.find((x) => x.clave === 'otros')).toBeUndefined());
+  it('grupos de Flota en orden', () => {
+    expect(g.map((x) => x.clave)).toEqual(['combustible', 'documentos_vehiculo', 'vehiculos_uso']);
+  });
+  it('título plural sin la placa del primero, y placas en el detalle (hasta 3 + «y N más»)', () => {
+    const uso = g.find((x) => x.clave === 'vehiculos_uso')!;
+    const sinSenal = uso.items.find((i) => i.titulo.includes('sin señal'))!;
+    expect(sinSenal.titulo).toBe('4 vehículos en uso sin señal GPS');
+    expect(sinSenal.detalle).toBe('L571938, A111111, B222222 y 1 más');
+    expect(uso.items.find((i) => i.titulo.includes('inspecciones'))!.titulo).toBe('4 inspecciones sin completar');
+  });
+  it('3 echadas anormales en una fila', () => {
+    const c = g.find((x) => x.clave === 'combustible')!;
+    expect(c.items).toHaveLength(1);
+    expect(c.items[0].titulo).toBe('3 echadas anormales');
+  });
+});
+
 describe('rutaApp (EG9)', () => {
   it('mapea rutas web con equivalente en la app', () => {
     expect(rutaApp('/inventario/pendientes-cierre')).toBe('/transporte/conduces-pendientes');

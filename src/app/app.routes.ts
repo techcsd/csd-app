@@ -1011,6 +1011,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/reportar/reportar').then((m) => m.ReportarPage),
   },
   {
+    // EH7a — Mis reportes (ver los que envié y editar los que nadie ha tomado).
+    path: 'reportar/mis',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/reportar/mis-reportes/mis-reportes').then((m) => m.MisReportesPage),
+  },
+  {
     path: 'soporte',
     canActivate: [authGuard, pinGuard],
     loadComponent: () => import('./pages/soporte/soporte').then((m) => m.SoportePage),
