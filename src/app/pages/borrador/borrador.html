@@ -35,7 +35,7 @@
       } @else if (b.estado === 'confirmado') {
         <app-empty-state
           icon="✅"
-          [title]="'Ya se creó' | t"
+          [title]="(esCambio() ? 'Ya se aplicó' : 'Ya se creó') | t"
           [message]="resultado()?.mensaje || ''"
         />
       } @else {

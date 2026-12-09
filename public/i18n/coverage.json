@@ -1,8 +1,8 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8708,
-  "conT": 8707,
+  "literales": 8707,
+  "conT": 8706,
   "sinT": 1,
   "pantallas": 299,
   "byScreen": {
@@ -391,7 +391,7 @@
       "ht": 100
     },
     "pages/borrador": {
-      "conT": 47,
+      "conT": 46,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
