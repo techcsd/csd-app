@@ -89,6 +89,9 @@
     opacity: 0.5;
   }
 }
+.cotsub__campos select + .field {
+  margin-top: var(--space-2);
+}
 .cotsub__leyendo {
   display: flex;
   flex-direction: column;
