@@ -35,12 +35,20 @@
     [ctaLabel]="'Reintentar' | t"
     (action)="reintentar()"
   />
-} @else if (sinAsignado()) {
-  <!-- AF18 — solo el asignado registra combustible en su vehículo. -->
+} @else if (sinAsignado() && miUnidadFuera()) {
+  <!-- EI1 — la unidad SÍ es mía, pero está fuera del pool (documentos vencidos / baja). -->
   <app-empty-state
     icon="🚗"
-    [title]="'No tienes un vehículo asignado' | t"
-    [message]="'Solo puedes registrar combustible en el vehículo que tienes asignado. Si necesitas otro, pídele a Flota que te lo asigne.' | t"
+    [title]="'Tu unidad no está disponible' | t"
+    [message]="'Tu unidad asignada está fuera de servicio por ahora (documentos vencidos o en baja), por eso no aparece. Avísale a Flota.' | t"
+  />
+} @else if (sinAsignado()) {
+  <!-- AF18 — solo registra combustible en su vehículo. EI1: el chofer toma uno él mismo
+       con «Usar un vehículo» (los vehículos son libres); ya no se le manda a pedirlo a Flota. -->
+  <app-empty-state
+    icon="🚗"
+    [title]="'No tienes un vehículo en uso' | t"
+    [message]="'Toca «Usar un vehículo» aquí abajo, elige el que vas a manejar y luego registra el combustible. Si necesitas uno fijo, avísale a Flota.' | t"
   />
 } @else if (!disponibles().length) {
   <!-- BL2 — texto HONESTO: la query (activo + estado ≠ baja/no_disponible) NO mira

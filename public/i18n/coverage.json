@@ -1,8 +1,8 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8707,
-  "conT": 8706,
+  "literales": 8709,
+  "conT": 8708,
   "sinT": 1,
   "pantallas": 299,
   "byScreen": {
@@ -2327,7 +2327,7 @@
       "ht": 100
     },
     "shared/ui/vehiculo-picker": {
-      "conT": 12,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
