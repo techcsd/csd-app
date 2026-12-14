@@ -32,8 +32,15 @@
       @if (puedeVerPersonal() && vetadosObra().length) {
         <div class="pdet__card" role="alert">
           <b>{{ 'Personas vetadas en esta obra' | t }} ({{ vetadosObra().length }})</b>
+          <!-- EI2/EI5 — misma jerarquía que la web: nombre, motivo como insignia, quién/cuándo -->
           @for (v of vetadosObra(); track v.personal_id) {
-            <p>{{ v.nombre }}: {{ v.motivo || ('Sin motivo registrado' | t) }}</p>
+            <div class="pdet__vet">
+              <span class="pdet__vet-nombre">{{ v.nombre }}</span>
+              <span class="pdet__vet-motivo">{{ v.motivo || ('Sin motivo registrado' | t) }}</span>
+              @if (v.vetado_por_nombre || v.vetado_at) {
+                <span class="pdet__vet-meta">{{ 'Vetado por' | t }} {{ v.vetado_por_nombre || '—' }}@if (v.vetado_at) { · {{ fmt(v.vetado_at) }} }</span>
+              }
+            </div>
           }
         </div>
       }

@@ -77,6 +77,8 @@ export class VehiculoPicker {
    *  se perdía entre el resto de "mis" vehículos). Best-effort: si falla, el
    *  orden cae al que ya traía `disponibles()`. */
   miUnidadId = signal<string | null>(null);
+  /** EI1 — "mi unidad" (placa/estado) para explicar POR QUÉ no aparece en el pool. */
+  miUnidad = signal<{ placa: string; estado: string } | null>(null);
 
   /** W4/A2 — "Tus vehículos" primero, y entre esos, "mi unidad" primero de todas. */
   mios = computed(() => {
@@ -96,6 +98,13 @@ export class VehiculoPicker {
   );
   /** AF18 — soloMios y no tengo ninguno asignado → mensaje claro (no lista ajena). */
   sinAsignado = computed(() => this.soloMios() && !this.loading() && !this.mios().length);
+
+  /** EI1 — tengo unidad (asignada/en uso) pero está FUERA del pool (no_disponible/baja…):
+   *  no es "sin vehículo"; decirlo así mandaba al chofer a pedir algo que ya tiene. */
+  miUnidadFuera = computed(() => {
+    const id = this.miUnidadId();
+    return !!id && !this.disponibles().some((v) => v.vehiculo_id === id);
+  });
 
   constructor() {
     void this.load();
@@ -120,6 +129,7 @@ export class VehiculoPicker {
         this.vehiculos.getMiUnidad().catch(() => null),
       ]);
       this.miUnidadId.set(miUnidad?.vehiculo_id ?? null);
+      this.miUnidad.set(miUnidad ? { placa: miUnidad.placa, estado: miUnidad.estado } : null);
       const disp = dispRes.items;
       this.disponibles.set(disp);
       // BL2 — solo es error si falló Y no hay nada cacheado que ofrecer.

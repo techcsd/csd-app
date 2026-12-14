@@ -1,0 +1,85 @@
+<div class="screen">
+  <header class="pl-header">
+    <button type="button" class="pl-header__back" (click)="back()" aria-label="Atrás">←</button>
+    <h1 class="pl-header__title">{{ 'Pase de lista' | t }}</h1>
+    <button type="button" class="pl-header__snd" (click)="alternarSonido()" [attr.aria-label]="'Sonido' | t">{{ sonido() ? glyphSonido : glyphMudo }}</button>
+  </header>
+
+  <div class="screen__body">
+    @if (loading()) {
+      <app-skeleton [rows]="5" />
+    } @else {
+      <!-- Obra + contador -->
+      <app-collapsible-select [label]="'Obra' | t" [icon]="glyphObra" [options]="obraOptions()" [selectedId]="obraId()" [searchable]="true" [searchPlaceholder]="'Buscar obra…' | t" (picked)="cambiarObra($event)" />
+
+      <div class="pl-cont" role="status">
+        <span class="pl-cont__n">{{ conteo().presentes }} / {{ conteo().total }}</span>
+        <span class="pl-cont__t">{{ 'presentes hoy' | t }}</span>
+      </div>
+
+      @if (!online()) {
+        <div class="pl-band">{{ 'Sin señal: se usa la lista descargada y el marcado se envía al volver.' | t }}</div>
+      } @else if (vieja()) {
+        <div class="pl-band">{{ 'La lista descargada tiene más de un día.' | t }}</div>
+      }
+
+      <!-- Acciones de escaneo -->
+      <button type="button" class="pl-scan" appTapScale [disabled]="trabajando() || !obraId()" (click)="escanear()">
+        {{ glyphEscaner }} {{ 'Escanear carnet' | t }}
+      </button>
+      <button type="button" class="pl-link" (click)="escribiendo.set(!escribiendo())">{{ 'Escribir número' | t }}</button>
+      @if (escribiendo()) {
+        <div class="pl-escribir">
+          <input class="field" type="text" inputmode="numeric" [ngModel]="numero()" (ngModelChange)="numero.set($event)" [placeholder]="'CSD-000123 o 123' | t" (keyup.enter)="resolverEscrito()" />
+          <button type="button" class="pl-ok" (click)="resolverEscrito()">{{ 'Verificar' | t }}</button>
+        </div>
+      }
+
+      <!-- Resultado (hoja inferior) -->
+      @if (resultado(); as r) {
+        <div class="pl-hoja" [class.pl-hoja--ok]="tono(r.resultado) === 'ok'" [class.pl-hoja--aviso]="tono(r.resultado) === 'aviso'" [class.pl-hoja--malo]="tono(r.resultado) === 'malo'" role="dialog" appFadeIn>
+          <div class="pl-estado">
+            <span class="pl-dot"></span>
+            <b>{{ frase(r.resultado) }}</b>
+            @if (r.resultado === 'de_esta_obra' && r.yaMarcadoAt) { <span class="pl-marcado">· {{ 'Ya marcado hoy a las' | t }} {{ hora(r.yaMarcadoAt) }}</span> }
+          </div>
+
+          @if (r.persona; as p) {
+            <!-- Foto del registro, grande: el ingeniero compara con la cara -->
+            <div class="pl-fila">
+            @if (r.fotoUrl) {
+              <img class="pl-foto" [src]="r.fotoUrl" [alt]="'Foto del registro' | t" />
+            } @else {
+              <div class="pl-foto pl-foto--vacia">{{ 'Sin foto en el registro' | t }}</div>
+            }
+            <div class="pl-datos">
+              <span class="pl-nombre">{{ p.nombre }} {{ p.apellido }}</span>
+              <span>{{ p.cargo || ('Sin cargo' | t) }}</span>
+              <span>{{ 'Documento' | t }}: {{ p.documento || '—' }}</span>
+              <span>{{ 'Obra' | t }}: {{ p.proyecto_nombre || '—' }}</span>
+              <span>{{ r.carnet }}</span>
+              @if (p.vetado && p.motivo_veto) { <span class="pl-motivo">{{ 'Motivo' | t }}: {{ p.motivo_veto }}</span> }
+            </div>
+            </div>
+            @if (r.docUrl) {
+              <button type="button" class="pl-link" (click)="docAmpliado.set(!docAmpliado())">{{ docAmpliado() ? ('Ocultar documento' | t) : ('Ver foto del documento' | t) }}</button>
+              @if (docAmpliado()) { <img class="pl-doc" [src]="r.docUrl" [alt]="'Foto del documento' | t" /> }
+            }
+          } @else {
+            <p class="pl-nada">{{ online() ? ('No se encontró ese carnet en el sistema.' | t) : ('Ese carnet no está en la lista descargada. Confírmalo cuando tengas señal.' | t) }}</p>
+          }
+
+          <div class="pl-acc">
+            @if (r.resultado === 'de_esta_obra' && r.persona && !r.yaMarcadoAt) {
+              <button type="button" class="pl-primario" appTapScale [disabled]="trabajando()" (click)="marcar()">{{ 'Marcar presente' | t }}</button>
+            }
+            <button type="button" class="pl-siguiente" appTapScale (click)="siguiente()">{{ 'Escanear el siguiente' | t }}</button>
+            @if (r.persona && r.resultado !== 'no_existe') {
+              <button type="button" class="pl-link pl-link--peligro" [disabled]="trabajando()" (click)="noCoincide()">{{ 'No es la persona de la foto' | t }}</button>
+            }
+          </div>
+        </div>
+      }
+    }
+  </div>
+</div>

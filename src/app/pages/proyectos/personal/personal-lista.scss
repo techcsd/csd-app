@@ -133,6 +133,32 @@
     min-width: 0;
   }
 }
+// EI6 — interruptor "Ver prueba" + aviso de coincidencias ocultas
+.pl-prueba {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  input {
+    width: 22px;
+    height: 22px;
+  }
+}
+.pl-ocultas {
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--accent);
+  font-size: 14px;
+  ul {
+    margin: 6px 0 10px;
+    padding-left: 18px;
+  }
+}
 .pl-search__filtros {
   width: 48px;
   flex: 0 0 auto;

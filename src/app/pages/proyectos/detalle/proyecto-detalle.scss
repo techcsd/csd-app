@@ -65,6 +65,26 @@
     margin-bottom: 16px;
   }
 
+  // EI2/EI5 — fila de persona vetada (nombre, motivo como insignia, quién/cuándo)
+  &__vet {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px 0;
+    border-top: 1px solid var(--color-border);
+  }
+  &__vet-nombre { font-weight: 800; font-size: 15px; color: var(--color-text-primary); }
+  &__vet-motivo {
+    align-self: flex-start;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  &__vet-meta { font-size: 12px; color: var(--color-text-secondary); }
+
   &__card {
     background: var(--color-surface);
     border: 1px solid var(--color-border);

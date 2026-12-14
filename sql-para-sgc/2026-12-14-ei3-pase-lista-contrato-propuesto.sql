@@ -1,0 +1,14 @@
+-- PROPUESTA (no se aplica desde el hijo — regla 19): contrato que la app 2.82.0 (EI3/EI5) consume de SGC-170.
+-- La app ya funciona sin esto (respaldo: levantamiento_marcar + select directo); esto lo hace exacto y offline-idempotente.
+--
+-- personal_obra_verificar_carnet(p_carnet text, p_proyecto_id uuid) returns jsonb
+--   { resultado: 'de_esta_obra'|'otra_obra'|'vetado'|'inactivo'|'no_existe',
+--     personal_id, nombre, apellido, cargo, documento_numero, estado, proyecto_id, proyecto_nombre,
+--     vetado bool, motivo_veto, ya_marcado_at timestamptz }
+-- personal_obra_pase_lista_marcar(p_personal_id uuid, p_proyecto_id uuid, p_fecha date, p_client_id uuid)
+--   idempotente por p_client_id; el SERVIDOR decide el resultado (si cambió, devolver/avisar).
+-- personal_obra_pase_lista_no_coincide(p_personal_id uuid, p_proyecto_id uuid, p_client_id uuid)
+-- personal_obra_veto_consultar(...) además devuelve: coincide_por text[] ('documento'|'nombre'|'apellido'|'telefono'|…) y bloquea bool.
+-- personal_obra_veto_excepcion_crear(p_veto_id uuid, p_motivo text, p_tipo text, p_numero text, p_nombre text, p_apellido text) returns void
+-- Todas: security definer, schema sgc, GRANT EXECUTE a authenticated, RLS/roles igual que personal_obra.
+-- Dato nuevo (CI13): quién marcó y cuándo (pase de lista) → ver docs/TIENDAS-DATOS.md.

@@ -179,6 +179,31 @@ export interface VetoConsulta {
     vetado_at: string | null;
   } | null;
   posible_coincidencia: { veto_id: string; nombre: string; categoria: string | null; tiene_documento: boolean }[];
+  /** EI5 — qué dato coincidió con la persona vetada (documento, nombre, teléfono…). Servidor 170+. */
+  coincide_por?: string[];
+  /** EI5 — el servidor decide si la coincidencia BLOQUEA el registro. Ausente = servidor viejo. */
+  bloquea?: boolean;
+}
+
+/** EI5 — ¿esta consulta bloquea el registro? Servidor nuevo manda `bloquea`; el viejo, solo `vetado`. */
+export function vetoBloquea(v: VetoConsulta | null | undefined): boolean {
+  if (!v) return false;
+  return v.bloquea ?? v.vetado;
+}
+
+const COINCIDE_LABEL: Record<string, string> = {
+  documento: 'documento',
+  nombre: 'nombre',
+  apellido: 'apellido',
+  nombre_completo: 'nombre',
+  telefono: 'teléfono',
+  carnet: 'carnet',
+};
+
+/** EI5 — "documento, nombre" a partir de `coincide_por` (vacío si el servidor no lo manda). */
+export function coincideTexto(v: VetoConsulta | null | undefined): string {
+  const arr = v?.coincide_por ?? [];
+  return arr.map((c) => COINCIDE_LABEL[c] ?? c).join(', ');
 }
 
 /** Fila de `personal_obra_vetados_en_obra`. */

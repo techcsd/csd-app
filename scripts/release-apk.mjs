@@ -44,21 +44,18 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-09';
+const RELEASED_AT = '2026-12-14';
 
-const TITULO = 'Resumen del día en tarjetas (Inventario y Flota), Mis reportes con edición, proveedor en lista al subir cotizaciones y existencias más claras';
+const TITULO = 'Pase de lista con carnet, carnet sin banda y veto por coincidencia';
 const CAMBIOS_CURADOS = [
-  { t: 'mejora', m: 'Resumen del día', d: 'Rediseño: cuatro contadores arriba y una tarjeta por grupo con filas claras y un solo botón. Bajo mínimo agrupa por artículo («RADIO BAOFENG — 12 almacenes»).' },
-  { t: 'arreglo', m: 'Resumen del día', d: 'Los hallazgos de Flota ya no caen todos en «Otros»: Combustible, Documentos del vehículo y Vehículos y uso, con títulos como «4 vehículos en uso sin señal GPS» y las placas en el detalle.' },
-  { t: 'mejora', m: 'Resumen del día', d: 'Aviso de que los agentes revisan en el servidor aunque cierres la app, y la hora de su última revisión.' },
-  { t: 'mejora', m: 'Compa', d: 'Cuando Compa deja un registro preparado aparece una tarjeta con «Revisar» que abre el borrador.' },
-  { t: 'nuevo', m: 'Borradores', d: 'Se muestran los cambios a una orden de compra y «Alinear con Odoo» con sus títulos; los botones dicen «Confirmar y aplicar» cuando es un cambio.' },
-  { t: 'nuevo', m: 'Reportes', d: 'Nueva pantalla «Mis reportes» en Soporte: ves lo que enviaste y puedes editar el título y la descripción mientras nadie lo haya tomado.' },
-  { t: 'mejora', m: 'Reportes', d: 'En la lista de reportes de administración se ve cuando uno es duplicado de otro.' },
-  { t: 'mejora', m: 'Cotizaciones', d: 'Mientras la IA lee la cotización se ve un aviso con el nombre del archivo, el tiempo y «Cancelar y llenar a mano»; los campos quedan bloqueados hasta que termine.' },
-  { t: 'mejora', m: 'Cotizaciones', d: 'El proveedor se elige de la lista (con «Otro proveedor…»); si la IA lee uno que no está registrado, la app pregunta qué hacer antes de guardar.' },
-  { t: 'mejora', m: 'Inventario', d: 'Existencias y selector de artículos avisan «hay N en otro código» cuando el mismo material con otro código sí tiene existencia, y Existencias muestra la hora de la última lectura de Odoo.' },
-  { t: 'mejora', m: 'Inventario', d: 'Al enviar una salida o un conduce, la app lee primero la existencia real de Odoo para validar con el dato correcto (si Odoo no responde, sigue como siempre).' },
+  { t: 'nuevo', m: 'Personal', d: 'Pase de lista: escanea el carnet, mira la foto del registro y confirma que la persona es de esta obra; marca presente y funciona sin señal con la lista descargada.' },
+  { t: 'nuevo', m: 'Personal', d: 'Un registro que coincide con una persona vetada (por documento, nombre u otro dato) queda bloqueado y dice con qué coincidió.' },
+  { t: 'mejora', m: 'Personal', d: 'El carnet ya no lleva la banda azul: solo los datos y un QR más grande. El PDF sale en una sola hoja carta con línea de corte (o en CR80 para impresora de carnets).' },
+  { t: 'mejora', m: 'Personal', d: 'Expediente: las fotos van justo debajo de los datos y se abren a pantalla completa con deslizar, Descargar/Compartir y Reemplazar.' },
+  { t: 'mejora', m: 'Registro', d: 'Las fotos del carnet ya no se piden antes de que exista: pasan al final como «Entrega del carnet (opcional)».' },
+  { t: 'arreglo', m: 'Personal', d: 'La búsqueda avisa cuando una persona existe pero un filtro la esconde (inactivo, prueba, otra obra) y la muestra con un toque; interruptor «Ver registros de prueba».' },
+  { t: 'arreglo', m: 'General', d: 'Las barras de búsqueda se marcan claramente al tocarlas.' },
+  { t: 'arreglo', m: 'Inventario', d: 'Artículos y existencias se leen completos aunque pasen de 1000 filas (antes llegaban cortados).' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

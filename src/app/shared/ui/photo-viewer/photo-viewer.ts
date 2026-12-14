@@ -51,6 +51,25 @@ export class PhotoViewer {
     const st = this.vm();
     return st ? st.urls[st.index] : null;
   });
+  /** EI8 — nombre de la foto actual. */
+  etiquetaActual = computed(() => {
+    const st = this.vm();
+    return st?.etiquetas?.[st.index] ?? '';
+  });
+  /** EI8 — descargar/compartir la foto actual (la acción la pone quien abre el visor). */
+  descargar(): void {
+    const st = this.vm();
+    st?.acciones?.descargar?.(st.index);
+  }
+  /** EI8 — reemplazar la foto actual: cierra el visor y deja que el llamador abra la cámara. */
+  reemplazar(): void {
+    const st = this.vm();
+    const fn = st?.acciones?.reemplazar;
+    if (!st || !fn) return;
+    const i = st.index;
+    this.pv.close();
+    fn(i);
+  }
   /** DB2 — true si hay más de una foto (muestra flechas + contador). */
   esGaleria = computed(() => (this.vm()?.urls.length ?? 0) > 1);
 
@@ -193,7 +212,7 @@ export class PhotoViewer {
     const target = ev.target as HTMLElement;
     // DB2 — el ✕ y las flechas de galería manejan su propio click; no deben
     // arrancar un gesto de pan/swipe-para-cerrar.
-    if (target.closest('.pv__close') || target.closest('.pv__arrow')) return;
+    if (target.closest('.pv__close') || target.closest('.pv__arrow') || target.closest('.pv__acciones')) return;
     this.pointers.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
     (ev.currentTarget as HTMLElement).setPointerCapture?.(ev.pointerId);
 
@@ -273,6 +292,16 @@ export class PhotoViewer {
     // Ya no quedan dedos.
     const moved = Math.hypot(ev.clientX - this.downX, ev.clientY - this.downY);
     const wasTap = moved < 12 && Date.now() - this.downTime < 260 && this.swipeDy < 12;
+
+    // EI8 — deslizar ← → cambia de foto (solo sin zoom y con más de una foto).
+    const dx = ev.clientX - this.downX;
+    const dy = ev.clientY - this.downY;
+    if (this.scale <= 1.01 && this.esGaleria() && !wasTap && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      this.swipeDy = 0;
+      if (dx < 0) this.siguiente();
+      else this.anterior();
+      return;
+    }
 
     if (this.swipeDy > 110) {
       this.closeWithExit();

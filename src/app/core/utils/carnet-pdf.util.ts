@@ -1,20 +1,25 @@
-// CE5 — PDF del carnet de personal de obra a tamaño CR80 REAL (85.60 × 53.98 mm),
-// frente y dorso (una página por cara). Espeja el diseño de la web (navy + logo
-// blanco + QR) pero generado con jsPDF para poder COMPARTIRLO desde el teléfono
-// (share-sheet) e imprimirlo a escala 100 %. El QR usa la MISMA URL pública de
-// verificación que la web (`/verificar/<carnet>`).
+// CE5/EI3b/EI9 — PDF del carnet de personal de obra.
+//  · `carta` (por defecto): UNA hoja carta con frente y dorso a tamaño REAL (CR80,
+//    85.60 × 53.98 mm) y línea de corte → se imprime en cualquier impresora y se recorta.
+//  · `cr80`: 2 páginas CR80 (frente/dorso) para impresoras de carnets.
+// EI3b — sin banda azul "Constructora SD": solo la parte blanca con los datos y un QR
+// más grande. El QR usa la MISMA URL pública de verificación que la web (`/verificar/<carnet>`).
 import { jsPDF } from 'jspdf';
 import QRCode from 'qrcode';
 import { PersonalObra, NACIONALIDAD_LABEL } from '../models/personal-obra.model';
 
 const NAVY: [number, number, number] = [30, 58, 95];
-const AMBER: [number, number, number] = [248, 178, 74];
 const ORANGE: [number, number, number] = [249, 115, 22];
 const INK: [number, number, number] = [24, 24, 27];
 const MUTED: [number, number, number] = [120, 120, 130];
+const LINE: [number, number, number] = [190, 190, 195];
 
 const CARD_W = 85.6;
 const CARD_H = 53.98;
+const LETTER_W = 215.9;
+const LETTER_H = 279.4;
+
+export type CarnetFormato = 'carta' | 'cr80';
 
 /** Descarga un asset/URL y lo devuelve como data URL (para jsPDF.addImage). */
 async function toDataUrl(url: string | null | undefined): Promise<string | null> {
@@ -43,63 +48,112 @@ export interface CarnetPdfOpts {
   fotoUrl?: string | null;
   /** URL pública de verificación (QR). `${origin}/verificar/<carnet>`. */
   verifyUrl: string;
-  /** Ruta del logo blanco (asset). */
-  logoUrl?: string;
-  /** Teléfono de Administración para el dorso. */
+  /** Teléfono de la empresa para el dorso. Sin teléfono configurado no se imprime ninguno. */
   telefono?: string;
+  /** EI9 — `carta` (1 hoja, frente + dorso + línea de corte) o `cr80` (2 páginas). */
+  formato?: CarnetFormato;
+}
+
+interface Assets {
+  foto: string | null;
+  qr: string | null;
 }
 
 /**
- * CE5 — genera el PDF CR80 (frente + dorso). Devuelve el Blob listo para
- * compartir/imprimir. Todo local (offline-friendly): jsPDF + qrcode en el bundle.
+ * Genera el PDF del carnet. Devuelve el Blob listo para compartir/imprimir.
+ * Todo local (offline-friendly): jsPDF + qrcode en el bundle.
  */
 export async function generarCarnetPdf(p: PersonalObra, opts: CarnetPdfOpts): Promise<Blob> {
-  const telefono = opts.telefono?.trim() || '(809) 534-2240';
-  const [logo, foto, qr] = await Promise.all([
-    toDataUrl(opts.logoUrl ?? 'assets/imgs/logos/csd-no-bg-logo-white.png'),
+  const formato: CarnetFormato = opts.formato ?? 'carta';
+  const telefono = opts.telefono?.trim() || '';
+  const [foto, qr] = await Promise.all([
     toDataUrl(opts.fotoUrl),
-    QRCode.toDataURL(opts.verifyUrl, { width: 300, margin: 0 }).catch(() => null),
+    QRCode.toDataURL(opts.verifyUrl, { width: 400, margin: 0 }).catch(() => null),
   ]);
+  const assets: Assets = { foto, qr };
 
-  const pdf = new jsPDF({ unit: 'mm', format: [CARD_W, CARD_H], orientation: 'landscape' });
-
-  // ───────── FRENTE ─────────
-  // Cabecera navy
-  pdf.setFillColor(...NAVY);
-  pdf.rect(0, 0, CARD_W, 12, 'F');
-  if (logo) {
-    try { pdf.addImage(logo, 'PNG', 3, 2.6, 7, 7); } catch { /* sin logo */ }
+  if (formato === 'cr80') {
+    const pdf = new jsPDF({ unit: 'mm', format: [CARD_W, CARD_H], orientation: 'landscape' });
+    dibujarFrente(pdf, p, assets, 0, 0);
+    pdf.addPage([CARD_W, CARD_H], 'landscape');
+    dibujarDorso(pdf, p, assets, telefono, 0, 0);
+    return pdf.output('blob');
   }
-  pdf.setTextColor(255, 255, 255);
+
+  // Carta: frente arriba, dorso abajo, centrados, a tamaño real, con guía de corte.
+  const pdf = new jsPDF({ unit: 'mm', format: [LETTER_W, LETTER_H], orientation: 'portrait' });
+  const x = (LETTER_W - CARD_W) / 2;
+  const yFrente = 38;
+  const yDorso = yFrente + CARD_H + 26;
+
+  pdf.setTextColor(...MUTED);
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(9);
-  pdf.text('CONSTRUCTORA SD', 12, 5.6);
-  pdf.setTextColor(...AMBER);
+  pdf.setFontSize(10);
+  pdf.text('Carnet de personal de obra', LETTER_W / 2, 20, { align: 'center' });
   pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(5.5);
-  pdf.text('CARNET DE PERSONAL DE OBRA', 12, 9.2);
+  pdf.setFontSize(8);
+  pdf.text('Imprime al 100 % (sin ajustar a la página) y recorta por la línea punteada.', LETTER_W / 2, 25, { align: 'center' });
+
+  rotulo(pdf, 'FRENTE', x, yFrente - 3);
+  dibujarFrente(pdf, p, assets, x, yFrente);
+  marcoCorte(pdf, x, yFrente);
+
+  rotulo(pdf, 'DORSO', x, yDorso - 3);
+  dibujarDorso(pdf, p, assets, telefono, x, yDorso);
+  marcoCorte(pdf, x, yDorso);
+
+  return pdf.output('blob');
+}
+
+function rotulo(pdf: jsPDF, txt: string, x: number, y: number): void {
+  pdf.setTextColor(...MUTED);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(7);
+  pdf.text(txt, x, y);
+}
+
+/** Línea de corte punteada alrededor de la tarjeta (con 1.5 mm de holgura). */
+function marcoCorte(pdf: jsPDF, x: number, y: number): void {
+  const g = 1.5;
+  pdf.setDrawColor(...LINE);
+  pdf.setLineWidth(0.2);
+  pdf.setLineDashPattern([1.2, 1.2], 0);
+  pdf.rect(x - g, y - g, CARD_W + g * 2, CARD_H + g * 2, 'S');
+  pdf.setLineDashPattern([], 0);
+}
+
+function dibujarFrente(pdf: jsPDF, p: PersonalObra, a: Assets, ox: number, oy: number): void {
+  // Fondo blanco + borde fino (la tarjeta es solo la parte blanca, sin banda).
+  pdf.setFillColor(255, 255, 255);
+  pdf.rect(ox, oy, CARD_W, CARD_H, 'F');
+  pdf.setDrawColor(...LINE);
+  pdf.setLineWidth(0.15);
+  pdf.rect(ox, oy, CARD_W, CARD_H, 'S');
 
   // Foto / iniciales (3:4)
-  const fx = 3, fy = 15, fw = 18, fh = 24;
-  if (foto) {
+  const fx = ox + 4, fy = oy + 4, fw = 22, fh = 29;
+  if (a.foto) {
     try {
-      pdf.addImage(foto, 'JPEG', fx, fy, fw, fh);
+      pdf.addImage(a.foto, 'JPEG', fx, fy, fw, fh);
     } catch {
-      drawIniciales(pdf, p, fx, fy, fw, fh);
+      dibujarIniciales(pdf, p, fx, fy, fw, fh);
     }
   } else {
-    drawIniciales(pdf, p, fx, fy, fw, fh);
+    dibujarIniciales(pdf, p, fx, fy, fw, fh);
   }
 
   // Datos
-  const ix = 24;
+  const ix = ox + 30;
+  const anchoNombre = CARD_W - 30 - 4;
   pdf.setTextColor(...INK);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(9.5);
   const nombre = `${p.nombre ?? ''} ${p.apellido ?? ''}`.trim();
-  pdf.text(pdf.splitTextToSize(nombre, CARD_W - ix - 3), ix, 19);
+  const lineasNombre = (pdf.splitTextToSize(nombre, anchoNombre) as string[]).slice(0, 2);
+  pdf.text(lineasNombre, ix, oy + 8);
+  let y = oy + 8 + lineasNombre.length * 4 + 1.5;
 
-  const row = (label: string, value: string, y: number): void => {
+  const row = (label: string, value: string): void => {
     pdf.setFont('helvetica', 'normal');
     pdf.setFontSize(6);
     pdf.setTextColor(...MUTED);
@@ -107,58 +161,56 @@ export async function generarCarnetPdf(p: PersonalObra, opts: CarnetPdfOpts): Pr
     pdf.setTextColor(...INK);
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(6.5);
-    pdf.text(pdf.splitTextToSize(value || '—', CARD_W - ix - 3), ix + 15, y);
+    const l = (pdf.splitTextToSize(value || '—', CARD_W - 30 - 15 - 3) as string[]).slice(0, 2);
+    pdf.text(l, ix + 15, y);
+    y += l.length > 1 ? 7.4 : 4.2;
   };
-  const cargo = p.cargo ? `${p.cargo.nombre} · ${p.cargo.codigo}` : '—';
-  row('Cargo:', cargo, 25.5);
-  row('Obra:', p.proyecto?.nombre ?? '—', 30);
-  row('Nacionalidad:', NACIONALIDAD_LABEL[p.nacionalidad] ?? p.nacionalidad, 34.5);
-  row('Documento:', p.documento_numero ?? '—', 39);
+  row('Cargo:', p.cargo ? `${p.cargo.nombre} · ${p.cargo.codigo}` : '—');
+  row('Obra:', p.proyecto?.nombre ?? '—');
+  row('Nacionalidad:', NACIONALIDAD_LABEL[p.nacionalidad] ?? p.nacionalidad);
+  row('Documento:', p.documento_numero ?? '—');
 
-  // Pie: número de carnet + QR
+  // Pie: número de carnet (bajo la foto) + QR grande abajo a la derecha.
   pdf.setTextColor(...ORANGE);
   pdf.setFont('helvetica', 'bold');
-  pdf.setFontSize(8);
-  pdf.text(p.carnet_numero ?? 'SIN CARNET', 3, 49);
+  pdf.setFontSize(8.5);
+  pdf.text(p.carnet_numero ?? 'SIN CARNET', ox + 4, oy + 40);
   pdf.setTextColor(...MUTED);
   pdf.setFont('helvetica', 'normal');
-  pdf.setFontSize(4.6);
-  pdf.text('Verifica escaneando el código', 3, 52);
-  if (qr) {
-    try { pdf.addImage(qr, 'PNG', CARD_W - 17, 38, 14, 14); } catch { /* sin QR */ }
+  pdf.setFontSize(5);
+  pdf.text('Verifica escaneando el código', ox + 4, oy + 44);
+  if (a.qr) {
+    try { pdf.addImage(a.qr, 'PNG', ox + CARD_W - 23.5, oy + CARD_H - 23.5, 20, 20); } catch { /* sin QR */ }
   }
+}
 
-  // ───────── DORSO ─────────
-  pdf.addPage([CARD_W, CARD_H], 'landscape');
+function dibujarDorso(pdf: jsPDF, p: PersonalObra, a: Assets, telefono: string, ox: number, oy: number): void {
   pdf.setFillColor(255, 255, 255);
-  pdf.rect(0, 0, CARD_W, CARD_H, 'F');
-  if (qr) {
-    try { pdf.addImage(qr, 'PNG', (CARD_W - 24) / 2, 6, 24, 24); } catch { /* sin QR */ }
+  pdf.rect(ox, oy, CARD_W, CARD_H, 'F');
+  pdf.setDrawColor(...LINE);
+  pdf.setLineWidth(0.15);
+  pdf.rect(ox, oy, CARD_W, CARD_H, 'S');
+  if (a.qr) {
+    try { pdf.addImage(a.qr, 'PNG', ox + (CARD_W - 26) / 2, oy + 5, 26, 26); } catch { /* sin QR */ }
   }
   pdf.setTextColor(...ORANGE);
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(9);
-  pdf.text(p.carnet_numero ?? '', CARD_W / 2, 35, { align: 'center' });
+  pdf.text(p.carnet_numero ?? '', ox + CARD_W / 2, oy + 36, { align: 'center' });
   pdf.setTextColor(...INK);
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(5.4);
-  pdf.text(
-    pdf.splitTextToSize(
-      `Este carnet es propiedad de Constructora SD. Si lo encuentras, llama al ${telefono}.`,
-      CARD_W - 12,
-    ),
-    CARD_W / 2,
-    41,
-    { align: 'center' },
-  );
+  // Sin teléfono configurado no se imprime ninguno inventado.
+  const aviso = telefono
+    ? `Este carnet es propiedad de Constructora SD. Si lo encuentras, llama al ${telefono}.`
+    : 'Este carnet es propiedad de Constructora SD. Si lo encuentras, devuélvelo a la empresa.';
+  pdf.text(pdf.splitTextToSize(aviso, CARD_W - 12) as string[], ox + CARD_W / 2, oy + 41.5, { align: 'center' });
   pdf.setTextColor(...MUTED);
   pdf.setFontSize(5);
-  pdf.text('Válido mientras el portador esté activo en la obra.', CARD_W / 2, 49, { align: 'center' });
-
-  return pdf.output('blob');
+  pdf.text('Válido mientras el portador esté activo en la obra.', ox + CARD_W / 2, oy + 49.5, { align: 'center' });
 }
 
-function drawIniciales(pdf: jsPDF, p: PersonalObra, x: number, y: number, w: number, h: number): void {
+function dibujarIniciales(pdf: jsPDF, p: PersonalObra, x: number, y: number, w: number, h: number): void {
   pdf.setFillColor(...NAVY);
   pdf.rect(x, y, w, h, 'F');
   pdf.setTextColor(255, 255, 255);

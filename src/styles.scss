@@ -230,6 +230,30 @@ select.field:focus {
   border-color: var(--brand); /* CB — foco navy + halo (Regla 7) */
   box-shadow: var(--focus-ring);
 }
+// EI4 — barra de búsqueda: al tocarla, borde naranja + halo marcado + un pequeño "toque".
+// Antes el halo era navy al 18 % y el usuario tocaba 3 veces creyendo que no había llegado.
+input[type='search']:focus,
+input[type='search']:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(255 95 0 / 0.28);
+  animation: search-focus-pop 0.22s ease-out;
+}
+// Contenedores con borde propio que envuelven al input (ej. buscador global).
+.busc__field-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgb(255 95 0 / 0.28);
+}
+@keyframes search-focus-pop {
+  0% { transform: scale(0.985); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  input[type='search']:focus,
+  input[type='search']:focus-visible {
+    animation: none;
+  }
+}
 input.field::placeholder,
 textarea.field::placeholder {
   color: var(--color-text-secondary);

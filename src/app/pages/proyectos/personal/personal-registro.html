@@ -68,11 +68,16 @@
             <div class="preg__band preg__band--warn">⚠️ {{ 'Revisa que la foto de la persona coincida con el documento.' | t }}</div>
           }
           @if (vetoAviso(); as vt) {
-            @if (vt.vetado && vt.veto) {
+            @if (vetoBloqueado() && vt.veto) {
               <div class="preg__band preg__band--warn" role="alert">
-                <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                <b>{{ "Registro bloqueado: coincide con una persona vetada" | t }}</b>: {{ vt.veto.nombre }}.@if (coincideTxt()) { <br />{{ "Coincide" | t }}: <b>{{ coincideTxt() }}</b> }
                 <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                 @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+                @if (puedeExcepcionVeto()) {
+                  <br /><label class="field-label" for="exc-motivo">{{ "Es otra persona (con motivo)" | t }}</label>
+                  <input id="exc-motivo" class="field" type="text" [ngModel]="excepcionMotivo()" (ngModelChange)="excepcionMotivo.set($event)" [placeholder]="'Por qué no es la misma persona' | t" />
+                  <button type="button" class="preg__dup-btn" [disabled]="excepcionEnviando() || excepcionMotivo().trim().length < 5" (click)="aprobarExcepcionVeto()">{{ "Es otra persona" | t }}</button>
+                }
               </div>
             } @else if (vt.posible_coincidencia.length) {
               <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>
@@ -91,6 +96,13 @@
 
         <!-- ═══════════ HOJA: DATOS ═══════════ -->
         @case ('datos') {
+          @if (vetoBloqueado() && vetoAviso(); as vt) {
+            <div class="preg__band preg__band--warn" role="alert">
+              <b>{{ "Registro bloqueado: coincide con una persona vetada" | t }}</b>@if (vt.veto) { : {{ vt.veto.nombre }}. }
+              @if (coincideTxt()) { <br />{{ "Coincide" | t }}: <b>{{ coincideTxt() }}</b> }
+              @if (vt.veto?.motivo) { <br />{{ "Motivo" | t }}: {{ vt.veto?.motivo }} }
+            </div>
+          }
           <label class="field-label">{{ 'Obra' | t }} <span class="preg__req">*</span></label>
           <app-collapsible-select
             [label]="'Obra' | t" icon="🏗"
@@ -156,11 +168,16 @@
             <input id="doc" class="field" type="text" [appCedulaMask]="tipoDocumento() === 'cedula'" [ngModel]="documentoNumero()" (ngModelChange)="documentoNumero.set($event)" (blur)="verificarDuplicado()" [placeholder]="'Cédula o pasaporte' | t" />
 
             @if (vetoAviso(); as vt) {
-              @if (vt.vetado && vt.veto) {
+              @if (vetoBloqueado() && vt.veto) {
                 <div class="preg__band preg__band--warn" role="alert">
-                  <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                  <b>{{ "Registro bloqueado: coincide con una persona vetada" | t }}</b>: {{ vt.veto.nombre }}.@if (coincideTxt()) { <br />{{ "Coincide" | t }}: <b>{{ coincideTxt() }}</b> }
                   <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                   @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+                @if (puedeExcepcionVeto()) {
+                  <br /><label class="field-label" for="exc-motivo">{{ "Es otra persona (con motivo)" | t }}</label>
+                  <input id="exc-motivo" class="field" type="text" [ngModel]="excepcionMotivo()" (ngModelChange)="excepcionMotivo.set($event)" [placeholder]="'Por qué no es la misma persona' | t" />
+                  <button type="button" class="preg__dup-btn" [disabled]="excepcionEnviando() || excepcionMotivo().trim().length < 5" (click)="aprobarExcepcionVeto()">{{ "Es otra persona" | t }}</button>
+                }
                 </div>
               } @else if (vt.posible_coincidencia.length) {
                 <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>
@@ -235,6 +252,24 @@
           <p class="preg__intro">{{ 'Este es el carnet que se generará. El número se emite en el servidor al sincronizar.' | t }}</p>
           <app-personal-carnet [personal]="carnetPreview()" [fotoDataUrl]="fotoPersonaUrl()" [verifyUrl]="verifyUrl()" />
           <div class="preg__band preg__band--info">🔗 {{ 'El código QR abre el expediente de esta persona en la web para verificarla.' | t }}</div>
+          <!-- EI7 — Entrega del carnet (opcional): las fotos que antes se pedían sin carnet -->
+          <label class="field-label preg__mt">{{ 'Entrega del carnet (opcional)' | t }}</label>
+          <p class="preg__sub">{{ 'Si ya le entregaste el carnet, toma estas fotos; si no, añádelas luego desde el expediente.' | t }}</p>
+          <div class="preg__guia">
+            @for (g of guiaEntrega; track g.tipo) {
+              <div class="preg__guia-item">
+                <div class="preg__guia-txt">
+                  <span class="preg__guia-label">{{ g.label | t }}</span>
+                  <span class="preg__guia-ayuda">{{ g.ayuda | t }}</span>
+                </div>
+                <app-photo-slot
+                  [label]="g.label | t" [hint]="g.hint" [gallery]="false"
+                  [foto]="fotoDe(g.tipo)"
+                  (captured)="onFoto(g.tipo, $event)" (cleared)="onFotoClear(g.tipo)"
+                />
+              </div>
+            }
+          </div>
         }
 
         <!-- ═══════════ HOJA: RESUMEN ═══════════ -->
@@ -256,11 +291,16 @@
             <div class="preg__band preg__band--info">📷 {{ 'Faltan fotos' | t }} ({{ fotosFaltantes() }}). {{ 'Puedes registrar igual y añadirlas después desde el expediente.' | t }}</div>
           }
           @if (vetoAviso(); as vt) {
-            @if (vt.vetado && vt.veto) {
+            @if (vetoBloqueado() && vt.veto) {
               <div class="preg__band preg__band--warn" role="alert">
-                <b>{{ "Persona vetada — no se puede registrar" | t }}</b>: {{ vt.veto.nombre }}.
+                <b>{{ "Registro bloqueado: coincide con una persona vetada" | t }}</b>: {{ vt.veto.nombre }}.@if (coincideTxt()) { <br />{{ "Coincide" | t }}: <b>{{ coincideTxt() }}</b> }
                 <br />{{ "Motivo" | t }}: {{ vt.veto.motivo || ("Sin motivo registrado" | t) }}@if (vt.veto.categoria) { · {{ categoriaVeto(vt.veto.categoria) }} }
                 @if (vt.veto.vetado_por_nombre) { <br />{{ "Vetado por" | t }} {{ vt.veto.vetado_por_nombre }}@if (vt.veto.vetado_at) { · {{ vt.veto.vetado_at | date: "dd/MM/yyyy" }} } }
+                @if (puedeExcepcionVeto()) {
+                  <br /><label class="field-label" for="exc-motivo">{{ "Es otra persona (con motivo)" | t }}</label>
+                  <input id="exc-motivo" class="field" type="text" [ngModel]="excepcionMotivo()" (ngModelChange)="excepcionMotivo.set($event)" [placeholder]="'Por qué no es la misma persona' | t" />
+                  <button type="button" class="preg__dup-btn" [disabled]="excepcionEnviando() || excepcionMotivo().trim().length < 5" (click)="aprobarExcepcionVeto()">{{ "Es otra persona" | t }}</button>
+                }
               </div>
             } @else if (vt.posible_coincidencia.length) {
               <div class="preg__band preg__band--warn">⚠️ {{ "Hay una persona vetada con un nombre parecido. Verifica el documento." | t }}</div>

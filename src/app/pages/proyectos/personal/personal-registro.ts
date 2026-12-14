@@ -35,6 +35,8 @@ import {
   Cargo,
   FotoTipo,
   FOTOS_GUIA,
+  vetoBloquea,
+  coincideTexto,
   NACIONALIDADES,
   TIPOS_DOCUMENTO,
   CUADRILLAS,
@@ -136,12 +138,20 @@ export class PersonalRegistroPage implements OnDestroy {
   /** Guía de la foto del documento (paso 2, y 1ra foto del modo rápido). */
   readonly guiaDocumento = FOTOS_GUIA.find((g) => g.tipo === 'documento')!;
   /** DB2 — 2da foto del modo rápido (persona sosteniendo el documento). */
-  readonly guiaPersonaDoc = FOTOS_GUIA.find((g) => g.tipo === 'persona_carnet_cedula')!;
+  // EI7 — en el registro rápido la 2da foto es "Persona con su cédula" (aún no hay carnet).
+  readonly guiaPersonaDoc = {
+    ...FOTOS_GUIA.find((g) => g.tipo === 'persona_carnet_cedula')!,
+    label: 'Persona con su cédula',
+    ayuda: 'Sosteniendo su cédula, rostro visible.',
+  };
   /** CP1/AW12 — glifos desde TS (guarda no-ai-tropes: nada de emoji literal nuevo en la plantilla). */
   readonly glyphRapido = '⚡';
   readonly glyphCompleto = '📝';
-  /** Fotos guiadas del paso 3 (todas menos el documento, que va en el paso 2). */
-  readonly guiaFotos = FOTOS_GUIA.filter((g) => g.tipo !== 'documento');
+  /** EI7 — fotos del paso 3: persona y pared (el documento va en el paso 2). Las del carnet
+   *  ya no se piden aquí: aún no existe, van en el paso Carnet como "Entrega" opcional. */
+  readonly guiaFotos = FOTOS_GUIA.filter((g) => g.tipo === 'persona' || g.tipo === 'pared');
+  /** EI7 — "Entrega del carnet (opcional)": se toma tras emitirlo, en el paso Carnet. */
+  readonly guiaEntrega = FOTOS_GUIA.filter((g) => g.tipo === 'carnet' || g.tipo === 'persona_carnet_cedula');
 
   // ── DB2 — Registro rápido (2 fotos) ───────────────────────────────────────
   modoRegistro = signal<ModoRegistro>('completo');
@@ -276,11 +286,11 @@ export class PersonalRegistroPage implements OnDestroy {
       case 'modo':
         return true;
       case 'datos':
-        return !!(this.proyectoId() && this.nombre().trim() && this.nacionalidad() && this.cargoId());
+        return !!(this.proyectoId() && this.nombre().trim() && this.nacionalidad() && this.cargoId()) && !this.vetoBloqueado(); // EI5
       // CE4 — las 5 fotos son OPCIONALES: ni el documento ni la foto de la persona
       // son un muro. Se marcan como "Falta foto" en el expediente y se añaden luego.
       case 'documento':
-        return !this.vetoAviso()?.vetado; // ED4 — persona vetada: no se avanza
+        return !this.vetoBloqueado(); // ED4/EI5 — persona vetada (o coincidente): no se avanza
       case 'fotos':
         return true;
       // DB2 — las 2 fotos del modo rápido tampoco son un muro (CE4): se puede seguir
@@ -303,11 +313,14 @@ export class PersonalRegistroPage implements OnDestroy {
   puedeRegistrar = computed(
     () =>
       !!(this.proyectoId() && this.nombre().trim() && this.nacionalidad() && this.cargoId()) &&
-      !this.vetoAviso()?.vetado, // ED4 — nunca se encola el registro de una persona vetada
+      !this.vetoBloqueado(), // ED4/EI5 — nunca se encola el registro de una persona vetada
   );
 
   /** CE4 — tipos de foto que faltan (para el aviso suave en el resumen). */
-  fotosFaltantes = computed(() => FOTOS_GUIA.filter((g) => !this.fotos()[g.tipo]).length);
+  // EI7 — solo cuentan las 3 de evidencia (persona, documento, pared); la entrega del carnet es opcional.
+  fotosFaltantes = computed(
+    () => FOTOS_GUIA.filter((g) => ['persona', 'documento', 'pared'].includes(g.tipo) && !this.fotos()[g.tipo]).length,
+  );
 
   // ── CE16 — aviso de documento duplicado (suave, no bloquea) ──────────────────
   dupAviso = signal<{ id: string; nombre: string; proyecto: string | null }[]>([]);
@@ -315,6 +328,28 @@ export class PersonalRegistroPage implements OnDestroy {
   /** ED4 — veto vigente por documento (bloquea) / coincidencia por nombre (aviso). */
   vetoAviso = signal<VetoConsulta | null>(null);
   categoriaVeto = etiquetaCategoriaVeto;
+  /** EI5 — "Es otra persona" aprobada con motivo: levanta el bloqueo SOLO para este registro. */
+  vetoExcepcion = signal(false);
+  excepcionMotivo = signal('');
+  excepcionEnviando = signal(false);
+  vetoBloqueado = computed(() => !this.vetoExcepcion() && vetoBloquea(this.vetoAviso()));
+  coincideTxt = computed(() => coincideTexto(this.vetoAviso()));
+  /** EI5 — quien puede vetar (admin / legal) puede declarar "es otra persona". */
+  puedeExcepcionVeto = computed(() => this.ctx.esAdmin() || this.ctx.hasModulo('legal'));
+
+  async aprobarExcepcionVeto(): Promise<void> {
+    const v = this.vetoAviso();
+    const motivo = this.excepcionMotivo().trim();
+    if (!v || motivo.length < 5 || this.excepcionEnviando()) return;
+    this.excepcionEnviando.set(true);
+    try {
+      const ok = await this.service.crearExcepcionVeto(v, motivo, this.tipoDocumento(), this.documentoNumero(), this.nombre(), this.apellido());
+      if (ok) this.vetoExcepcion.set(true);
+      else this.toast.error(this.i18n.t('No se pudo registrar la excepción. Pide a un administrador que la cree en la web.'));
+    } finally {
+      this.excepcionEnviando.set(false);
+    }
+  }
 
   primaryBtn = computed(() => {
     if (this.submitting()) return this.i18n.t('Registrando…');
@@ -593,19 +628,23 @@ export class PersonalRegistroPage implements OnDestroy {
    */
   async verificarDuplicado(): Promise<void> {
     const numero = this.documentoNumero().trim();
-    if (!numero || !this.requiereDocumento()) {
+    const conDoc = !!numero && this.requiereDocumento();
+    // EI5 — el veto se consulta también por NOMBRE (sin documento): una persona vetada no
+    // debe poder re-registrarse solo porque no se tecleó la cédula.
+    if (!conDoc && !this.nombre().trim()) {
       this.dupAviso.set([]);
       this.vetoAviso.set(null);
       return;
     }
     const token = ++this.dupCheckToken;
     const [hits, veto] = await Promise.all([
-      this.service.docExiste(this.tipoDocumento(), numero, this.registroId()),
-      this.service.consultarVeto(this.tipoDocumento(), numero, this.nombre(), this.apellido()),
+      conDoc ? this.service.docExiste(this.tipoDocumento(), numero, this.registroId()) : Promise.resolve([]),
+      this.service.consultarVeto(this.tipoDocumento(), conDoc ? numero : '', this.nombre(), this.apellido()),
     ]);
     if (token === this.dupCheckToken) {
       this.dupAviso.set(hits);
       this.vetoAviso.set(veto);
+      this.vetoExcepcion.set(false); // otra consulta → la excepción anterior ya no aplica
     }
   }
 
@@ -615,7 +654,7 @@ export class PersonalRegistroPage implements OnDestroy {
     // CE16 — al salir del paso de documento, revisa duplicados (no bloquea el avance).
     // ED4 — pero el VETO sí bloquea: se espera la consulta (tope 3 s; offline/lento
     // no frena el avance — el servidor rechaza con persona_vetada si hace falta).
-    if (this.pasoActual()?.key === 'documento') {
+    if (this.pasoActual()?.key === 'documento' || this.pasoActual()?.key === 'datos') {
       void Promise.race([this.verificarDuplicado(), new Promise<void>((r) => setTimeout(r, 3000))]).then(() => {
         if (this.pasoValido()) this.avanzar();
       });

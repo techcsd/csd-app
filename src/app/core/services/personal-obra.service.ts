@@ -326,6 +326,27 @@ export class PersonalObraService {
     }
   }
 
+  /**
+   * EI5 — "Es otra persona (con motivo)": deja constancia de que la coincidencia con el veto
+   * es un falso positivo para ESTE registro. Contrato de SGC-170 (`personal_obra_veto_excepcion_crear`);
+   * si el servidor aún no lo tiene devuelve false y el registro sigue bloqueado.
+   */
+  async crearExcepcionVeto(v: VetoConsulta, motivo: string, tipo: string, numero: string, nombre: string, apellido: string): Promise<boolean> {
+    try {
+      const { error } = await this.client.rpc('personal_obra_veto_excepcion_crear', {
+        p_veto_id: v.veto?.id ?? v.posible_coincidencia[0]?.veto_id ?? null,
+        p_motivo: motivo.trim(),
+        p_tipo: tipo,
+        p_numero: numero?.trim() || null,
+        p_nombre: nombre?.trim() || null,
+        p_apellido: apellido?.trim() || null,
+      });
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
   /** Vetados activos en una obra (o en todas las visibles si proyectoId es null). */
   async cargarVetados(proyectoId: string | null = null): Promise<VetadoEnObra[]> {
     try {
@@ -424,7 +445,16 @@ export class PersonalObraService {
     const { data } = await this.client.storage
       .from(BUCKET)
       .createSignedUrl(path, 3600, thumb ? { transform: { width: 400, quality: 70 } } : undefined);
-    return data?.signedUrl ?? null;
+    if (data?.signedUrl) return data.signedUrl;
+    // EI8 — respaldo: si no se pudo firmar la URL (transformación/plan o política), baja el
+    // archivo y lo muestra como blob local en vez de dejar la foto "invisible".
+    try {
+      const dl = await this.client.storage.from(BUCKET).download(path);
+      if (dl.data) return URL.createObjectURL(dl.data);
+    } catch {
+      /* sin respaldo */
+    }
+    return null;
   }
 
   // ── Registro (offline-first, por outbox) ────────────────────────────────────

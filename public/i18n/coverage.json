@@ -1,8 +1,8 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8707,
-  "conT": 8706,
+  "literales": 8760,
+  "conT": 8759,
   "sinT": 1,
   "pantallas": 299,
   "byScreen": {
@@ -55,7 +55,7 @@
       "ht": 100
     },
     "core/models": {
-      "conT": 172,
+      "conT": 173,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -983,7 +983,7 @@
       "ht": 100
     },
     "pages/proyectos/detalle": {
-      "conT": 33,
+      "conT": 34,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -999,7 +999,7 @@
       "ht": 100
     },
     "pages/proyectos/personal": {
-      "conT": 219,
+      "conT": 267,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2159,7 +2159,7 @@
       "ht": 100
     },
     "shared/ui/personal-carnet": {
-      "conT": 9,
+      "conT": 8,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2175,7 +2175,7 @@
       "ht": 100
     },
     "shared/ui/photo-viewer": {
-      "conT": 5,
+      "conT": 7,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2327,7 +2327,7 @@
       "ht": 100
     },
     "shared/ui/vehiculo-picker": {
-      "conT": 12,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
