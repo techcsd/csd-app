@@ -3,14 +3,14 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.98%** · **Kreyòl: 99.98%** (8707 textos medidos en 299 pantallas)
-- Textos con t(): 8706 · sin t(): 1
+- **English: 99.98%** · **Kreyòl: 99.98%** (8760 textos medidos en 299 pantallas)
+- Textos con t(): 8759 · sin t(): 1
 - Pantallas `enforce:true`: 252 de 299
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/models | 172 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/models | 173 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/services | 260 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 169 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -124,9 +124,9 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos | 20 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/avisos | 4 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/cronograma | 80 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/proyectos/detalle | 33 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/proyectos/detalle | 34 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/form | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/proyectos/personal | 219 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/proyectos/personal | 267 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reportar | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reportar/mis-reportes | 20 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -250,9 +250,9 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/ui/momento | 12 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/notif-health-band | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/pdf-viewer | 2 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| shared/ui/personal-carnet | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/personal-carnet | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/photo-slot | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| shared/ui/photo-viewer | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/photo-viewer | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/pipes | 1 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/selector-categorias | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/share-sheet | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -263,7 +263,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/ui/sync-badge | 4 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/taller-picker | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/vehiculo-card | 2 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| shared/ui/vehiculo-picker | 12 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/vehiculo-picker | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/video-player | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/voice-notes | 2 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/voice-recorder | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |

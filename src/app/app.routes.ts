@@ -1328,6 +1328,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/proyectos/personal/personal-registro').then((m) => m.PersonalRegistroPage),
   },
   {
+    // EI3 — Pase de lista con carnet (antes de ':id').
+    path: 'proyectos/personal/pase-lista',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/proyectos/personal/pase-lista').then((m) => m.PaseListaPage),
+  },
+  {
     // DB3 — "Levantamiento de hoy" (roll call): debe ir ANTES de ':id' (si no, la
     // ruta genérica se traga 'levantamiento' como si fuera un id de personal).
     path: 'proyectos/personal/levantamiento',

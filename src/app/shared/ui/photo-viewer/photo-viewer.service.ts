@@ -11,9 +11,19 @@ export interface PhotoViewerState {
   index: number;
   /** Rect del elemento tocado, para la animación "crece desde ahí" (solo en la apertura). */
   rect: DOMRect | null;
+  /** EI8 — nombre de cada foto (se muestra sobre la imagen). */
+  etiquetas?: string[];
+  /** EI8 — acciones sobre la foto actual (Descargar/Compartir, Reemplazar). */
+  acciones?: PhotoViewerAcciones;
   /** Token para distinguir aperturas sucesivas (NO cambia al navegar siguiente/anterior,
    *  así la animación de apertura no se repite al pasar de foto dentro de la galería). */
   at: number;
+}
+
+/** EI8 — acciones opcionales del visor; reciben el índice de la foto actual. */
+export interface PhotoViewerAcciones {
+  descargar?: (index: number) => void;
+  reemplazar?: (index: number) => void;
 }
 
 /**
@@ -44,14 +54,27 @@ export class PhotoViewerService {
   /** DB2 — abre el visor con VARIAS fotos, arrancando en `index`. Las URLs vacías/nulas
    *  se descartan (nunca una posición "rota" en la galería); si no queda ninguna, no
    *  abre nada (mismo contrato que `open`). */
-  openGaleria(urls: ReadonlyArray<string | null | undefined>, index: number, origen?: DOMRect | HTMLElement | null): void {
-    const limpias = urls.filter((u): u is string => !!u);
+  openGaleria(
+    urls: ReadonlyArray<string | null | undefined>,
+    index: number,
+    origen?: DOMRect | HTMLElement | null,
+    extra?: { etiquetas?: string[]; acciones?: PhotoViewerAcciones },
+  ): void {
+    // EI8 — las etiquetas siguen a sus URLs aunque se descarten las vacías.
+    const etiquetas: string[] = [];
+    const limpias: string[] = [];
+    urls.forEach((u, i) => {
+      if (u) {
+        limpias.push(u);
+        etiquetas.push(extra?.etiquetas?.[i] ?? '');
+      }
+    });
     if (!limpias.length) return;
     let rect: DOMRect | null = null;
     if (origen instanceof HTMLElement) rect = origen.getBoundingClientRect();
     else if (origen) rect = origen;
     const i = Math.min(Math.max(index, 0), limpias.length - 1);
-    this._estado.set({ urls: limpias, index: i, rect, at: Date.now() });
+    this._estado.set({ urls: limpias, index: i, rect, at: Date.now(), etiquetas, acciones: extra?.acciones });
   }
 
   /** DB2 — siguiente foto de la galería (cíclico). No-op si solo hay una. */

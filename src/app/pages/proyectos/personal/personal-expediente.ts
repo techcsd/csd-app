@@ -19,7 +19,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { CameraService } from '../../../core/services/camera.service';
 import { ExportService } from '../../../core/services/export.service';
 import { PersonalObraService } from '../../../core/services/personal-obra.service';
-import { generarCarnetPdf } from '../../../core/utils/carnet-pdf.util';
+import { generarCarnetPdf, CarnetFormato } from '../../../core/utils/carnet-pdf.util';
 import { humanizeError } from '../../../shared/util/friendly-error.util';
 import {
   Cargo,
@@ -281,6 +281,48 @@ export class PersonalExpedientePage implements OnInit {
     if (url) this.lightboxUrl.set(url);
   }
 
+  /** EI8 — fotos que no cargaron (URL firmada caducada / sin acceso): se ofrece reintentar. */
+  fotosRotas = signal<Set<FotoTipo>>(new Set());
+  fotoRota(tipo: FotoTipo): void {
+    this.fotosRotas.update((s) => new Set(s).add(tipo));
+  }
+
+  /**
+   * EI8 — abre el visor global a pantalla completa con TODAS las fotos del expediente:
+   * deslizar ← →, nombre de la foto, Descargar/Compartir y Reemplazar (si puede gestionar).
+   */
+  abrirGaleria(ev: Event, tipo: FotoTipo): void {
+    const items = this.fotosGuia.filter((g) => !!this.fotos()[g.tipo]);
+    const idx = Math.max(0, items.findIndex((g) => g.tipo === tipo));
+    this.photoViewer.openGaleria(
+      items.map((g) => this.fotos()[g.tipo]),
+      idx,
+      ev.currentTarget as HTMLElement,
+      {
+        etiquetas: items.map((g) => this.i18n.t(g.label)),
+        acciones: {
+          descargar: (i) => void this.descargarFoto(items[i].tipo, items[i].label),
+          reemplazar: this.puedeGestionar() ? (i) => void this.agregarFoto(items[i].tipo) : undefined,
+        },
+      },
+    );
+  }
+
+  /** EI8 — descarga/comparte la foto (share-sheet en el teléfono, descarga en la PWA). */
+  private async descargarFoto(tipo: FotoTipo, label: string): Promise<void> {
+    const url = this.fotos()[tipo];
+    const p = this.personal();
+    if (!url || !p) return;
+    try {
+      const blob = await (await fetch(url)).blob();
+      const base = `${p.nombre}-${tipo}`.replace(/[^a-z0-9-]/gi, '');
+      const res = await this.exporter.shareRaw(blob, `${base}.jpg`, blob.type || 'image/jpeg', this.i18n.t(label));
+      if (res.fallback) this.toast.success(this.i18n.t('Foto descargada.'));
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo descargar la foto.'));
+    }
+  }
+
   /**
    * CE4 — añadir/reemplazar una foto desde el expediente (cámara). La compresión
    * aplica el arreglo CE6 (fondo blanco / HEIC / validación de monocromo). Se
@@ -312,7 +354,7 @@ export class PersonalExpedientePage implements OnInit {
    * mismo diseño de la web y lo manda por el share-sheet (WhatsApp, imprimir, etc.).
    * Registra la reimpresión (auditoría). Requiere carnet emitido (número).
    */
-  async compartirCarnet(): Promise<void> {
+  async compartirCarnet(formato: CarnetFormato = 'carta'): Promise<void> {
     const p = this.personal();
     if (!p || this.compartiendo()) return;
     if (this.veto()) return; // ED4 — no se emite/comparte carnet de una persona vetada
@@ -325,9 +367,10 @@ export class PersonalExpedientePage implements OnInit {
       const blob = await generarCarnetPdf(p, {
         fotoUrl: this.fotoPersonaUrl(),
         verifyUrl: this.verifyUrl(),
+        formato,
       });
       void this.service.registrarReimpresion(p.id); // auditoría (best-effort)
-      const nombre = `carnet-${p.carnet_numero}`.replace(/[^a-z0-9-]/gi, '');
+      const nombre = `carnet-${p.carnet_numero}${formato === 'cr80' ? '-cr80' : ''}`.replace(/[^a-z0-9-]/gi, '');
       const res = await this.exporter.shareRaw(blob, `${nombre}.pdf`, 'application/pdf', this.i18n.t('Carnet de personal'));
       if (res.fallback) this.toast.success(this.i18n.t('Carnet descargado. Compártelo o imprímelo desde tus descargas.'));
     } catch (e) {

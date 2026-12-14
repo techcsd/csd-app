@@ -85,7 +85,10 @@ export class PersonalListaPage {
    * si no, su lista sale "vacía" cuando en realidad está oculto). El banner AY7 ya
    * avisa que la sesión es de prueba.
    */
-  private verPrueba = computed(() => this.ctx.esAdmin() || this.ctx.esPrueba());
+  puedeVerPrueba = computed(() => this.ctx.esAdmin() || this.ctx.esPrueba());
+  /** EI6 — interruptor "Ver prueba" (visible para quien puede verla; por defecto, activo). */
+  verPruebaOn = signal(true);
+  private verPrueba = computed(() => this.puedeVerPrueba() && this.verPruebaOn());
   /** Oculta datos de prueba salvo a admin o a la propia sesión de prueba. */
   private visibles = computed(() => this.personal().filter((p) => this.verPrueba() || !p.es_prueba));
 
@@ -144,7 +147,8 @@ export class PersonalListaPage {
       if (obra && p.proyecto_id !== obra) return false;
       if (cargo && p.cargo_id !== cargo) return false;
       if (nac && p.nacionalidad !== nac) return false;
-      if (est && p.estado !== est) return false;
+      // EI6 — con texto, un vetado que coincide sale aunque el filtro sea «Activos».
+      if (est && p.estado !== est && !(term && this.esVetado(p.id))) return false;
       if (cuad && (p.cuadrilla ?? '') !== cuad) return false; // AV4
       if (aseg && (p.aseguramiento_estado ?? 'desconocido') !== aseg) return false; // AV4
       // CE1/CP1 — pendientes (solo sobre activos).
@@ -159,6 +163,46 @@ export class PersonalListaPage {
       return true;
     });
   });
+
+  /**
+   * EI6 — coincidencias de la búsqueda que existen pero están ESCONDIDAS por algún filtro
+   * (estado, obra, cargo…) o por el filtro de prueba. Evita el "no aparece" silencioso.
+   */
+  coincidenciasOcultas = computed(() => {
+    const term = this.q().trim().toLowerCase();
+    if (!term) return [] as { p: PersonalObra; motivo: string; accionable: boolean }[];
+    const visibles = new Set(this.filtrados().map((p) => p.id));
+    const out: { p: PersonalObra; motivo: string; accionable: boolean }[] = [];
+    for (const p of this.personal()) {
+      if (visibles.has(p.id)) continue;
+      const hay = `${p.nombre} ${p.apellido ?? ''} ${p.documento_numero ?? ''} ${p.cargo?.nombre ?? ''} ${p.carnet_numero ?? ''}`.toLowerCase();
+      if (!hay.includes(term)) continue;
+      if (p.es_prueba && !this.verPrueba()) {
+        out.push({
+          p,
+          motivo: this.puedeVerPrueba() ? this.i18n.t('Es un registro de prueba (oculto)') : this.i18n.t('Es un registro de prueba y tu sesión no los muestra'),
+          accionable: this.puedeVerPrueba(),
+        });
+      } else if (p.estado === 'inactivo' && this.filEstado() === 'activo') {
+        out.push({ p, motivo: this.i18n.t('Está inactivo'), accionable: true });
+      } else {
+        out.push({ p, motivo: this.i18n.t('Otro filtro lo oculta (obra, cargo, nacionalidad…)'), accionable: true });
+      }
+    }
+    return out.slice(0, 5);
+  });
+
+  /** EI6 — «Mostrar coincidencia»: quita los filtros que la esconden y muestra la persona. */
+  mostrarCoincidencias(): void {
+    this.filEstado.set('');
+    this.filObra.set('');
+    this.filCargo.set('');
+    this.filNacionalidad.set('');
+    this.filCuadrilla.set('');
+    this.filAseguramiento.set('');
+    this.filPendiente.set('');
+    if (this.puedeVerPrueba()) this.verPruebaOn.set(true);
+  }
 
   /** Conteos rápidos (espejo de la web) sobre lo visible+filtrado. */
   conteos = computed(() => {
@@ -243,6 +287,13 @@ export class PersonalListaPage {
   }
 
   /** DB3 — abre "Levantamiento de hoy" para la obra filtrada (o la activa del usuario). */
+  readonly glyphPase = '🎫'; // EI3
+  paseLista(): void {
+    void this.router.navigate(['/proyectos/personal/pase-lista'], {
+      queryParams: this.filObra() ? { obra: this.filObra() } : {},
+    });
+  }
+
   levantamiento(): void {
     void this.router.navigate(['/proyectos/personal/levantamiento'], {
       queryParams: this.filObra() ? { obra: this.filObra() } : {},

@@ -31,7 +31,7 @@ export class PersonalCarnet {
     effect(() => {
       const url = this.verifyUrl();
       if (url) {
-        void QRCode.toDataURL(url, { width: 240, margin: 1 }).then(
+        void QRCode.toDataURL(url, { width: 360, margin: 1 }).then(
           (d) => this.qr.set(d),
           () => undefined,
         );
