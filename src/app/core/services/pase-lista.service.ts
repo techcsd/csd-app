@@ -242,19 +242,22 @@ export class PaseListaService {
       // Respaldo: servidor sin el contrato 170 → consulta directa (la RLS acota lo visible).
       const r = await this.client
         .from('personal_obra')
-        .select('id,nombre,apellido,estado,proyecto_id,documento_numero,carnet_numero,cargo:cargos(nombre),proyecto:proyectos(nombre)')
+        // Sin embeds: personal_obra↔proyectos tiene más de una relación y PostgREST rechaza el embed.
+        .select('id,nombre,apellido,estado,proyecto_id,documento_numero,carnet_numero,cargo_id')
         .eq('carnet_numero', carnet)
         .maybeSingle();
       const row = r.data as unknown as {
         id: string; nombre: string; apellido: string | null; estado: string; proyecto_id: string;
-        documento_numero: string | null; cargo: { nombre: string } | null; proyecto: { nombre: string } | null;
+        documento_numero: string | null; cargo_id: string | null;
       } | null;
       if (!row) return vacio;
       const v = this.personal.vetadoDe(row.id);
+      const [obras, cargos] = await Promise.all([this.personal.getObras().catch(() => []), this.personal.getCargos().catch(() => [])]);
       const persona: PasePersona = {
-        id: row.id, carnet, nombre: row.nombre, apellido: row.apellido ?? '', cargo: row.cargo?.nombre ?? null,
+        id: row.id, carnet, nombre: row.nombre, apellido: row.apellido ?? '',
+        cargo: cargos.find((c) => c.id === row.cargo_id)?.nombre ?? null,
         documento: row.documento_numero, estado: row.estado, proyecto_id: row.proyecto_id,
-        proyecto_nombre: row.proyecto?.nombre ?? null, vetado: !!v, motivo_veto: v?.motivo ?? null, foto: null,
+        proyecto_nombre: obras.find((o) => o.id === row.proyecto_id)?.nombre ?? null, vetado: !!v, motivo_veto: v?.motivo ?? null, foto: null,
       };
       const resultado: ResultadoPase = v ? 'vetado' : row.proyecto_id !== obra ? 'otra_obra' : row.estado !== 'activo' ? 'inactivo' : 'de_esta_obra';
       const f = await this.fotosDe(row.id);
