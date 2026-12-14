@@ -30,9 +30,25 @@
       <span class="pv__contador">{{ st.index + 1 }} / {{ st.urls.length }}</span>
     }
 
+    @if (etiquetaActual()) {
+      <span class="pv__etiqueta">{{ etiquetaActual() | t }}</span>
+    }
+
     <img #img class="pv__img" [src]="urlActual()" [attr.alt]="'Foto' | t" draggable="false" />
 
-    @if (hint()) {
+    <!-- EI8 — acciones sobre la foto actual -->
+    @if (vm()?.acciones; as ac) {
+      <div class="pv__acciones">
+        @if (ac.descargar) {
+          <button type="button" class="pv__accion" (click)="descargar()">{{ 'Descargar / Compartir' | t }}</button>
+        }
+        @if (ac.reemplazar) {
+          <button type="button" class="pv__accion pv__accion--ghost" (click)="reemplazar()">{{ 'Reemplazar' | t }}</button>
+        }
+      </div>
+    }
+
+    @if (hint() && !vm()?.acciones) {
       <span class="pv__hint">{{ 'Pellizca para acercar · desliza abajo para cerrar' | t }}</span>
     }
   </div>

@@ -84,6 +84,45 @@
   pointer-events: none;
 }
 
+// EI8 — nombre de la foto + barra de acciones (Descargar/Compartir, Reemplazar).
+.pv__etiqueta {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 46px);
+  left: 0;
+  right: 0;
+  z-index: 1;
+  text-align: center;
+  color: #fff; // tokens-allow-dark — visor sobre fondo negro
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.pv__acciones {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  padding: 0 16px;
+}
+.pv__accion {
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent, #ff5f00);
+  color: #fff; // tokens-allow-dark
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  &--ghost {
+    background: rgb(255 255 255 / 0.18);
+  }
+}
+
 .pv__hint {
   position: absolute;
   left: 0;

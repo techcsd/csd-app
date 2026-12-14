@@ -36,6 +36,7 @@ import { RrhhService } from './core/services/rrhh.service';
 import { TareasService } from './core/services/tareas.service';
 import { TecnologiaService } from './core/services/tecnologia.service';
 import { PersonalObraService } from './core/services/personal-obra.service';
+import { PaseListaService } from './core/services/pase-lista.service';
 import { SolicitudMovimientoService } from './core/services/solicitud-movimiento.service';
 import { ApoyoService } from './core/services/apoyo.service';
 import { TrabajosService } from './core/services/trabajos.service';
@@ -154,6 +155,7 @@ export const appConfig: ApplicationConfig = {
       boot(TareasService); // tarea_app_iniciar / tarea_app_completar
       boot(TecnologiaService); // AL2 — tec_equipo_guardar
       boot(PersonalObraService); // AR1 — personal_registro / personal_editar
+      boot(PaseListaService); // EI3 — pase_lista_marcar / pase_lista_no_coincide
       boot(SolicitudMovimientoService); // AY11 — solicitud_movimiento_crear (offline)
       boot(ApoyoService); // CK12/CK13 — apoyo_crear + apoyo_estado (offline, idempotente)
       boot(TrabajosService); // CK14 — trabajo_evento (chofer reporta avance, offline+foto)

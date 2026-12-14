@@ -5,6 +5,7 @@ import { throwSyncError, SyncService } from '../sync/sync.service';
 import { ArticuloAlias, ArticuloBusqueda, ArticuloCat, Bodega, BodegaAdmin, BodegaUbicacion, CategoriaInv, CompraFerreteriaCaptura, ConteoHistorial, Existencia, Ferreteria, MaterialNoCatalogado } from '../models/inventario.model';
 import { Conduce } from '../models/transporte.model';
 import { refrescarOdooAntesDeValidar } from '../util/odoo-refresco.util';
+import { leerTodo } from '../util/paginar';
 
 const CAT_BODEGAS = 'bodegas';
 // DT-T1 — mapa bodega_id → fuente_odoo (RPC sgc.bodegas_fuente_stock). Cacheado offline.
@@ -506,13 +507,16 @@ export class InventarioService {
 
   async getArticulos(): Promise<ArticuloCat[]> {
     const data = await this.catalog.refresh<ArticuloCat[]>(CAT_ARTICULOS, async () => {
-      const { data, error } = await this.supabase.client
-        .from('articulos')
-        .select('id, nombre, codigo, unidad, categoria_id, requiere_talla, nota, propiedad, imagen_url, factor_paquete, unidad_paquete')
-        .eq('activo', true)
-        .order('nombre');
-      if (error) throw new Error(error.message);
-      return (data as ArticuloCat[]) ?? [];
+      // EI12 — paginado: el catálogo puede pasar de 1000 artículos (PostgREST corta en 1000).
+      return leerTodo<ArticuloCat>((d, h) =>
+        this.supabase.client
+          .from('articulos')
+          .select('id, nombre, codigo, unidad, categoria_id, requiere_talla, nota, propiedad, imagen_url, factor_paquete, unidad_paquete')
+          .eq('activo', true)
+          .order('nombre')
+          .order('id')
+          .range(d, h) as unknown as PromiseLike<{ data: ArticuloCat[] | null; error: { message: string } | null }>,
+      );
     });
     return data ?? [];
   }
@@ -1031,11 +1035,7 @@ export class InventarioService {
     // Z18/Z16/Z17: bumped key a _v3 para traer categoria_id + propiedad + imagen_url.
     const key = `existencias_v3_${bodegaId}`;
     const data = await this.catalog.refresh<Existencia[]>(key, async () => {
-      const { data, error } = await this.supabase.client
-        .from('stock_por_bodega')
-        .select('articulo_id, cantidad, articulo:articulos(nombre, codigo, unidad, categoria_id, propiedad, imagen_url)')
-        .eq('bodega_id', bodegaId);
-      if (error) throw new Error(error.message);
+      // EI12 — paginado: una bodega con más de 1000 artículos llegaba cortada.
       type Row = {
         articulo_id: string;
         cantidad: number;
@@ -1044,7 +1044,15 @@ export class InventarioService {
           propiedad: string | null; imagen_url: string | null;
         } | null;
       };
-      return ((data as unknown as Row[]) ?? []).map((r) => ({
+      const filas = await leerTodo<Row>((d, h) =>
+        this.supabase.client
+          .from('stock_por_bodega')
+          .select('articulo_id, cantidad, articulo:articulos(nombre, codigo, unidad, categoria_id, propiedad, imagen_url)')
+          .eq('bodega_id', bodegaId)
+          .order('articulo_id')
+          .range(d, h) as unknown as PromiseLike<{ data: Row[] | null; error: { message: string } | null }>,
+      );
+      return filas.map((r) => ({
         articulo_id: r.articulo_id,
         cantidad: Number(r.cantidad),
         nombre: r.articulo?.nombre ?? '—',

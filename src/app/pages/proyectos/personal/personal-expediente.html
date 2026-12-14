@@ -106,16 +106,6 @@
         </div>
       }
 
-      <!-- ── Carnet ── -->
-      <h2 class="pe-sec">{{ 'Carnet' | t }}</h2>
-      <app-personal-carnet [personal]="p" [fotoDataUrl]="fotoPersonaUrl()" [verifyUrl]="verifyUrl()" />
-      <!-- CE5 — Compartir / Imprimir el carnet CR80 (frente/dorso) por el share-sheet -->
-      @if (p.carnet_numero && !veto()) {
-        <button type="button" class="pe-btn pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet()">
-          {{ compartiendo() ? ('Generando…' | t) : ('Compartir / Imprimir carnet' | t) }}
-        </button>
-      }
-
       <!-- ── Galería ── -->
       <h2 class="pe-sec">{{ 'Fotos de evidencia' | t }}</h2>
       <!-- CE4 — aviso suave si faltan fotos (el registro ya no exige fotos) -->
@@ -126,7 +116,7 @@
         @for (g of fotosGuia; track g.tipo) {
           <div class="pe-foto">
             @if (fotos()[g.tipo]; as url) {
-              <img [src]="url" [alt]="g.label | t" (click)="abrirFoto(url)" />
+              <img [src]="url" [alt]="g.label | t" (click)="abrirGaleria($event, g.tipo)" (error)="fotoRota(g.tipo)" />
             } @else if (puedeGestionar()) {
               <!-- CE4 — slot vacío = añadir foto desde el expediente (cámara) -->
               <button type="button" class="pe-foto__add" appTapScale [disabled]="subiendoFoto() !== null" (click)="agregarFoto(g.tipo)">
@@ -139,6 +129,19 @@
           </div>
         }
       </div>
+
+      <!-- ── Carnet ── -->
+      <h2 class="pe-sec">{{ 'Carnet' | t }}</h2>
+      <app-personal-carnet [personal]="p" [fotoDataUrl]="fotoPersonaUrl()" [verifyUrl]="verifyUrl()" />
+      <!-- CE5 — Compartir / Imprimir el carnet CR80 (frente/dorso) por el share-sheet -->
+      @if (p.carnet_numero && !veto()) {
+        <button type="button" class="pe-btn pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet()">
+          {{ compartiendo() ? ('Generando…' | t) : ('Compartir / Imprimir carnet' | t) }}
+        </button>
+        <button type="button" class="pe-btn pe-btn--ghost pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet('cr80')">
+          {{ 'Impresora de carnets (CR80)' | t }}
+        </button>
+      }
 
       <!-- ── BF8/CF1 — Documentos y contratos firmados (snapshot AZ1) ── -->
       @if (firmas().length || puedeGestionar()) {

@@ -44,12 +44,18 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-11';
+const RELEASED_AT = '2026-12-14';
 
-const TITULO = 'Registrar combustible explica por qué no te deja y cómo seguir';
+const TITULO = 'Pase de lista con carnet, carnet sin banda y veto por coincidencia';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Combustible', d: 'Si no tienes vehículo en uso, la pantalla ya no dice «pídele a Flota»: te indica tocar «Usar un vehículo», elegir el que manejas y luego registrar.' },
-  { t: 'arreglo', m: 'Combustible', d: 'Si tu unidad asignada está fuera de servicio (documentos vencidos o baja), ya no dice que no tienes vehículo: explica que tu unidad no está disponible y que avises a Flota.' },
+  { t: 'nuevo', m: 'Personal', d: 'Pase de lista: escanea el carnet, mira la foto del registro y confirma que la persona es de esta obra; marca presente y funciona sin señal con la lista descargada.' },
+  { t: 'nuevo', m: 'Personal', d: 'Un registro que coincide con una persona vetada (por documento, nombre u otro dato) queda bloqueado y dice con qué coincidió.' },
+  { t: 'mejora', m: 'Personal', d: 'El carnet ya no lleva la banda azul: solo los datos y un QR más grande. El PDF sale en una sola hoja carta con línea de corte (o en CR80 para impresora de carnets).' },
+  { t: 'mejora', m: 'Personal', d: 'Expediente: las fotos van justo debajo de los datos y se abren a pantalla completa con deslizar, Descargar/Compartir y Reemplazar.' },
+  { t: 'mejora', m: 'Registro', d: 'Las fotos del carnet ya no se piden antes de que exista: pasan al final como «Entrega del carnet (opcional)».' },
+  { t: 'arreglo', m: 'Personal', d: 'La búsqueda avisa cuando una persona existe pero un filtro la esconde (inactivo, prueba, otra obra) y la muestra con un toque; interruptor «Ver registros de prueba».' },
+  { t: 'arreglo', m: 'General', d: 'Las barras de búsqueda se marcan claramente al tocarlas.' },
+  { t: 'arreglo', m: 'Inventario', d: 'Artículos y existencias se leen completos aunque pasen de 1000 filas (antes llegaban cortados).' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

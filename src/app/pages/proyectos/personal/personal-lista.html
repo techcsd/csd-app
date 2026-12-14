@@ -27,6 +27,7 @@
       <!-- DB1/DB3 — levantamiento de hoy + exportar a Excel -->
       <div class="pl-acciones">
         <button type="button" class="pl-accion" (click)="levantamiento()">{{ glyphLevantamiento }} {{ 'Levantamiento de hoy' | t }}</button>
+        <button type="button" class="pl-accion" (click)="paseLista()">{{ glyphPase }} {{ 'Pase de lista' | t }}</button>
         <button type="button" class="pl-accion" (click)="descargarExcel()">{{ glyphExcel }} {{ 'Descargar Excel' | t }}</button>
       </div>
 
@@ -93,6 +94,29 @@
           [placeholder]="'Buscar por nombre, cédula, cargo, carnet…' | t" />
         <button type="button" class="pl-search__filtros" (click)="toggleFiltros()">⚙️</button>
       </div>
+
+      <!-- EI6 — interruptor "Ver prueba": solo para quien puede verla -->
+      @if (puedeVerPrueba()) {
+        <label class="pl-prueba">
+          <input type="checkbox" [checked]="verPruebaOn()" (change)="verPruebaOn.set(!verPruebaOn())" />
+          <span>{{ 'Ver registros de prueba' | t }}</span>
+        </label>
+      }
+
+      <!-- EI6 — coincidencias escondidas por un filtro: se avisan y se pueden mostrar -->
+      @if (coincidenciasOcultas().length) {
+        <div class="pl-ocultas" role="status">
+          <b>{{ 'La búsqueda coincide con {n} persona(s) que un filtro está ocultando:' | t: { n: coincidenciasOcultas().length } }}</b>
+          <ul>
+            @for (o of coincidenciasOcultas(); track o.p.id) {
+              <li>{{ o.p.nombre }} {{ o.p.apellido }} — {{ o.motivo }}</li>
+            }
+          </ul>
+          @if (coincidenciasOcultas()[0].accionable) {
+            <button type="button" class="pl-limpiar" (click)="mostrarCoincidencias()">{{ 'Mostrar coincidencia' | t }}</button>
+          }
+        </div>
+      }
 
       @if (mostrarFiltros()) {
         <div class="pl-filtros">
