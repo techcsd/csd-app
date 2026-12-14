@@ -15,3 +15,12 @@
 - Qué NO se probó: todo en pantalla; iPhone; contrato SGC-170 (aún no existe en ningún repo: pase de lista usa respaldo al levantamiento y consultas directas; `coincide_por`/`bloquea` y la excepción de veto degradan al comportamiento anterior).
 - Resultado: **EN CÓDIGO, build/tests verdes; pendiente de prueba humana en dev.**
 - Fecha: 2026-12-14
+
+## Resultado de la prueba en el teléfono (2026-12-14, Claude, Xiaomi vía ADB, APK dev 2.82.0, usuario `qa_admin`)
+- [x] **EI3** Pase de lista (Personal › «Pase de lista»): obra por defecto = la que tiene carnets; contador «N / M»; «Escribir número» (`5`, `4`): «Es de esta obra» (datos correctos, «Marcar presente» → toast, outbox «Todo enviado», el contador queda 1/1 al reabrir) y «Registrado en otra obra» (carnet de otra obra). Hoja compacta con acciones visibles. **No probado:** escaneo con cámara real, modo avión, vetado, «No es la persona de la foto».
+- [x] **EI4** foco de búsqueda: borde naranja + halo visibles al tocar (Proyectos, lista de personal).
+- [x] **EI6/EI-lista** botón «Pase de lista» junto a Levantamiento; interruptor «Ver registros de prueba» visible para admin; búsqueda «Papolo» encuentra el registro.
+- [x] **EI3b/EI8** Expediente: evidencia fotográfica antes del carnet; carnet sin banda azul y QR grande. (Las fotos de dev son un placeholder de 134 bytes → se ven vacías; no es un fallo.)
+- Corregido durante la prueba: (1) el carnet de otra obra daba «No existe» por un embed ambiguo `personal_obra↔proyectos`; (2) la hoja de resultado ocupaba 3 pantallas (foto a todo el ancho). Pendiente menor: «Obra: —» cuando la obra del carnet escaneado no está en el directorio del usuario.
+- **Sin probar en teléfono:** PDF del carnet, registro bloqueado por veto, «Entrega del carnet», visor de fotos, EI12.
+- Nota de seguridad: durante la prueba la contraseña QA de dev (`QA_DEV_PASSWORD`) quedó visible en una captura de pantalla de la sesión → conviene rotarla.

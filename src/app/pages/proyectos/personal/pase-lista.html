@@ -46,6 +46,7 @@
 
           @if (r.persona; as p) {
             <!-- Foto del registro, grande: el ingeniero compara con la cara -->
+            <div class="pl-fila">
             @if (r.fotoUrl) {
               <img class="pl-foto" [src]="r.fotoUrl" [alt]="'Foto del registro' | t" />
             } @else {
@@ -58,6 +59,7 @@
               <span>{{ 'Obra' | t }}: {{ p.proyecto_nombre || '—' }}</span>
               <span>{{ r.carnet }}</span>
               @if (p.vetado && p.motivo_veto) { <span class="pl-motivo">{{ 'Motivo' | t }}: {{ p.motivo_veto }}</span> }
+            </div>
             </div>
             @if (r.docUrl) {
               <button type="button" class="pl-link" (click)="docAmpliado.set(!docAmpliado())">{{ docAmpliado() ? ('Ocultar documento' | t) : ('Ver foto del documento' | t) }}</button>

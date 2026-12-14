@@ -82,7 +82,9 @@ export class PaseListaPage implements OnInit {
       const obras = await this.service.getObras();
       this.obras.set(obras);
       const q = this.route.snapshot.queryParamMap.get('obra');
-      this.obraId.set(q && obras.some((o) => o.id === q) ? q : (obras[0]?.id ?? ''));
+      // Sin obra indicada: la primera que tenga personal con carnet (si no, la primera).
+      const conCarnet = new Set((await this.service.listar().catch(() => [])).filter((p) => !!p.carnet_numero).map((p) => p.proyecto_id));
+      this.obraId.set(q && obras.some((o) => o.id === q) ? q : (obras.find((o) => conCarnet.has(o.id))?.id ?? obras[0]?.id ?? ''));
       if (this.obraId()) await this.pase.abrir(this.obraId());
     } finally {
       this.loading.set(false);
@@ -131,6 +133,7 @@ export class PaseListaPage implements OnInit {
       const r = await this.pase.verificar(carnet, this.obraId());
       this.docAmpliado.set(false);
       this.resultado.set(r);
+      setTimeout(() => document.querySelector('.pl-hoja')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
       this.feedback(this.tono(r.resultado));
     } finally {
       this.trabajando.set(false);
