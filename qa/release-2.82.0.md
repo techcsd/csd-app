@@ -24,3 +24,5 @@
 - Corregido durante la prueba: (1) el carnet de otra obra daba «No existe» por un embed ambiguo `personal_obra↔proyectos`; (2) la hoja de resultado ocupaba 3 pantallas (foto a todo el ancho). Pendiente menor: «Obra: —» cuando la obra del carnet escaneado no está en el directorio del usuario.
 - **Sin probar en teléfono:** PDF del carnet, registro bloqueado por veto, «Entrega del carnet», visor de fotos, EI12.
 - Nota de seguridad: durante la prueba la contraseña QA de dev (`QA_DEV_PASSWORD`) quedó visible en una captura de pantalla de la sesión → conviene rotarla.
+
+**OK de Xaviel** 2026-12-14: aprueba pasar 2.82.0 a prod.
