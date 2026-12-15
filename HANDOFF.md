@@ -1,5 +1,9 @@
 # HANDOFF — CSD App
 
+## 15-dic-2026 — 2.82.2 (veto: teléfono + obra)
+
+**En dev / En prod:** 2.82.2 en dev y prod (tras OK de Xaviel). La consulta `personal_obra_veto_consultar` manda `p_telefono` y `p_proyecto_id`. **Pendiente (SGC):** en dev la función devuelve `vetado:false` para el veto vigente de prueba `DEMO Vetado` aunque `veto_coincidencias(...,true)` lo encuentra → revisar la versión de dev. Pruebas de teléfono del 15-dic en `qa/release-2.82.1.md` (visor, carnet/PDF, registro hasta Carnet). Nota: el MCP de Supabase de esta sesión apunta a PROD (solo se hicieron SELECT).
+
 ## 15-dic-2026 — cierre ronda EI — v2.82.1
 
 **En dev / En prod:** **En dev:** 2.82.1 (APK dev probado en un Xiaomi por ADB, ver `qa/release-2.82.1.md`). **En prod:** 2.82.1 (tras el OK de Xaviel del 15-dic; ver cierre). Worktree: `csd-app-ei3`.
