@@ -15,3 +15,10 @@
 - Fecha: 2026-12-15
 
 **OK de Xaviel** 2026-12-15: pide llevar 2.82.1 a prod («send it to prod too»).
+
+## Pruebas adicionales en teléfono (2026-12-15, Xiaomi, APK dev 2.82.1)
+- [x] **EI8 visor de fotos:** Expediente › Fotos de evidencia justo bajo los datos; tocar una foto abre pantalla completa («1 / 5», nombre, flechas ← →, «Descargar / Compartir», «Reemplazar»). Con una imagen real subida a dev la foto se ve; «Descargar / Compartir» abre la hoja de compartir con `Papolo-persona.jpg`.
+- [x] **EI3b/EI9 carnet:** sin banda azul, QR grande, debajo de la evidencia. «Compartir / Imprimir carnet» genera `carnet-CSD-000005.pdf` y abre la hoja de compartir. (Páginas del PDF: solo por prueba unitaria; la vista previa de impresión de Android no mostró páginas.)
+- [x] **EI7 registro completo:** paso de fotos = persona + pared (documento en su paso); paso Carnet = vista previa del carnet («Carnet pendiente») + «Entrega del carnet (opcional)» con foto del carnet.
+- [x] **EI12:** dev tiene solo 295 artículos → no se puede probar con datos reales; añadida `paginar.spec.ts` (2.500 filas, 1.000 exactas, vacío, error) → 246 pruebas verdes.
+- [ ] **EI5 registro bloqueado por veto: NO verificable en dev.** `personal_obra_veto_consultar` en dev devuelve `vetado:false` para un veto vigente (`DEMO Vetado`, `es_prueba`) incluso con `p_proyecto_id` de una obra de prueba (`veto_coincidencias(..., p_es_prueba:=true)` sí lo encuentra). Pendiente de SGC revisar la función en dev. Corrección de la app (pendiente de publicar): ahora manda `p_telefono` y `p_proyecto_id` al servidor (contrato SGC-170; sin `p_proyecto_id` el servidor oculta los vetos de prueba).

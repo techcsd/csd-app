@@ -46,10 +46,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-15';
 
-const TITULO = 'Pase de lista a un toque desde Inicio';
+const TITULO = 'Veto por teléfono y obra al registrar personal';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Personal', d: 'Pase de lista ahora tiene su acceso directo en Inicio y en Ingeniería, junto a Personal de obra.' },
-  { t: 'arreglo', m: 'Personal', d: 'Al escanear el carnet de otra obra se muestra el nombre de esa obra en vez de un guion.' },
+  { t: 'arreglo', m: 'Personal', d: 'Al registrar personal, la consulta de vetados ahora envía también el teléfono y la obra, para que el servidor detecte coincidencias por teléfono y en obras de prueba.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
