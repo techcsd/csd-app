@@ -309,8 +309,8 @@ export class PersonalObraService {
    * falla o no hay permiso (42501) devuelve null y el servidor sigue siendo la red
    * de seguridad (trigger `persona_vetada` al guardar).
    */
-  async consultarVeto(tipo: string, numero: string, nombre?: string, apellido?: string): Promise<VetoConsulta | null> {
-    if (!numero?.trim() && !nombre?.trim()) return null;
+  async consultarVeto(tipo: string, numero: string, nombre?: string, apellido?: string, telefono?: string, proyectoId?: string): Promise<VetoConsulta | null> {
+    if (!numero?.trim() && !nombre?.trim() && !telefono?.trim()) return null;
     try {
       const { data, error } = await this.client.rpc('personal_obra_veto_consultar', {
         p_tipo: tipo,
@@ -318,6 +318,10 @@ export class PersonalObraService {
         p_nombre: nombre?.trim() || null,
         p_apellido: apellido?.trim() || null,
         p_contexto: 'registro_app',
+        // SGC-170: el teléfono también cuenta como dato; la obra decide si se ven los vetos de prueba
+        // (sin p_proyecto_id el servidor oculta los vetos es_prueba y una obra de prueba no bloquea).
+        p_telefono: telefono?.trim() || null,
+        p_proyecto_id: proyectoId || null,
       });
       if (error) return null;
       return (data as VetoConsulta) ?? null;
