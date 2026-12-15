@@ -56,7 +56,7 @@
               <span class="pl-nombre">{{ p.nombre }} {{ p.apellido }}</span>
               <span>{{ p.cargo || ('Sin cargo' | t) }}</span>
               <span>{{ 'Documento' | t }}: {{ p.documento || '—' }}</span>
-              <span>{{ 'Obra' | t }}: {{ p.proyecto_nombre || '—' }}</span>
+              <span>{{ 'Obra' | t }}: {{ p.proyecto_nombre || ('Otra obra' | t) }}</span>
               <span>{{ r.carnet }}</span>
               @if (p.vetado && p.motivo_veto) { <span class="pl-motivo">{{ 'Motivo' | t }}: {{ p.motivo_veto }}</span> }
             </div>

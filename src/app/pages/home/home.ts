@@ -130,6 +130,8 @@ const CONFIRMAR_TILE: HomeTile = { modulo: 'por_confirmar', icon: '📥', label:
 // pueden registrar/ver según la matriz): admin/proyectos/rrhh/dirección + capataz/
 // ingeniero por su obra. La RLS acota los datos a la obra del usuario.
 const PERSONAL_TILE: HomeTile = { modulo: 'personal_obra', icon: '🧑‍🔧', label: 'Personal de obra', route: '/proyectos/personal', tint: '#9333ea' };
+// EI3 — Pase de lista con carnet: acceso directo al escáner (mismo gating que Personal de obra).
+const PASE_LISTA_TILE: HomeTile = { modulo: 'pase_lista', icon: '📋', label: 'Pase de lista', route: '/proyectos/personal/pase-lista', tint: '#7e22ce' };
 // BH8 — Solicitud de compra a mano: para el equipo de Compras (Raykler). Distinta de
 // "Requisición" (pedir material del almacén). Gating por el módulo `compras`.
 const SOLCOMPRA_TILE: HomeTile = { modulo: 'solicitud_compra', icon: '🛍️', label: 'Solicitud de compra', route: '/compras/solicitud-compra', tint: '#b45309' };
@@ -157,7 +159,7 @@ interface HomeGroup {
 // Ingeniería ya no arrastra `tareas_app`.
 const GROUPS: HomeGroup[] = [
   { key: 'ingenieria', label: 'Ingeniería y producción', icon: '📐', color: '#2563eb',
-    modulos: ['compras', 'ingenieria', 'bitacora', 'proyectos', 'obra', 'personal_obra', 'compras_proyecto', 'solicitud_compra'] },
+    modulos: ['compras', 'ingenieria', 'bitacora', 'proyectos', 'obra', 'personal_obra', 'pase_lista', 'compras_proyecto', 'solicitud_compra'] },
   { key: 'transporte', label: 'Transporte', icon: '🚚', color: '#f97316',
     modulos: ['flota', 'por_confirmar'] },
   { key: 'inventario', label: 'Inventario', icon: '📦', color: '#16a34a',
@@ -181,7 +183,7 @@ interface HomeGrupoRender extends HomeGroup {
 // Por recibir, Personal de obra, Compras de obra. (Proyectos, Transporte e Inventario
 // se QUEDAN en el home; los generales también.)
 const MOVED_TO_INGENIERIA = new Set([
-  'bitacora', 'obra', 'compras', 'por_confirmar', 'personal_obra', 'compras_proyecto',
+  'bitacora', 'obra', 'compras', 'por_confirmar', 'personal_obra', 'pase_lista', 'compras_proyecto',
 ]);
 
 /**
@@ -241,6 +243,7 @@ export function visibleHomeTiles(ctx: UserContextService): HomeTile[] {
     ctx.puedeVerObra()
   ) {
     extra.push(PERSONAL_TILE);
+    extra.push(PASE_LISTA_TILE);
   }
   // AL1 — "Sistema" (antes Tecnología): transversal, todos menos chofer.
   if (!ctx.esChofer()) {
