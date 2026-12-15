@@ -1,6 +1,14 @@
 # HANDOFF — CSD App
 
-## 14-dic-2026 — PROMPT-171 (EI1–EI12, parte de la app) — v2.82.0 **PUBLICADA EN PROD** (PRs #221, #222 → dev; dev→main #223)
+## 15-dic-2026 — cierre ronda EI — v2.82.1
+
+**En dev / En prod:** **En dev:** 2.82.1 (APK dev probado en un Xiaomi por ADB, ver `qa/release-2.82.1.md`). **En prod:** 2.82.1 (tras el OK de Xaviel del 15-dic; ver cierre). Worktree: `csd-app-ei3`.
+- **Pase de lista:** tile en Inicio e Ingeniería; «Obra: —» resuelto (nombre directo de `proyectos`, o «Otra obra»); «No es la persona de la foto» ya no se atasca: sin el RPC del servidor se manda como reporte de error de la app.
+- **Herramienta:** `scripts/dev-login-device.mjs` (login de QA por ADB en dev: usuario `qa-device-<rol>`, contraseña simple en `.env.local`, `--limpiar`, `--primera-vez`, `--ir /ruta` por enlace profundo `<paquete>://ruta`).
+- **Gotchas:** (1) el Wi-Fi de la oficina bloqueó `*.supabase.co` en el teléfono (ERR_CONNECTION_REFUSED → «Correo o contraseña incorrectos» con datos válidos): se arregló con Private DNS = dns.google (antes: sin configurar; revertir con `settings put global private_dns_mode off`). (2) `adb input text` con contraseñas con mayúsculas/guion no fue fiable; usa contraseñas de minúsculas+dígitos. (3) El contrato SGC-170 sigue sin existir en dev/prod.
+- **Pendiente:** contrato SGC-170; pruebas en teléfono de PDF del carnet, veto en registro, «Entrega del carnet», visor y EI12; iPhone.
+
+## 14-dic-2026 — PROMPT-171 (EI1–EI12, parte de la app) — v2.82.0 **PUBLICADA EN PROD** (PRs #221, #222 → dev; dev→main #224)
 
 **En dev / En prod:** **En dev:** 2.82.0 (APK dev publicado, probado en un teléfono Xiaomi por ADB, ver `qa/release-2.82.0.md`). **En prod:** 2.82.0 (ver cierre abajo). Worktree: `dev2csd-app-ei2`. Build (`npm run build`, prebuild completo) y `ng test` 242/242 verdes; **no probado en teléfono** (`qa/release-2.82.0.md`). HawkScan no corrió (sin runtime/API key).
 - **Contexto no disponible:** `CONTEXTO-ACTUALIZACION-82.md`, `PROMPT-170-SGC.md` y `COBERTURA-NOTAS.md` (filas 622+) no estaban en disco, y el contrato de SGC-170 NO existe aún en ningún repo (`personal_obra_verificar_carnet`, `..._pase_lista_*`, `coincide_por`, `bloquea`, `..._veto_excepcion_crear`). Todo se construyó tolerante: propuesta de firmas en `sql-para-sgc/2026-12-14-ei3-pase-lista-contrato-propuesto.sql` (**los nombres de parámetros de la excepción de veto son una suposición**; confirmar con SGC-170). Rama desde `origin/dev` (no `origin/main`) para no chocar con 2.81.3.

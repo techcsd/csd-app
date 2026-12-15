@@ -83,6 +83,8 @@ export class IngenieriaPage {
     // Personal de obra (matriz amplia; la RLS acota los datos a la obra).
     if (c.esAdmin() || c.hasModulo('proyectos') || c.hasModulo('rrhh') || c.puedeVerSubmodulo('proyectos.personal') || c.puedeVerObra()) {
       t.push({ key: 'personal', icon: '🧑‍🔧', label: 'Personal de obra', tint: '#9333ea', route: '/proyectos/personal' });
+      // EI3 — Pase de lista con carnet (escáner) a un toque.
+      t.push({ key: 'paseLista', icon: '📋', label: 'Pase de lista', tint: '#7e22ce', route: '/proyectos/personal/pase-lista' });
     }
     // Compras de obra (consulta AH15) — quien tiene acceso a proyectos/compras/obra.
     if (c.esAdmin() || c.hasModulo('proyectos') || c.hasModulo('compras') || c.puedeVerObra()) {
