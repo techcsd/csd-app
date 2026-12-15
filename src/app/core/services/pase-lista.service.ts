@@ -4,6 +4,7 @@ import { NetworkService } from './network.service';
 import { PersonalObraService } from './personal-obra.service';
 import { CatalogService } from '../sync/catalog.service';
 import { SyncService, throwSyncError } from '../sync/sync.service';
+import { ErrorReportService } from './error-report.service';
 
 /** EI3 — resultado de verificar un carnet contra una obra. */
 export type ResultadoPase = 'de_esta_obra' | 'otra_obra' | 'vetado' | 'inactivo' | 'no_existe';
@@ -61,6 +62,7 @@ export class PaseListaService {
   private personal = inject(PersonalObraService);
   private catalog = inject(CatalogService);
   private sync = inject(SyncService);
+  private errorReport = inject(ErrorReportService);
 
   private _lista = signal<PasePersona[]>([]);
   readonly lista = this._lista.asReadonly();
@@ -253,11 +255,17 @@ export class PaseListaService {
       if (!row) return vacio;
       const v = this.personal.vetadoDe(row.id);
       const [obras, cargos] = await Promise.all([this.personal.getObras().catch(() => []), this.personal.getCargos().catch(() => [])]);
+      // La obra del carnet puede no estar en el directorio del usuario: pide el nombre directo (best-effort).
+      let obraNombre = obras.find((o) => o.id === row.proyecto_id)?.nombre ?? null;
+      if (!obraNombre) {
+        const po = await this.client.from('proyectos').select('nombre').eq('id', row.proyecto_id).maybeSingle();
+        obraNombre = (po.data as { nombre?: string } | null)?.nombre ?? null;
+      }
       const persona: PasePersona = {
         id: row.id, carnet, nombre: row.nombre, apellido: row.apellido ?? '',
         cargo: cargos.find((c) => c.id === row.cargo_id)?.nombre ?? null,
         documento: row.documento_numero, estado: row.estado, proyecto_id: row.proyecto_id,
-        proyecto_nombre: obras.find((o) => o.id === row.proyecto_id)?.nombre ?? null, vetado: !!v, motivo_veto: v?.motivo ?? null, foto: null,
+        proyecto_nombre: obraNombre, vetado: !!v, motivo_veto: v?.motivo ?? null, foto: null,
       };
       const resultado: ResultadoPase = v ? 'vetado' : row.proyecto_id !== obra ? 'otra_obra' : row.estado !== 'activo' ? 'inactivo' : 'de_esta_obra';
       const f = await this.fotosDe(row.id);
@@ -332,7 +340,13 @@ export class PaseListaService {
         p_proyecto_id: payload['proyecto_id'],
         p_client_id: payload['client_id'],
       });
-      if (error) throwSyncError(error);
+      if (!error) return;
+      if (!faltaFuncion(error)) throwSyncError(error);
+      // Respaldo: el servidor aún no tiene el contrato SGC-170 → el aviso llega como reporte de error
+      // de la app (Tecnología lo ve) en vez de quedarse atascado en el outbox.
+      void this.errorReport.report('error', 'pase_lista_no_coincide: la persona no coincide con la foto del carnet', {
+        personal_id: payload['personal_id'], proyecto_id: payload['proyecto_id'], fecha: payload['fecha'],
+      });
     });
   }
 }
