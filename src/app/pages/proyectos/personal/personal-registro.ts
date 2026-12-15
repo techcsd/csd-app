@@ -639,7 +639,7 @@ export class PersonalRegistroPage implements OnDestroy {
     const token = ++this.dupCheckToken;
     const [hits, veto] = await Promise.all([
       conDoc ? this.service.docExiste(this.tipoDocumento(), numero, this.registroId()) : Promise.resolve([]),
-      this.service.consultarVeto(this.tipoDocumento(), conDoc ? numero : '', this.nombre(), this.apellido()),
+      this.service.consultarVeto(this.tipoDocumento(), conDoc ? numero : '', this.nombre(), this.apellido(), this.telefono(), this.proyectoId()),
     ]);
     if (token === this.dupCheckToken) {
       this.dupAviso.set(hits);
