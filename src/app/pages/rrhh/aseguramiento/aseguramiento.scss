@@ -1,0 +1,160 @@
+// EJ6 — Pólizas pendientes (tokens v2)
+.as-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+
+  &__back {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: var(--fs-lg);
+    cursor: pointer;
+  }
+  &__title {
+    margin: 0;
+    font-size: var(--fs-xl);
+  }
+}
+.as-hint {
+  margin: 0 0 8px;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-base);
+}
+.as-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.as-err,
+.as-falta {
+  padding: 8px 10px;
+  margin: 8px 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-error-bg);
+  color: var(--color-error);
+  font-size: var(--fs-base);
+}
+.as-card {
+  padding: 14px;
+  margin-bottom: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+}
+.as-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: var(--fs-base);
+  padding: 2px 0;
+
+  > span:first-child {
+    color: var(--color-text-secondary);
+  }
+  > span:last-child {
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.as-chip {
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  background: var(--color-brand-soft);
+  color: var(--color-secondary);
+  white-space: nowrap;
+
+  &[data-estado='asegurado'],
+  &[data-estado='dado_de_baja'] {
+    background: var(--color-success-bg);
+    color: var(--color-success);
+  }
+  &[data-estado='por_asegurar'],
+  &[data-estado='baja_pendiente'],
+  &[data-estado='enviado'] {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+  &[data-estado='faltan_datos'],
+  &[data-estado='rechazado'] {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+  }
+}
+.as-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.as-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: all 0.15s ease;
+
+  &--main {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-text-on-primary);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+.as-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(16 24 40 / 0.5);
+}
+.as-panel {
+  width: 100%;
+  max-width: 560px;
+  padding: 18px 16px calc(18px + var(--safe-bottom));
+  background: var(--color-surface);
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-shadow: var(--shadow-pop);
+
+  label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: var(--fs-sm);
+    color: var(--color-text-secondary);
+
+    input {
+      width: 100%;
+      margin-top: 4px;
+    }
+  }
+}
+@media (max-width: 480px) {
+  .as-btn {
+    flex: 1 1 100%;
+  }
+}

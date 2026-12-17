@@ -82,3 +82,17 @@ Releído contra el código 2.71.x/2.72.0. Lo que **antes no se declaraba** o cam
 6. **Reportes de errores (Vigía):** texto técnico sanitizado + versión + dispositivo; sin contenido de mensajes.
 7. **Notificaciones push (Firebase/FCM)**, **idioma (es/en/ht)** y **modo práctica**: sin datos nuevos (el idioma es una preferencia de cuenta).
 **Para Xaviel (regla CI13):** actualizar `DATOS-Y-TERCEROS.md` del padre y la política de privacidad pública con los puntos 2 y 3, y volver a revisar el formulario de Seguridad de datos de Play y las etiquetas de Apple antes de enviarlos.
+
+---
+
+## Revisión contra la 2.83.0 (EJ, 16-dic-2026) — datos NUEVOS (regla CI13)
+Datos y permisos que esta versión añade y que **no estaban declarados**:
+1. **Audio de reuniones presenciales** (EJ4). La app graba el **micrófono** en trozos de 5 min (m4a) mientras dura la reunión, con un **servicio en primer plano** de tipo micrófono (Android: permisos `FOREGROUND_SERVICE` + `FOREGROUND_SERVICE_MICROPHONE`, ya existía `RECORD_AUDIO`). El audio se guarda en el teléfono hasta subirlo al bucket privado `reuniones-audio` del SGC; se transcribe y resume con IA **en el servidor** (proveedor de transcripción + Anthropic). **Retención del audio crudo: 90 días**; transcripción y acta se quedan. Solo lo ven participantes, organizador y quien tiene el módulo con alcance. Antes de grabar la persona confirma que **avisó a los presentes** y queda registrada la hora (Ley 172-13).
+   - **Play — Seguridad de datos:** *Audio* → recopilado (grabaciones de voz), **compartido con procesadores** (transcripción/IA), **no** es opcional para la función, cifrado en tránsito; eliminable (90 días). **Declaración de «Foreground service types»:** `microphone` (grabación de reuniones iniciada por el usuario, con notificación persistente).
+   - **Apple — Privacidad:** *Datos de audio* → vinculado a la identidad, finalidad «funcionalidad de la app». En iOS (PWA/Capacitor) graba con MediaRecorder en primer plano (sin servicio de fondo).
+2. **Fecha de nacimiento del personal de obra** (EJ6, opcional): se pide en el registro/expediente (o la lee la IA de la cédula) y se usa **solo** para la póliza de seguro. Es dato de **terceros** (personal de obra), no de la persona usuaria de la app. → *Información personal*: fecha de nacimiento, vinculada a la identidad; finalidad: gestión de seguros.
+3. **Documentos legales del personal** (contrato por obra, descargos, renuncia) y **copia firmada** (foto/PDF): se generan en el teléfono desde la plantilla Word y se suben al expediente (bucket privado `personal-obra`). → *Archivos y documentos* (ya declarado), nuevos tipos.
+4. **Solicitudes de aseguramiento** (póliza): estado, póliza, aseguradora y vencimiento; sin datos nuevos del usuario de la app.
+5. **Etiqueta 2×1:** el QR lleva **solo el número de carnet**; no añade datos.
+**Sin terceros nuevos:** la transcripción/IA corre en el servidor del SGC con los procesadores ya declarados (Anthropic y el proveedor de voz-a-texto configurado en `STT_PROVIDER`).
+**Para Xaviel (regla CI13):** revisar `DATOS-Y-TERCEROS.md` del padre (§ «Ronda EJ»), la **política de privacidad pública** (grabación de reuniones, fecha de nacimiento del personal, retención de 90 días del audio) y los formularios de **Play (Seguridad de datos + declaración del servicio en primer plano de micrófono)** y **Apple (etiquetas de privacidad)** antes de enviar la 2.83.0 a las tiendas.

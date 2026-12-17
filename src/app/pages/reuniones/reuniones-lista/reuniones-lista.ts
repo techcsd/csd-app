@@ -80,6 +80,11 @@ export class ReunionesListaPage {
     void this.router.navigate(['/reuniones', r.id]);
   }
 
+  /** EJ4 — grabadora de reuniones presenciales. */
+  grabar(): void {
+    void this.router.navigate(['/reuniones/grabar']);
+  }
+
   crear(): void {
     void this.router.navigate(['/reuniones/nueva']);
   }

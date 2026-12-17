@@ -85,7 +85,7 @@
               <div class="ruta-hist__ruta">{{ r.origen || '—' }} → {{ r.destino || '—' }}</div>
               <div class="ruta-hist__meta">
                 <span>📅 {{ r.fecha }}</span>
-                @if (r.duracion_min != null) { <span>⏱ {{ r.duracion_min }} {{ 'min' | t }}</span> }
+                @if (r.duracion_min != null) { <span>⏱ {{ duracion(r.duracion_min) }}</span> }
                 @if (r.km_real != null) { <span>🛣 {{ r.km_real | number: '1.0-1' }} km</span> }
                 @if (r.paradas_total) { <span>📍 {{ r.paradas_entregadas }}/{{ r.paradas_total }}</span> }
               </div>

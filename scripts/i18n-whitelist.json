@@ -39,5 +39,6 @@
   "· rec.",
   "🖥️ Web",
   "Web",
-  "max debe estar entre 1 y 256"
+  "max debe estar entre 1 y 256",
+  "El archivo no parece un Word (.docx) válido."
 ]

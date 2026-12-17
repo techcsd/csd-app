@@ -45,6 +45,9 @@
               <div class="pe-row"><span class="pe-k">{{ 'Cuadrilla' | t }}</span><span class="pe-v">👷 {{ p.cuadrilla }}</span></div>
             }
             <div class="pe-row"><span class="pe-k">{{ 'Aseguramiento' | t }}</span><span class="pe-v">{{ aseguramientoLabel[p.aseguramiento_estado ?? 'desconocido'] | t }}</span></div>
+            @if (p.fecha_nacimiento) {
+              <div class="pe-row"><span class="pe-k">{{ 'Fecha de nacimiento' | t }}</span><span class="pe-v">{{ fmtFecha(p.fecha_nacimiento) }}</span></div>
+            }
             @if (p.telefono) {
               <div class="pe-row"><span class="pe-k">{{ 'Teléfono' | t }}</span><span class="pe-v"><a [href]="'tel:' + p.telefono">{{ p.telefono }}</a></span></div>
             }
@@ -97,6 +100,8 @@
           <input id="ed" class="field" type="text" [ngModel]="eDocNumero()" (ngModelChange)="eDocNumero.set($event)" />
           <label class="field-label pe-mt" for="et">{{ 'Teléfono' | t }}</label>
           <input id="et" class="field" type="tel" inputmode="tel" [ngModel]="eTelefono()" (ngModelChange)="eTelefono.set($event)" />
+          <label class="field-label" for="efn">{{ 'Fecha de nacimiento (opcional)' | t }}</label>
+          <input id="efn" class="field" type="date" [ngModel]="eFechaNac()" (ngModelChange)="eFechaNac.set($event)" />
           <label class="field-label pe-mt" for="eno">{{ 'Notas' | t }}</label>
           <textarea id="eno" class="field pe-notas" rows="2" [ngModel]="eNotas()" (ngModelChange)="eNotas.set($event)"></textarea>
           <div class="pe-actions pe-mt">
@@ -141,6 +146,25 @@
         <button type="button" class="pe-btn pe-btn--ghost pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet('cr80')">
           {{ 'Impresora de carnets (CR80)' | t }}
         </button>
+        <!-- EJ5 — etiqueta simple 2×1 (sin nombre de la empresa; el QR lleva solo el número) -->
+        <h3 class="pe-sec">{{ 'Etiqueta simple (2×1 pulg.)' | t }}</h3>
+        <p class="pe-hint">{{ 'Solo QR, nombre, obra, documento y código. No lleva el nombre de la empresa.' | t }}</p>
+        <button type="button" class="pe-btn pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet('etiqueta')">
+          {{ 'Etiqueta 2×1 (impresora de etiquetas)' | t }}
+        </button>
+        <div class="pe-etq-hoja">
+          <label>{{ 'Casilla de inicio (1–30)' | t }}
+            <input class="field" type="number" min="1" max="30" inputmode="numeric" [ngModel]="inicioHoja()" (ngModelChange)="inicioHoja.set($event)" />
+          </label>
+          <button type="button" class="pe-btn pe-btn--ghost pe-carnet-share" appTapScale [disabled]="compartiendo()" (click)="compartirCarnet('etiquetas_carta')">
+            {{ 'Hoja carta con 30 etiquetas (3×10)' | t }}
+          </button>
+        </div>
+      }
+
+      <!-- ── EJ6 — Documentos legales (Word lleno) + Aseguramiento ── -->
+      @if (puedeGestionar() || esLegal()) {
+        <app-personal-legal [personal]="p" [puedeGestionar]="puedeGestionar()" />
       }
 
       <!-- ── BF8/CF1 — Documentos y contratos firmados (snapshot AZ1) ── -->

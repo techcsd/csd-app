@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { LocalNotifications } from '@capacitor/local-notifications';
 
 import { AVISOS_CHANNEL_ID } from '../../../core/constants/notif';
@@ -40,6 +40,7 @@ export class ReunionDetallePage {
   private toast = inject(ToastService);
   private net = inject(NetworkService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private location = inject(Location);
   private i18n = inject(I18nService);
 
@@ -72,6 +73,16 @@ export class ReunionDetallePage {
 
   constructor() {
     void this.cargar();
+  }
+
+  /** EJ4 — grabar esta reunión (presencial/mixta) con la grabadora. */
+  grabarAhora(id: string): void {
+    void this.router.navigate(['/reuniones/grabar'], { queryParams: { reunion: id } });
+  }
+
+  /** EJ4 — acta armada por la IA (resumen, acuerdos, texto). */
+  verActaIa(id: string): void {
+    void this.router.navigate(['/reuniones', id, 'acta-ia']);
   }
 
   async cargar(): Promise<void> {

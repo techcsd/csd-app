@@ -152,6 +152,9 @@
 
           <label class="field-label preg__mt" for="tel">{{ 'Teléfono (opcional)' | t }}</label>
           <input id="tel" class="field" type="tel" inputmode="tel" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" [placeholder]="'Ej. 809-000-0000' | t" />
+
+          <label class="field-label preg__mt" for="fnac">{{ 'Fecha de nacimiento (opcional)' | t }}</label>
+          <input id="fnac" class="field" type="date" [ngModel]="fechaNacimiento()" (ngModelChange)="fechaNacimiento.set($event)" />
         }
 
         <!-- ═══════════ HOJA: DOCUMENTO ═══════════ -->

@@ -84,6 +84,11 @@ const EDITABLE_COLS = new Set<string>([
   'telefono',
   'notas',
   'estado',
+  // EJ6 — datos de ficha que llenan los documentos legales y la póliza.
+  'domicilio',
+  'tarifa_hora',
+  'fecha_nacimiento',
+  'maestro_id',
 ]);
 
 const PERSONAL_SELECT = '*, cargo:cargos(id, codigo, nombre), proyecto:proyectos(nombre, codigo)';
@@ -103,6 +108,8 @@ export interface RegistroCaptura {
   cuadrilla: string | null;
   aseguramientoEstado: PersonalObra['aseguramiento_estado'];
   telefono: string | null;
+  /** EJ6 — opcional; la pide el aseguramiento. */
+  fechaNacimiento?: string | null;
   notas: string | null;
   /** Fotos por tipo (blob). Las ausentes se omiten. */
   fotos: Partial<Record<FotoTipo, Blob>>;
@@ -492,6 +499,7 @@ export class PersonalObraService {
         cuadrilla: input.cuadrilla, // AV4
         aseguramiento_estado: input.aseguramientoEstado ?? 'desconocido', // AV4
         telefono: input.telefono,
+        fecha_nacimiento: input.fechaNacimiento ?? null, // EJ6
         notas: input.notas,
         registrado_por: this.ctx.profile()?.id ?? null,
         firma_documento_nombre: input.firmaDocumentoNombre ?? null,
@@ -572,6 +580,7 @@ export class PersonalObraService {
           cuadrilla: payload['cuadrilla'] ?? null, // AV4
           aseguramiento_estado: payload['aseguramiento_estado'] ?? 'desconocido', // AV4
           telefono: payload['telefono'] ?? null,
+          fecha_nacimiento: payload['fecha_nacimiento'] ?? null, // EJ6
           notas: payload['notas'] ?? null,
           registrado_por: payload['registrado_por'] ?? null,
         },

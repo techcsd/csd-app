@@ -80,6 +80,7 @@ interface RegistroDraft {
   cuadrilla: string; // AV4
   aseguramiento: AseguramientoEstado; // AV4
   telefono: string;
+  fechaNacimiento?: string; // EJ6
   notas: string;
 }
 
@@ -190,6 +191,7 @@ export class PersonalRegistroPage implements OnDestroy {
   cuadrilla = signal(''); // AV4 — eje TECNICO (cuadrilla)
   aseguramiento = signal<AseguramientoEstado>('desconocido'); // AV4
   telefono = signal('');
+  fechaNacimiento = signal(''); // EJ6 — opcional; la IA de cédula la llena si viene
   notas = signal('');
 
   // Fotos (mapa tipo → foto capturada). El padre es dueño de las object-URL.
@@ -429,6 +431,7 @@ export class PersonalRegistroPage implements OnDestroy {
       cuadrilla: this.cuadrilla(),
       aseguramiento: this.aseguramiento(),
       telefono: this.telefono(),
+      fechaNacimiento: this.fechaNacimiento(),
       notas: this.notas(),
     };
     if (!this.hydrated || this.hoja() === 'exito' || this.submitting()) return;
@@ -455,6 +458,7 @@ export class PersonalRegistroPage implements OnDestroy {
         this.cuadrilla.set(d.cuadrilla ?? '');
         this.aseguramiento.set(d.aseguramiento ?? 'desconocido');
         this.telefono.set(d.telefono ?? '');
+        this.fechaNacimiento.set(d.fechaNacimiento ?? '');
         this.notas.set(d.notas ?? '');
       }
       // Rehidrata las fotos persistidas (survive OS kill).
@@ -573,6 +577,10 @@ export class PersonalRegistroPage implements OnDestroy {
       this.documentoNumero.set(l.documento_numero);
       campos.push(this.i18n.t('N° de documento'));
       void this.verificarDuplicado(); // CE16 — aviso suave de duplicado
+    }
+    if (l.fecha_nacimiento && /^\d{4}-\d{2}-\d{2}$/.test(l.fecha_nacimiento)) {
+      this.fechaNacimiento.set(l.fecha_nacimiento);
+      campos.push(this.i18n.t('Fecha de nacimiento'));
     }
     this.lecturaDocOk.set(campos);
     this.rostroDudoso.set(l.coincide_rostro === 'no' || l.coincide_rostro === 'dudoso');
@@ -724,6 +732,7 @@ export class PersonalRegistroPage implements OnDestroy {
         cuadrilla: this.cuadrilla() || null, // AV4
         aseguramientoEstado: this.aseguramiento(), // AV4
         telefono: this.telefono().trim() || null,
+        fechaNacimiento: this.fechaNacimiento() || null,
         notas: this.notas().trim() || null,
         fotos: fotosBlobs,
         firma: FIRMA_HABILITADA ? this.firma() : null,
@@ -757,6 +766,7 @@ export class PersonalRegistroPage implements OnDestroy {
     this.cuadrilla.set('');
     this.aseguramiento.set('desconocido');
     this.telefono.set('');
+    this.fechaNacimiento.set('');
     this.notas.set('');
     this.registroId.set(crypto.randomUUID());
     this.modoRegistro.set('completo');

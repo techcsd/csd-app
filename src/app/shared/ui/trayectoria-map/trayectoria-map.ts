@@ -12,6 +12,7 @@ import {
 import * as L from 'leaflet';
 import { OSM_TILE_URL, OSM_TILE_OPTS, avisoTilesOffline } from '../osm-tiles';
 import { GoogleMapsLoaderService } from '../../../core/services/google-maps-loader.service';
+import { formatearDuracion } from '../../../core/util/duracion';
 import { MapMatchingService } from '../../../core/services/map-matching.service';
 
 /* google.maps sin @types → any. */
@@ -156,12 +157,12 @@ export class TrayectoriaMap implements AfterViewInit, OnDestroy {
       const pos = { lat: s.lat, lng: s.lng };
       bounds.extend(pos);
       const mk = new this.g.Marker({
-        position: pos, map: this.gmap, title: `Parada · ${s.minutos} min`,
+        position: pos, map: this.gmap, title: `Parada · ${formatearDuracion(s.minutos)}`,
         label: { text: 'P', color: '#fff', fontSize: '11px', fontWeight: '700' },
         icon: { path: this.g.SymbolPath.CIRCLE, scale: 9, fillColor: '#f59e0b', fillOpacity: 1, strokeColor: '#fff', strokeWeight: 2 },
       });
       mk.addListener('click', () => {
-        this.ginfo.setContent(`<b>Parada</b><br>${this.hhmm(s.inicio_at)} → ${this.hhmm(s.fin_at)}<br>${s.minutos} min`);
+        this.ginfo.setContent(`<b>Parada</b><br>${this.hhmm(s.inicio_at)} → ${this.hhmm(s.fin_at)}<br>${formatearDuracion(s.minutos)}`);
         this.ginfo.open(this.gmap, mk);
       });
       this.gMarkers.push(mk);
@@ -193,7 +194,7 @@ export class TrayectoriaMap implements AfterViewInit, OnDestroy {
     for (const s of this.paradas()) {
       const mk = this.dotLeaflet([s.lat, s.lng], '#f59e0b', 10)
         .addTo(this.map)
-        .bindPopup(`<b>Parada</b><br>${this.hhmm(s.inicio_at)} → ${this.hhmm(s.fin_at)}<br>${s.minutos} min`);
+        .bindPopup(`<b>Parada</b><br>${this.hhmm(s.inicio_at)} → ${this.hhmm(s.fin_at)}<br>${formatearDuracion(s.minutos)}`);
       this.lMarkers.push(mk);
     }
     const bounds = this.lPolyline.getBounds();

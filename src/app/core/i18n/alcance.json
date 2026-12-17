@@ -355,10 +355,19 @@
     "pages/proyectos/personal": {
       "enforce": true
     },
+    "pages/proyectos/personal/personal-legal": {
+      "enforce": false
+    },
     "pages/reportar": {
       "enforce": true
     },
     "pages/reportar/mis-reportes": {
+      "enforce": false
+    },
+    "pages/reuniones/acta-ia": {
+      "enforce": false
+    },
+    "pages/reuniones/grabar": {
       "enforce": false
     },
     "pages/reuniones/reunion-crear": {
@@ -369,6 +378,9 @@
     },
     "pages/reuniones/reuniones-lista": {
       "enforce": true
+    },
+    "pages/rrhh/aseguramiento": {
+      "enforce": false
     },
     "pages/rrhh/empleado": {
       "enforce": true
