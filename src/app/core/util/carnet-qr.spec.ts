@@ -8,6 +8,10 @@ describe('extraerCarnet — EI3 parser del QR del carnet', () => {
     expect(extraerCarnet('https://dev.sgcconstructorasd.com/verificar/CSD-004567')).toBe('CSD-004567');
     expect(extraerCarnet('https://app.sgcconstructorasd.com/verificar/CSD-000009/')).toBe('CSD-000009');
   });
+  it('EJ5-H — acepta la dirección vieja sgc-ashen.vercel.app (carnets ya impresos)', () => {
+    expect(extraerCarnet('https://sgc-ashen.vercel.app/verificar/CSD-000009')).toBe('CSD-000009');
+    expect(extraerCarnet('https://sgc-ashen.vercel.app.evil.com/verificar/CSD-000009')).toBeNull();
+  });
   it('número suelto, con o sin prefijo, en cualquier caja', () => {
     expect(extraerCarnet('CSD-000123')).toBe('CSD-000123');
     expect(extraerCarnet('csd-123')).toBe('CSD-000123');

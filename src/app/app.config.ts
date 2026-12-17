@@ -5,6 +5,7 @@ import {
   provideAppInitializer,
   isDevMode,
   inject,
+  Injector,
   Type,
 } from '@angular/core';
 import { provideRouter, withInMemoryScrolling, withViewTransitions } from '@angular/router';
@@ -100,6 +101,7 @@ export const appConfig: ApplicationConfig = {
           .then((rs) => Promise.all(rs.map((r) => r.unregister())))
           .catch(() => undefined);
       }
+      const injector = inject(Injector);
       const boot = (token: Type<unknown>): void => {
         try {
           inject(token);
@@ -169,6 +171,19 @@ export const appConfig: ApplicationConfig = {
       // DM1 — S30-class: sin bootearlo, 'claude_encuesta'/'claude_skill_crear'
       // no se registran y quedarían "En cola" para siempre si se crean sin red.
       boot(ClaudeModuloService);
+      // EJ4/EJ6 — handlers de outbox registrados al arrancar, pero con import DINÁMICO: su código (grabadora,
+      // llenado de Word) no entra al bundle inicial (presupuesto 1.5 MB). Se registran en milisegundos,
+      // mucho antes del primer drenaje del outbox (tick de 60 s).
+      const bootLazy = (cargar: () => Promise<Type<unknown>>): void => {
+        cargar()
+          .then((t) => injector.get(t))
+          .catch((e) => {
+            // eslint-disable-next-line no-console
+            console.error('[boot-lazy]', e);
+          });
+      };
+      bootLazy(() => import('./core/services/personal-documentos.service').then((m) => m.PersonalDocumentosService)); // personal_doc_firmado / aseguramiento_responder
+      bootLazy(() => import('./core/services/grabacion-reunion.service').then((m) => m.GrabacionReunionService)); // reunion_grabacion_subir + «acta lista»
 
       // BJ5 — al estrenar versión, suelta las cachés de proyectos que pudieron
       // guardar un VACÍO bajo la RLS vieja (lista/pickers/liberación/conduces). El

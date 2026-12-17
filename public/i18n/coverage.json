@@ -1,10 +1,10 @@
 {
   "en": 99.98,
   "ht": 99.98,
-  "literales": 8760,
-  "conT": 8759,
+  "literales": 9022,
+  "conT": 9021,
   "sinT": 1,
-  "pantallas": 299,
+  "pantallas": 303,
   "byScreen": {
     "": {
       "conT": 22,
@@ -55,7 +55,7 @@
       "ht": 100
     },
     "core/models": {
-      "conT": 173,
+      "conT": 238,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -79,7 +79,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 260,
+      "conT": 270,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -407,7 +407,7 @@
       "ht": 100
     },
     "pages/claude": {
-      "conT": 51,
+      "conT": 63,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -527,7 +527,7 @@
       "ht": 100
     },
     "pages/home": {
-      "conT": 63,
+      "conT": 66,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -551,7 +551,7 @@
       "ht": 100
     },
     "pages/ingenieria": {
-      "conT": 15,
+      "conT": 16,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -999,7 +999,15 @@
       "ht": 100
     },
     "pages/proyectos/personal": {
-      "conT": 267,
+      "conT": 275,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/proyectos/personal/personal-legal": {
+      "conT": 41,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1022,6 +1030,22 @@
       "en": 100,
       "ht": 100
     },
+    "pages/reuniones/acta-ia": {
+      "conT": 55,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/reuniones/grabar": {
+      "conT": 37,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "pages/reuniones/reunion-crear": {
       "conT": 23,
       "sinT": 0,
@@ -1031,7 +1055,7 @@
       "ht": 100
     },
     "pages/reuniones/reunion-detalle": {
-      "conT": 20,
+      "conT": 22,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1039,7 +1063,15 @@
       "ht": 100
     },
     "pages/reuniones/reuniones-lista": {
-      "conT": 12,
+      "conT": 13,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/rrhh/aseguramiento": {
+      "conT": 30,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1511,7 +1543,7 @@
       "ht": 100
     },
     "pages/transporte/mi-recorrido": {
-      "conT": 15,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1623,7 +1655,7 @@
       "ht": 100
     },
     "pages/transporte/rutas-activas": {
-      "conT": 32,
+      "conT": 31,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1631,7 +1663,7 @@
       "ht": 100
     },
     "pages/transporte/seguimiento": {
-      "conT": 17,
+      "conT": 16,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

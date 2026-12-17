@@ -44,6 +44,7 @@ import {
 import { SignaturePad } from '../../../shared/ui/signature-pad/signature-pad';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 import { PhotoViewerService } from '../../../shared/ui/photo-viewer/photo-viewer.service';
+import { PersonalLegal } from './personal-legal/personal-legal';
 
 const SGC_WEB = 'https://sgcconstructorasd.com';
 
@@ -53,7 +54,7 @@ const SGC_WEB = 'https://sgcconstructorasd.com';
   selector: 'app-personal-expediente',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, CollapsibleSelect, OptionButton, ConfirmDialog, PersonalCarnet, PdfViewer, CedulaPipe, TranslatePipe, SignaturePad, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, Skeleton, CollapsibleSelect, OptionButton, ConfirmDialog, PersonalCarnet, PdfViewer, CedulaPipe, TranslatePipe, SignaturePad, PersonalLegal, ...MOTION_DIRECTIVES],
   templateUrl: './personal-expediente.html',
   styleUrl: './personal-expediente.scss',
 })
@@ -129,6 +130,7 @@ export class PersonalExpedientePage implements OnInit {
   eCuadrilla = signal(''); // AV4
   eAseguramiento = signal<AseguramientoEstado>('desconocido'); // AV4
   eTelefono = signal('');
+  eFechaNac = signal(''); // EJ6 — la pide el aseguramiento
   eNotas = signal('');
 
   cargoOptions = computed(() => this.cargos().map((c) => ({ id: c.id, label: `${c.nombre} · ${c.codigo}` })));
@@ -153,6 +155,8 @@ export class PersonalExpedientePage implements OnInit {
     const p = this.personal();
     return p?.carnet_numero ? `${SGC_WEB}/verificar/${p.carnet_numero}` : '';
   });
+  /** EJ5 — casilla de inicio en la hoja carta de 30 etiquetas. */
+  inicioHoja = signal(1);
   /** CE5 — generando/compartiendo el PDF del carnet. */
   compartiendo = signal(false);
 
@@ -368,9 +372,11 @@ export class PersonalExpedientePage implements OnInit {
         fotoUrl: this.fotoPersonaUrl(),
         verifyUrl: this.verifyUrl(),
         formato,
+        inicioHoja: this.inicioHoja(),
       });
       void this.service.registrarReimpresion(p.id); // auditoría (best-effort)
-      const nombre = `carnet-${p.carnet_numero}${formato === 'cr80' ? '-cr80' : ''}`.replace(/[^a-z0-9-]/gi, '');
+      const sufijo = formato === 'carta' ? '' : `-${formato}`;
+      const nombre = `carnet-${p.carnet_numero}${sufijo}`.replace(/[^a-z0-9-]/gi, '');
       const res = await this.exporter.shareRaw(blob, `${nombre}.pdf`, 'application/pdf', this.i18n.t('Carnet de personal'));
       if (res.fallback) this.toast.success(this.i18n.t('Carnet descargado. Compártelo o imprímelo desde tus descargas.'));
     } catch (e) {
@@ -441,6 +447,7 @@ export class PersonalExpedientePage implements OnInit {
     this.eCuadrilla.set((p.cuadrilla as string) ?? ''); // AV4
     this.eAseguramiento.set(p.aseguramiento_estado ?? 'desconocido'); // AV4
     this.eTelefono.set(p.telefono ?? '');
+    this.eFechaNac.set(p.fecha_nacimiento ?? '');
     this.eNotas.set(p.notas ?? '');
     this.editando.set(true);
   }
@@ -468,6 +475,7 @@ export class PersonalExpedientePage implements OnInit {
         cuadrilla: this.eCuadrilla() || null, // AV4
         aseguramiento_estado: this.eAseguramiento(), // AV4
         telefono: this.eTelefono().trim() || null,
+        fecha_nacimiento: this.eFechaNac() || null,
         notas: this.eNotas().trim() || null,
       };
       await this.service.enqueueEditar(p.id, cambios);

@@ -19,7 +19,36 @@ const CARD_H = 53.98;
 const LETTER_W = 215.9;
 const LETTER_H = 279.4;
 
-export type CarnetFormato = 'carta' | 'cr80';
+/** EJ5 — `etiqueta` = 51×25 mm (2×1 pulg.) para impresora de etiquetas; `etiquetas_carta` = hoja carta 3×10. */
+export type CarnetFormato = 'carta' | 'cr80' | 'etiqueta' | 'etiquetas_carta';
+
+export const ETIQUETA_W = 51;
+export const ETIQUETA_H = 25;
+export const ETIQUETAS_POR_HOJA = 30;
+
+/** EJ5 — lo que codifica el QR de la etiqueta: SOLO el número (no abre ninguna página de la empresa). */
+export function contenidoQrEtiqueta(carnet: string | null | undefined): string {
+  return (carnet ?? '').trim();
+}
+
+/** EJ5 — tamaño del nombre (mm) según el largo, para que quepa en 2 líneas. */
+export function tamanoNombreMm(nombre: string): number {
+  const n = nombre.trim().length;
+  if (n <= 16) return 3.2;
+  if (n <= 24) return 2.9;
+  if (n <= 32) return 2.6;
+  return 2.4;
+}
+
+/** EJ5 — los ÚNICOS textos de la etiqueta. Nunca la empresa, cargo, nacionalidad ni foto. */
+export function textosEtiqueta(p: PersonalObra): { nombre: string; obra: string; documento: string; codigo: string } {
+  return {
+    nombre: `${p.nombre ?? ''} ${p.apellido ?? ''}`.trim(),
+    obra: p.proyecto?.nombre ?? '',
+    documento: p.documento_numero ?? '',
+    codigo: p.carnet_numero ?? '',
+  };
+}
 
 /** Descarga un asset/URL y lo devuelve como data URL (para jsPDF.addImage). */
 async function toDataUrl(url: string | null | undefined): Promise<string | null> {
@@ -52,6 +81,8 @@ export interface CarnetPdfOpts {
   telefono?: string;
   /** EI9 — `carta` (1 hoja, frente + dorso + línea de corte) o `cr80` (2 páginas). */
   formato?: CarnetFormato;
+  /** EJ5 — casilla de inicio (1–30) en `etiquetas_carta`, para reaprovechar una hoja usada. */
+  inicioHoja?: number;
 }
 
 interface Assets {
@@ -65,6 +96,9 @@ interface Assets {
  */
 export async function generarCarnetPdf(p: PersonalObra, opts: CarnetPdfOpts): Promise<Blob> {
   const formato: CarnetFormato = opts.formato ?? 'carta';
+  if (formato === 'etiqueta' || formato === 'etiquetas_carta') {
+    return generarEtiquetasPdf([p], formato, opts.inicioHoja ?? 1);
+  }
   const telefono = opts.telefono?.trim() || '';
   const [foto, qr] = await Promise.all([
     toDataUrl(opts.fotoUrl),
@@ -217,4 +251,81 @@ function dibujarIniciales(pdf: jsPDF, p: PersonalObra, x: number, y: number, w: 
   pdf.setFont('helvetica', 'bold');
   pdf.setFontSize(20);
   pdf.text(iniciales(p), x + w / 2, y + h / 2 + 3.5, { align: 'center' });
+}
+
+// ── EJ5 — etiqueta simple 2×1 (sin «Constructora SD», sin logo, sin foto, sin dorso) ──────────
+
+/**
+ * PDF de etiquetas del personal de obra. Blanco y negro. El QR lleva solo el número
+ * `CSD-######`: escaneado en la calle no abre nada. `etiqueta` = una página 51×25 mm por
+ * persona; `etiquetas_carta` = carta con rejilla 3×10 (la hoja sigue si hay más de 30).
+ */
+export async function generarEtiquetasPdf(
+  personas: PersonalObra[],
+  formato: 'etiqueta' | 'etiquetas_carta',
+  inicioHoja = 1,
+): Promise<Blob> {
+  const qrs = await Promise.all(
+    personas.map((p) => QRCode.toDataURL(contenidoQrEtiqueta(p.carnet_numero) || ' ', { width: 300, margin: 0 }).catch(() => null)),
+  );
+  if (formato === 'etiqueta') {
+    const pdf = new jsPDF({ unit: 'mm', format: [ETIQUETA_W, ETIQUETA_H], orientation: 'landscape' });
+    personas.forEach((p, i) => {
+      if (i > 0) pdf.addPage([ETIQUETA_W, ETIQUETA_H], 'landscape');
+      dibujarEtiqueta(pdf, p, qrs[i], 0, 0);
+    });
+    return pdf.output('blob');
+  }
+  // Carta 215,9 × 279,4: rejilla 3 × 51 = 153 mm (margen lateral 31,45) y 10 × 25 = 250 mm (margen 14,7).
+  const pdf = new jsPDF({ unit: 'mm', format: [LETTER_W, LETTER_H], orientation: 'portrait' });
+  const saltar = Math.min(Math.max(Math.floor(inicioHoja) || 1, 1), ETIQUETAS_POR_HOJA) - 1;
+  const total = saltar + personas.length;
+  for (let k = 0; k < total; k++) {
+    if (k > 0 && k % ETIQUETAS_POR_HOJA === 0) pdf.addPage([LETTER_W, LETTER_H], 'portrait');
+    if (k < saltar) continue;
+    const celda = k % ETIQUETAS_POR_HOJA;
+    const ox = 31.45 + (celda % 3) * ETIQUETA_W;
+    const oy = 14.7 + Math.floor(celda / 3) * ETIQUETA_H;
+    dibujarEtiqueta(pdf, personas[k - saltar], qrs[k - saltar], ox, oy);
+  }
+  return pdf.output('blob');
+}
+
+const MM_A_PT = 72 / 25.4;
+
+function dibujarEtiqueta(pdf: jsPDF, p: PersonalObra, qr: string | null, ox: number, oy: number): void {
+  const t = textosEtiqueta(p);
+  pdf.setTextColor(0, 0, 0);
+  if (qr) {
+    try { pdf.addImage(qr, 'PNG', ox + 2, oy + 2, 21, 21); } catch { /* sin QR */ }
+  }
+  const tx = ox + 2 + 21 + 1.6;
+  const ancho = ETIQUETA_W - 2 - (tx - ox);
+
+  // Nombre: baja de tamaño hasta que quepa en 2 líneas.
+  pdf.setFont('helvetica', 'bold');
+  let mm = tamanoNombreMm(t.nombre);
+  let lineas = pdf.setFontSize(mm * MM_A_PT).splitTextToSize(t.nombre, ancho) as string[];
+  while (lineas.length > 2 && mm > 1.9) {
+    mm -= 0.2;
+    lineas = pdf.setFontSize(mm * MM_A_PT).splitTextToSize(t.nombre, ancho) as string[];
+  }
+  lineas = lineas.slice(0, 2);
+  const hNombre = lineas.length * mm * 1.1;
+  let y = oy + 3.6;
+  pdf.text(lineas, tx, y, { baseline: 'top' });
+  y += hNombre + 1;
+
+  pdf.setFont('helvetica', 'normal');
+  pdf.setFontSize(2.1 * MM_A_PT);
+  const una = (txt: string): void => {
+    const l = (pdf.splitTextToSize(txt || '—', ancho) as string[])[0] ?? '';
+    pdf.text(l, tx, y, { baseline: 'top' });
+    y += 2.7;
+  };
+  una(t.obra);
+  una(t.documento);
+  pdf.setFont('helvetica', 'bold');
+  pdf.setFontSize(2.8 * MM_A_PT);
+  pdf.text(t.codigo || 'SIN CARNET', tx, y + 0.6, { baseline: 'top' });
 }

@@ -11,6 +11,18 @@ import {
   ClaudeSkill,
 } from '../models/claude-modulo.model';
 
+/** EJ2 — error de descarga con el texto simple de la edge y su código (`sin_archivo`…). */
+export class ClaudeDescargaError extends Error {
+  constructor(
+    message: string,
+    readonly codigo: string | null,
+    readonly status: number | null,
+  ) {
+    super(message);
+    this.name = 'ClaudeDescargaError';
+  }
+}
+
 /**
  * DM1 (ronda DM, PROMPT 140/141) — módulo Claude en la app: ver/descargar/
  * compartir skills, Setup (checklist + packs), crear skill sencilla y la
@@ -140,14 +152,19 @@ export class ClaudeModuloService {
     if (error) {
       const ctx = (error as { context?: unknown })?.context;
       let msg = error instanceof Error ? error.message : 'No se pudo generar el archivo.';
+      let codigo: string | null = null;
+      let status: number | null = null;
       if (ctx instanceof Response) {
+        status = ctx.status;
         try {
-          msg = (await ctx.clone().json())?.error ?? msg;
+          const j = await ctx.clone().json();
+          msg = j?.error ?? msg;
+          codigo = j?.codigo ?? null;
         } catch {
           /* body no-JSON */
         }
       }
-      throw new Error(msg);
+      throw new ClaudeDescargaError(msg, codigo, status);
     }
     return data instanceof Blob ? data : new Blob([data as BlobPart], { type: 'application/zip' });
   }

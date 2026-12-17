@@ -2,6 +2,7 @@ import Dexie, { Table } from 'dexie';
 import { signal } from '@angular/core';
 import { SyncState } from '../../shared/ui/sync-badge/sync-badge';
 import { environment } from '../../../environments/environment';
+import type { GrabacionLocal, ParteWeb } from '../models/grabacion-reunion.model';
 
 /** Cached catalogue (materiales, vehículos, proyectos, actividades…). */
 export interface CatalogoEntry {
@@ -151,6 +152,8 @@ export class AppDb extends Dexie {
   mis_registros!: Table<RegistroLocal, string>;
   borrador_fotos!: Table<BorradorFoto, string>;
   posiciones!: Table<PosicionBuffer, number>;
+  grabaciones_reunion!: Table<GrabacionLocal, string>;
+  partes_web!: Table<ParteWeb, string>;
 
   constructor() {
     // BU1 F1.3 — base separada por entorno: dev usa `csd-dev` para que instalar prod
@@ -172,6 +175,12 @@ export class AppDb extends Dexie {
     // v3 (AU7) — buffer offline de posiciones GPS (FIFO por seq + purga por fecha).
     this.version(3).stores({
       posiciones: '++seq, capturado_en',
+    });
+    // v4 (EJ4) — grabadora de reuniones: la grabación en curso/pendiente de subir y, en la PWA
+    // (sin carpeta nativa), los trozos de audio. Aditivo: no toca ninguna tabla anterior.
+    this.version(4).stores({
+      grabaciones_reunion: 'id, estado, inicio',
+      partes_web: 'id, grabacion_id',
     });
   }
 }

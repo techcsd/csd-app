@@ -1,0 +1,64 @@
+<div class="screen">
+  <header class="as-header">
+    <button type="button" class="as-header__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="as-header__title">{{ 'Pólizas pendientes' | t }} ({{ pendientes() }})</h1>
+  </header>
+
+  <div class="screen__body">
+    <p class="as-hint">{{ 'Aquí ves lo que pidieron los ingenieros. El paquete para la aseguradora se descarga desde la computadora (RRHH › Aseguramiento).' | t }}</p>
+    <label class="as-check"><input type="checkbox" [ngModel]="soloAbiertas()" (ngModelChange)="soloAbiertas.set($event)" /> {{ 'Solo las abiertas' | t }}</label>
+
+    @if (loading()) {
+      <app-skeleton [rows]="4" />
+    } @else if (error()) {
+      <div class="as-err">{{ error() }}</div>
+      <button type="button" class="as-btn" (click)="cargar()">{{ 'Reintentar' | t }}</button>
+    } @else if (!visibles().length) {
+      <app-empty-state [title]="'No hay solicitudes' | t" [message]="'Cuando un ingeniero pida un aseguramiento, aparece aquí.' | t" />
+    } @else {
+      @for (f of visibles(); track f.id) {
+        <article class="as-card">
+          <div class="as-card__top">
+            <strong>{{ f.nombre }}</strong>
+            <span class="as-chip" [attr.data-estado]="f.estado">{{ estadoLabel[f.estado] | t }}</span>
+          </div>
+          <div class="as-row"><span>{{ f.tipo === 'alta' ? ('Alta' | t) : ('Baja' | t) }}</span><span>{{ f.cargo || '—' }} · {{ f.obra || '—' }}</span></div>
+          <div class="as-row"><span>{{ 'Documento' | t }}</span><span>{{ f.documento || '—' }}</span></div>
+          <div class="as-row"><span>{{ 'Nacimiento' | t }}</span><span>{{ f.fecha_nacimiento ? fmtFecha(f.fecha_nacimiento) : ('Falta' | t) }}</span></div>
+          <div class="as-row"><span>{{ 'Contrato firmado' | t }}</span><span>{{ f.contrato_firmado_path ? ('Sí' | t) : ('No' | t) }}</span></div>
+          @if (f.falta_texto) { <div class="as-falta">{{ 'Se pidió:' | t }} {{ f.falta_texto }}</div> }
+          @if (f.poliza_numero) { <div class="as-row"><span>{{ 'Póliza' | t }}</span><span>{{ f.aseguradora }} · {{ f.poliza_numero }}@if (f.vence) { · {{ fmtFecha(f.vence) }} }</span></div> }
+
+          @if (puedeOperar()) {
+            <div class="as-btns">
+              @if (f.tipo === 'alta' && (f.estado === 'por_asegurar' || f.estado === 'faltan_datos')) {
+                <button type="button" class="as-btn" [disabled]="busy() === f.id" (click)="marcarEnviado(f)">{{ 'Marcar enviado' | t }}</button>
+              }
+              @if (f.tipo === 'alta' && (f.estado === 'por_asegurar' || f.estado === 'enviado')) {
+                <button type="button" class="as-btn as-btn--main" [disabled]="busy() === f.id" (click)="abrirAsegurado(f)">{{ 'Marcar asegurado' | t }}</button>
+              }
+              @if (f.tipo === 'baja' && f.estado === 'baja_pendiente') {
+                <button type="button" class="as-btn as-btn--main" [disabled]="busy() === f.id" (click)="marcarBaja(f)">{{ 'Marcar dado de baja' | t }}</button>
+              }
+            </div>
+          }
+        </article>
+      }
+    }
+  </div>
+
+  @if (asegurando(); as f) {
+    <div class="as-overlay" (click)="cancelarAsegurado()">
+      <div class="as-panel" (click)="$event.stopPropagation()">
+        <h3>{{ 'Asegurado:' | t }} {{ f.nombre }}</h3>
+        <label>{{ 'Número de póliza' | t }}<input class="field" type="text" [ngModel]="poliza()" (ngModelChange)="poliza.set($event)" /></label>
+        <label>{{ 'Aseguradora' | t }}<input class="field" type="text" [ngModel]="aseguradora()" (ngModelChange)="aseguradora.set($event)" /></label>
+        <label>{{ 'Vence' | t }}<input class="field" type="date" [ngModel]="vence()" (ngModelChange)="vence.set($event)" /></label>
+        <div class="as-btns">
+          <button type="button" class="as-btn" (click)="cancelarAsegurado()">{{ 'Cancelar' | t }}</button>
+          <button type="button" class="as-btn as-btn--main" [disabled]="busy() !== null" (click)="confirmarAsegurado()">{{ 'Guardar' | t }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -142,6 +142,10 @@ const LEGAL_TILE: HomeTile = { modulo: 'legal', icon: '⚖️', label: 'Legal', 
 const DOCUMENTOS_TILE: HomeTile = { modulo: 'documentos', icon: '📄', label: 'Documentos', route: '/documentos', tint: '#334155' };
 // CP8 — Reuniones: módulo `reuniones` (gerencia/dirección/ingenieros/logística/legal/RRHH, admin).
 const REUNIONES_TILE: HomeTile = { modulo: 'reuniones', icon: '🗓️', label: 'Reuniones', route: '/reuniones', tint: '#175cd3' };
+// EJ4 — acceso rápido a la grabadora de reuniones presenciales (quien tiene `reuniones`).
+const GRABAR_REUNION_TILE: HomeTile = { modulo: 'grabar_reunion', icon: '🎙️', label: 'Grabar reunión', route: '/reuniones/grabar', tint: '#b42318' };
+// EJ6 — Pólizas pendientes (Aseguramiento): solo `rrhh.aseguramiento`; la bandeja completa es de la web.
+const ASEGURAMIENTO_TILE: HomeTile = { modulo: 'aseguramiento', icon: '🛡️', label: 'Pólizas pendientes', route: '/rrhh/aseguramiento', tint: '#0e7490' };
 
 // BC5/BD1 — agrupación del home por dominio (vista OPCIONAL, off por defecto). Cada
 // tile conserva su gating/ruta/badge; solo cambia la PRESENTACIÓN (grupos). El orden
@@ -167,7 +171,7 @@ const GROUPS: HomeGroup[] = [
   { key: 'general', label: 'General', icon: '💬', color: '#6d28d9',
     modulos: ['tareas_app', 'mensajes', 'notas', 'compa', 'demo'] },
   { key: 'administracion', label: 'Administración y sistema', icon: '⚙️', color: '#475569',
-    modulos: ['admin', 'rrhh', 'tecnologia', 'sistema'] },
+    modulos: ['admin', 'rrhh', 'tecnologia', 'sistema', 'aseguramiento'] },
 ];
 /** Grupo por defecto para cualquier tile que no esté mapeado arriba. */
 const GRUPO_OTROS: HomeGroup = { key: 'otros', label: 'Otros', icon: '🗂️', color: '#475569', modulos: [] };
@@ -261,6 +265,10 @@ export function visibleHomeTiles(ctx: UserContextService): HomeTile[] {
   // CP8 — Reuniones: módulo propio (ver sql/2026-10-16-cp8-reuniones.sql §3).
   if (ctx.esAdmin() || ctx.hasModulo('reuniones')) {
     extra.push(REUNIONES_TILE);
+    extra.push(GRABAR_REUNION_TILE);
+  }
+  if (ctx.puedeVerSubmodulo('rrhh.aseguramiento')) {
+    extra.push(ASEGURAMIENTO_TILE);
   }
   // AL8/AS7 — entrada permanente al confirmador sin módulo flota (los de flota la
   // tienen en el hub de Conduces). Se muestra SOLO a inventario/obra.

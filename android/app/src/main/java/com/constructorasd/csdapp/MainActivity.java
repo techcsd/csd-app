@@ -65,6 +65,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AlarmSchedulerPlugin.class);
         // CZ7: FLAG_SECURE dinámico mientras el Vault muestra secretos.
         registerPlugin(ScreenSecurityPlugin.class);
+        // EJ4: grabadora de reuniones con servicio en primer plano (pantalla apagada).
+        registerPlugin(MeetingRecorderPlugin.class);
         super.onCreate(savedInstanceState);
 
         // AQ1 — canal de notificaciones de ALTA importancia (heads-up + sonido) para

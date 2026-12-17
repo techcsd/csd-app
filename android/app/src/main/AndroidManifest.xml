@@ -77,6 +77,14 @@
             </intent-filter>
         </service>
 
+        <!-- EJ4 — grabadora de reuniones presenciales: servicio en primer plano de tipo micrófono
+             (sigue con la pantalla apagada). Notificación persistente con cronómetro. -->
+        <service
+            android:name=".MeetingRecorderService"
+            android:exported="false"
+            android:foregroundServiceType="microphone"
+            android:stopWithTask="false" />
+
         <!-- AL6 — alarma dominical autónoma. El receiver corre con la app cerrada. -->
         <receiver
             android:name=".AlarmReceiver"
@@ -110,6 +118,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <!-- EJ4 — grabadora de reuniones (servicio en primer plano de tipo micrófono). El de
+         ubicación ya lo aporta el plugin de background-geolocation; este es el del micrófono
+         (Android 14+ lo exige además de FOREGROUND_SERVICE). Declarar en Play Console. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <!-- P2: GPS de crear-ruta / recibir vehículo (@capacitor/geolocation). El
          manifest del plugin en node_modules va vacío y no aporta estos permisos

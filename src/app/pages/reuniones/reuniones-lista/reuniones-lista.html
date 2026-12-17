@@ -37,6 +37,8 @@
 
   @if (puedeCrear()) {
     <button type="button" class="rl-fab" (click)="crear()" [attr.aria-label]="'Programar reunión' | t">＋</button>
+    <!-- EJ4 — grabar una reunión presencial (IA arma el acta) -->
+    <button type="button" class="btn-cta rl-grabar" (click)="grabar()">{{ 'Grabar reunión presencial' | t }}</button>
   }
 
   <app-sync-bar />

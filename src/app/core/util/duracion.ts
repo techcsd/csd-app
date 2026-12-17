@@ -1,10 +1,10 @@
 /**
- * AI4 (refina U23) — Duración legible a partir de minutos:
- *   `< 60`   → `45 min`
- *   `>= 60`  → `16h 51m`  (o `2h` si no hay minutos)
- *   `>= 24h` → `1d 2h`    (o `3d` si no hay horas)
+ * AI4 / EJ1 — Duración legible a partir de minutos:
+ *   `< 60`    → `45 min`
+ *   `>= 60`   → `5 h 33 min`  (o `5 h` si no hay minutos)
+ *   `>= 24 h` → `2 d 3 h`     (o `2 d` si no hay horas)
  * Espeja `formatearDuracion` de SGC web. Úsala en TODA duración mostrada al
- * usuario (rutas, conduces, etc.); nunca minutos crudos ("1011 minutos").
+ * usuario (rutas, conduces, tiempo sin señal); nunca minutos crudos ("333 min").
  */
 export function formatearDuracion(minutos: number | string | null | undefined): string {
   if (minutos == null || minutos === '') return '—';
@@ -14,9 +14,9 @@ export function formatearDuracion(minutos: number | string | null | undefined): 
   if (total < 1440) {
     const h = Math.floor(total / 60);
     const m = total % 60;
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    return m > 0 ? `${h} h ${m} min` : `${h} h`;
   }
   const d = Math.floor(total / 1440);
   const h = Math.floor((total % 1440) / 60);
-  return h > 0 ? `${d}d ${h}h` : `${d}d`;
+  return h > 0 ? `${d} d ${h} h` : `${d} d`;
 }

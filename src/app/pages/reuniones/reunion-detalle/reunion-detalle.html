@@ -20,6 +20,13 @@
       @if (d.reunion.enlace) {
         <button type="button" class="btn-cta rd__unirse" (click)="unirse()">{{ 'Unirse a la reunión' | t }}</button>
       }
+      <!-- EJ4 — «Grabar ahora» desde una reunión presencial/mixta que no ha terminado -->
+      @if (d.reunion.modalidad !== 'meet' && (d.reunion.estado === 'programada' || d.reunion.estado === 'en_curso')) {
+        <button type="button" class="btn-cta rd__unirse" (click)="grabarAhora(d.reunion.id)">{{ 'Grabar ahora' | t }}</button>
+      }
+      @if (d.reunion.estado === 'acta_borrador' || d.reunion.estado === 'acta_aprobada') {
+        <button type="button" class="btn-ghost rd__unirse" (click)="verActaIa(d.reunion.id)">{{ 'Ver acta con IA' | t }}</button>
+      }
 
       @if (d.agenda.length) {
         <div class="rd-card">
