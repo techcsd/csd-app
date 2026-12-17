@@ -11,6 +11,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { fechaCorta } from '../../../core/i18n/locale.util';
+import { formatearDuracion } from '../../../core/util/duracion';
 
 interface DiaChip {
   fecha: string; // YYYY-MM-DD
@@ -92,6 +93,10 @@ export class MiRecorridoPage {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  duracion(min: number): string {
+    return formatearDuracion(min);
   }
 
   hhmm(iso: string | null): string {

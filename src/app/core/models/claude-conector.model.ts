@@ -26,6 +26,10 @@ export interface ClaudeMiConexion {
   ultima_actividad: string | null;
   consultas_7d: number;
   borradores_pendientes: number;
+  /** EJ2 — consultas del conector que no son de arranque (quien_soy…): marca sola el paso 2. */
+  preguntas_reales?: number;
+  /** EJ2 — el conector registró la lectura de una skill: confirma sola el paso 4. */
+  uso_skill?: boolean;
 }
 
 /** `sgc.claude_conector_config()` — interruptores del conector (CR1 §B1). */

@@ -14,6 +14,7 @@ import { estadoMeta } from '../../../core/services/chofer-estado.service';
 import { vehiculoIdentidad } from '../../../core/models/transporte.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { formatearDuracion } from '../../../core/util/duracion';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 
 type Tab = 'activas' | 'historico';
@@ -174,8 +175,11 @@ export class RutasActivasPage implements OnDestroy {
     const min = Math.max(0, Math.round((Date.now() - d) / 60000));
     if (min < 1) return this.i18n.t('ahora');
     if (min < 60) return this.i18n.t('hace {min} min', { min });
-    const h = Math.floor(min / 60);
-    return this.i18n.t('hace {h} h {m} min', { h, m: min % 60 });
+    return this.i18n.t('hace {t}', { t: formatearDuracion(min) });
+  }
+
+  duracion(min: number): string {
+    return formatearDuracion(min);
   }
 
   /** AV13 — hora corta de la última modificación (chip "(modificada)"). */

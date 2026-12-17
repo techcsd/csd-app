@@ -1,0 +1,168 @@
+<div class="screen ac">
+  <header class="ac-header">
+    <button type="button" class="ac-header__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="ac-header__title">{{ (contexto()?.titulo || local()?.titulo || 'Acta de la reunión') | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    @if (loading()) {
+      <app-skeleton [rows]="5" />
+    } @else {
+      @if (fase() === 'subiendo') {
+        <div class="ac-state">
+          <div class="ac-spin"></div>
+          <strong>{{ 'Subiendo el audio al SGC…' | t }}</strong>
+          <p>{{ subida().subidas }} {{ 'de' | t }} {{ subida().total }} {{ 'partes' | t }}</p>
+          @if (!network.online()) { <p class="ac-hint">{{ 'Sin señal: se sube sola cuando haya conexión. Puedes cerrar la app.' | t }}</p> }
+        </div>
+      } @else if (fase() === 'procesando') {
+        <div class="ac-state">
+          <div class="ac-spin"></div>
+          <strong>{{ 'Procesando con IA…' | t }}</strong>
+          <p>{{ 'Transcribe, arma el resumen, los acuerdos y las tareas. Puede tardar varios minutos; te avisamos cuando esté lista.' | t }}</p>
+        </div>
+      } @else if (fase() === 'error') {
+        <div class="ac-state ac-state--err">
+          <strong>{{ 'No se pudo procesar la grabación' | t }}</strong>
+          <p>{{ local()?.error }}</p>
+          <p class="ac-hint">{{ 'Tecnología ya puede verlo. El audio sigue guardado.' | t }}</p>
+        </div>
+      } @else {
+        <!-- Acta lista -->
+        @if (aprobada()) { <div class="ac-ok">✓ {{ 'Acta aprobada y enviada' | t }}</div> }
+        @else { <div class="ac-draft">{{ 'Borrador de la IA: revísalo antes de aprobar.' | t }}</div> }
+        @if (verCosto()) { <small class="ac-hint">{{ 'Costo estimado de la IA' | t }}: {{ fmtCosto(acta()?.costo_estimado) }}</small> }
+
+        <div class="ac-tabs" role="tablist">
+          <button type="button" [class.on]="tab() === 'resumen'" (click)="setTab('resumen')">{{ 'Resumen' | t }}</button>
+          <button type="button" [class.on]="tab() === 'acuerdos'" (click)="setTab('acuerdos')">{{ 'Acuerdos' | t }} ({{ acuerdos().length }})</button>
+          <button type="button" [class.on]="tab() === 'texto'" (click)="setTab('texto')">{{ 'Texto' | t }}</button>
+          <button type="button" [class.on]="tab() === 'preguntar'" (click)="setTab('preguntar')">{{ 'Pregúntale' | t }}</button>
+        </div>
+
+        <!-- Resumen -->
+        @if (tab() === 'resumen') {
+          @if (editandoResumen()) {
+            <textarea class="field" rows="8" [ngModel]="resumenEdit()" (ngModelChange)="resumenEdit.set($event)"></textarea>
+            <div class="ac-row">
+              <button type="button" class="ac-btn" (click)="editandoResumen.set(false)">{{ 'Cancelar' | t }}</button>
+              <button type="button" class="ac-btn ac-btn--main" [disabled]="busy()" (click)="guardarResumen()">{{ 'Guardar' | t }}</button>
+            </div>
+          } @else {
+            <p class="ac-lead">{{ acta()?.resumen || analisis().resumen_corto || ('Sin resumen' | t) }}</p>
+            @if (esOrganizador() && !aprobada()) { <button type="button" class="ac-btn" (click)="editarResumen()">{{ 'Editar' | t }}</button> }
+          }
+          @for (t of analisis().resumen_detallado ?? []; track $index) {
+            <div class="ac-card"><strong>{{ t.tema }}</strong><p>{{ t.texto }}</p></div>
+          }
+          @if (analisis().decisiones?.length) {
+            <h3 class="ac-h">{{ 'Decisiones' | t }}</h3>
+            <ul class="ac-list">@for (d of analisis().decisiones ?? []; track $index) { <li>{{ d }}</li> }</ul>
+          }
+          @if (analisis().obra_detectada) { <p class="ac-hint">{{ 'Obra mencionada' | t }}: <strong>{{ analisis().obra_detectada }}</strong></p> }
+          @if (analisis().palabras_clave?.length) {
+            <div class="ac-chips">@for (k of analisis().palabras_clave ?? []; track $index) { <span>{{ k }}</span> }</div>
+          }
+
+          @if (hablantes().length) {
+            <h3 class="ac-h">{{ 'Quién habló' | t }}</h3>
+            <p class="ac-hint">{{ 'Ponles nombre una vez: se recuerda.' | t }}</p>
+            @for (h of hablantes(); track h) {
+              <label class="ac-hab">{{ h }}
+                <input class="field" type="text" [ngModel]="nombres()[h] ?? ''" (ngModelChange)="ponerNombre(h, $event)" [placeholder]="'Nombre' | t" />
+              </label>
+            }
+          }
+
+          @if (hallazgos() > 0) {
+            <div class="ac-find">
+              <h3 class="ac-h">{{ 'La IA también encontró' | t }}</h3>
+              @if (analisis().riesgos?.length) {
+                <strong>{{ 'Riesgos' | t }}</strong>
+                <ul class="ac-list">@for (r of analisis().riesgos ?? []; track $index) { <li>{{ r }}</li> }</ul>
+              }
+              @if (analisis().preguntas_abiertas?.length) {
+                <strong>{{ 'Preguntas sin responder' | t }}</strong>
+                <ul class="ac-list">@for (r of analisis().preguntas_abiertas ?? []; track $index) { <li>{{ r }}</li> }</ul>
+              }
+              @for (s of analisis().sugerencias ?? []; track $index) {
+                <div class="ac-sug">
+                  <div><span class="ac-tag">{{ s.tipo }}</span> {{ s.titulo }}@if (s.detalle) { <small>{{ s.detalle }}</small> }</div>
+                  <button type="button" class="ac-btn" (click)="prepararBorrador(s)">{{ 'Preparar borrador' | t }}</button>
+                </div>
+              }
+              <small class="ac-hint">{{ 'La IA solo propone: nada se crea hasta que lo confirmes.' | t }}</small>
+            </div>
+          }
+
+          @if ((analisis().cronologia ?? []).length) {
+            <h3 class="ac-h">{{ 'Cronología' | t }}</h3>
+            @for (c of analisis().cronologia ?? []; track $index) {
+              <button type="button" class="ac-cron" (click)="irA(c.segundo)"><span>{{ fmt(c.segundo) }}</span> {{ c.titulo }}</button>
+            }
+          }
+        }
+
+        <!-- Acuerdos -->
+        @if (tab() === 'acuerdos') {
+          @if (!acuerdos().length) { <p class="ac-hint">{{ 'La IA no encontró acuerdos en esta reunión.' | t }}</p> }
+          @for (a of acuerdos(); track a.id) {
+            <div class="ac-card">
+              @if (a.tarea_id) { <span class="ac-tag ac-tag--ok">{{ 'Tarea creada' | t }}</span> }
+              <textarea class="field" rows="2" [ngModel]="a.texto" (ngModelChange)="setAcuerdo(a.id, 'texto', $event)" [disabled]="aprobada() || !esOrganizador()"></textarea>
+              <label class="ac-hab">{{ 'Responsable' | t }}
+                <select class="field" [ngModel]="a.responsable_id ?? ''" (ngModelChange)="setAcuerdo(a.id, 'responsable_id', $event)" [disabled]="aprobada() || !esOrganizador()">
+                  <option value="">{{ 'Sin responsable' | t }}</option>
+                  @for (p of responsables(); track p.usuario_id) { <option [value]="p.usuario_id!">{{ p.nombre }}</option> }
+                </select>
+              </label>
+              <label class="ac-hab">{{ 'Fecha' | t }}
+                <input class="field" type="date" [ngModel]="a.fecha ?? ''" (ngModelChange)="setAcuerdo(a.id, 'fecha', $event)" [disabled]="aprobada() || !esOrganizador()" />
+              </label>
+              @if (esOrganizador() && !aprobada() && !a.tarea_id) {
+                <label class="ac-check"><input type="checkbox" [checked]="creaTarea(a)" (change)="alternarTarea(a, $event)" /> {{ 'Crear tarea al aprobar' | t }}</label>
+                <button type="button" class="ac-btn" [disabled]="busy()" (click)="guardarAcuerdo(a)">{{ 'Guardar cambios' | t }}</button>
+              }
+            </div>
+          }
+        }
+
+        <!-- Texto -->
+        @if (tab() === 'texto') {
+          @if (!transcripcion().length) { <p class="ac-hint">{{ 'No hay transcripción.' | t }}</p> }
+          @for (t of transcripcion(); track $index) {
+            <button type="button" class="ac-line" [class.on]="seleccionAudio() === t.segundo" (click)="reproducir(t)">
+              <span class="ac-line__t">{{ fmt(t.segundo) }}</span>
+              <span>@if (t.hablante) { <b>{{ nombre(t.hablante) }}:</b> } {{ t.texto }}</span>
+            </button>
+          }
+        }
+
+        <!-- Pregúntale -->
+        @if (tab() === 'preguntar') {
+          <p class="ac-hint">{{ 'Pregunta algo de lo que se habló (¿quién se encarga de…? ¿qué se decidió de…?).' | t }}</p>
+          <textarea class="field" rows="2" [ngModel]="pregunta()" (ngModelChange)="pregunta.set($event)" [placeholder]="'Escribe tu pregunta' | t"></textarea>
+          <button type="button" class="ac-btn ac-btn--main" [disabled]="preguntando() || !pregunta().trim()" (click)="preguntar()">{{ (preguntando() ? 'Pensando…' : 'Preguntar') | t }}</button>
+          @if (respuesta()) { <div class="ac-card"><p>{{ respuesta() }}</p></div> }
+          @if (coincidencias().length) {
+            <h3 class="ac-h">{{ 'Lo que se dijo sobre eso' | t }}</h3>
+            @for (t of coincidencias(); track $index) {
+              <button type="button" class="ac-line" (click)="reproducir(t)"><span class="ac-line__t">{{ fmt(t.segundo) }}</span><span>{{ t.texto }}</span></button>
+            }
+          }
+        }
+
+        <!-- Aprobar -->
+        @if (!aprobada()) {
+          <div class="ac-bar">
+            @if (esOrganizador()) {
+              <button type="button" class="ac-btn ac-btn--main ac-btn--big" [disabled]="busy()" (click)="aprobar()">{{ 'Aprobar y enviar acta' | t }}</button>
+            } @else {
+              <p class="ac-hint">{{ 'Solo el organizador aprueba el acta. Avísale que ya está lista.' | t }}</p>
+            }
+          </div>
+        }
+      }
+    }
+  </div>
+</div>

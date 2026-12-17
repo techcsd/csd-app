@@ -47,7 +47,7 @@
             <span class="mrec__hito-dot"></span>
             <span class="mrec__hito-txt">
               {{ 'Parada' | t }} · {{ hhmm(p.inicio_at) }} → {{ hhmm(p.fin_at) }}
-              <span class="mrec__hito-min">{{ p.minutos }} {{ 'min' | t }}</span>
+              <span class="mrec__hito-min">{{ duracion(p.minutos) }}</span>
             </span>
           </div>
         }

@@ -1193,6 +1193,23 @@ export const routes: Routes = [
     canActivate: [authGuard, pinGuard],
     loadComponent: () => import('./pages/reuniones/reunion-crear/reunion-crear').then((m) => m.ReunionCrearPage),
   },
+  // EJ4 — grabadora de reuniones presenciales (antes de ':id' para que 'grabar' no se tome como un id).
+  {
+    path: 'reuniones/grabar',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/reuniones/grabar/grabar-reunion').then((m) => m.GrabarReunionPage),
+  },
+  {
+    path: 'reuniones/:id/acta-ia',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/reuniones/acta-ia/acta-ia').then((m) => m.ActaIaPage),
+  },
+  // EJ6 — Pólizas pendientes (rrhh.aseguramiento): lista en lectura + acciones rápidas.
+  {
+    path: 'rrhh/aseguramiento',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/rrhh/aseguramiento/aseguramiento').then((m) => m.AseguramientoPage),
+  },
   {
     path: 'reuniones/:id',
     canActivate: [authGuard, pinGuard],

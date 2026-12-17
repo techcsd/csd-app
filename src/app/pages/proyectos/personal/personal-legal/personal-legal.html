@@ -1,0 +1,112 @@
+<!-- Documentos legales (EJ6) -->
+<section class="pl">
+  <h2 class="pl__sec">{{ 'Documentos legales' | t }}</h2>
+  <p class="pl__hint">{{ 'El sistema llena el Word con los datos de la ficha. Imprímelo, fírmalo con huellas y sube la copia firmada.' | t }}</p>
+
+  @for (cat of categorias; track cat) {
+    @let d = ultimaDe(cat);
+    <div class="pl__card">
+      <div class="pl__top">
+        <strong>{{ docLabel[cat] | t }}</strong>
+        <span class="pl__chip" [attr.data-estado]="estadoClave(cat)">{{ estadoTxt(cat) }}</span>
+      </div>
+      @if (d?.generado_at) {
+        <small class="pl__meta">{{ 'Generado' | t }} {{ fmtFecha(d!.generado_at) }}</small>
+      }
+
+      @if (puedeGestionar()) {
+        <div class="pl__btns">
+          @if (!d) {
+            <button type="button" class="pl__btn pl__btn--main" [disabled]="busy() === cat" (click)="abrirGenerar(cat)">
+              {{ (busy() === cat ? 'Preparando…' : 'Generar') | t }}
+            </button>
+          } @else {
+            <button type="button" class="pl__btn" [disabled]="busy() === d.id" (click)="compartir(d)">{{ 'Compartir Word' | t }}</button>
+            @if (d.estado === 'generado') {
+              <button type="button" class="pl__btn" (click)="porFirmar(d)">{{ 'Marcar por firmar' | t }}</button>
+            }
+            @if (d.estado !== 'firmado') {
+              <button type="button" class="pl__btn pl__btn--main" [disabled]="busy() === d.id" (click)="subirFirmado(d, 'camara')">{{ 'Subir copia firmada (cámara)' | t }}</button>
+              <button type="button" class="pl__btn" [disabled]="busy() === d.id" (click)="subirFirmado(d, 'archivo')">{{ 'Subir PDF o foto' | t }}</button>
+              <button type="button" class="pl__btn" [disabled]="busy() === cat" (click)="abrirGenerar(cat)">{{ 'Generar de nuevo' | t }}</button>
+            } @else {
+              <button type="button" class="pl__btn" [disabled]="busy() === d.id" (click)="verFirmado(d, $event)">{{ 'Ver firmado' | t }}</button>
+            }
+          }
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Panel: lo llenado + lo que falta -->
+  @if (generando(); as g) {
+    <div class="pl__overlay" (click)="cancelarGenerar()">
+      <div class="pl__panel" (click)="$event.stopPropagation()">
+        <h3>{{ docLabel[g.categoria] | t }}</h3>
+        <p class="pl__ok">✓ {{ autoLlenos() }} {{ 'datos llenados solos con la ficha' | t }}</p>
+
+        @if (g.prep.faltantes.length) {
+          <p class="pl__hint">{{ 'Falta esto (se pide una sola vez):' | t }}</p>
+          @for (k of g.prep.faltantes; track k) {
+            <label class="pl__field">{{ etiqueta(k) | t }}
+              <input class="field" type="text" [ngModel]="valoresExtra()[k] ?? ''" (ngModelChange)="setExtra(k, $event)" />
+            </label>
+          }
+          @if (hayDatoDeFicha()) {
+            <label class="pl__check"><input type="checkbox" [ngModel]="guardarEnFicha()" (ngModelChange)="guardarEnFicha.set($event)" /> {{ 'Guardar en la ficha' | t }}</label>
+          }
+        }
+
+        @if (g.prep.aMano.length) {
+          <p class="pl__hint">{{ 'Opcional: se llena a mano al imprimir si lo dejas vacío.' | t }}</p>
+          @for (k of g.prep.aMano; track k) {
+            <label class="pl__field">{{ etiqueta(k) | t }}
+              <input class="field" type="text" [ngModel]="valoresExtra()[k] ?? ''" (ngModelChange)="setExtra(k, $event)" />
+            </label>
+          }
+        }
+
+        <div class="pl__btns">
+          <button type="button" class="pl__btn" (click)="cancelarGenerar()">{{ 'Cancelar' | t }}</button>
+          <button type="button" class="pl__btn pl__btn--main" [disabled]="faltaAlgoObligatorio() || busy() !== null" (click)="confirmarGenerar()">
+            {{ (busy() ? 'Generando…' : 'Generar y compartir Word') | t }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</section>
+
+<!-- Aseguramiento (EJ6) -->
+<section class="pl">
+  <h2 class="pl__sec">{{ 'Aseguramiento (póliza)' | t }}</h2>
+  @let alta = solicitudAlta();
+  @if (alta) {
+    <div class="pl__card">
+      <div class="pl__top">
+        <strong>{{ 'Alta en la póliza' | t }}</strong>
+        <span class="pl__chip" [attr.data-estado]="alta.estado">{{ asegLabel(alta.estado) }}</span>
+      </div>
+      @if (alta.estado === 'asegurado') {
+        <small class="pl__meta">{{ alta.aseguradora }} · {{ alta.poliza_numero }}@if (alta.vence) { · {{ 'vence' | t }} {{ fmtFecha(alta.vence) }} }</small>
+      }
+      @if (alta.estado === 'faltan_datos') {
+        <p class="pl__falta">{{ 'Recursos Humanos pide:' | t }} {{ alta.falta_texto }}</p>
+        <textarea class="field" rows="2" [placeholder]="'Escribe lo que falta (o sube la foto en el expediente)' | t" [ngModel]="respuesta()" (ngModelChange)="respuesta.set($event)"></textarea>
+        <div class="pl__btns"><button type="button" class="pl__btn pl__btn--main" [disabled]="!respuesta().trim()" (click)="responder(alta)">{{ 'Responder lo que falta' | t }}</button></div>
+      }
+    </div>
+  } @else if (puedeGestionar()) {
+    <p class="pl__hint">{{ 'Al marcar firmado el contrato por obra se pide solo. Si no se creó, pídelo aquí.' | t }}</p>
+    <button type="button" class="pl__btn pl__btn--main" [disabled]="busy() === 'aseg'" (click)="pedirAseguramiento()">{{ 'Pedir aseguramiento' | t }}</button>
+  }
+  @let baja = solicitudBaja();
+  @if (baja) {
+    <div class="pl__card">
+      <div class="pl__top">
+        <strong>{{ 'Sacar de la póliza' | t }}</strong>
+        <span class="pl__chip" [attr.data-estado]="baja.estado">{{ asegLabel(baja.estado) }}</span>
+      </div>
+    </div>
+  }
+</section>

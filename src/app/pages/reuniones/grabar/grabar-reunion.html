@@ -1,0 +1,108 @@
+<div class="screen gr">
+  <header class="gr-header">
+    @if (!grabando()) {
+      <button type="button" class="gr-header__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    }
+    <h1 class="gr-header__title">{{ (grabando() ? 'Grabando reunión' : 'Grabar reunión presencial') | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    <!-- Recuperación: grabaciones que quedaron a medias -->
+    @for (r of recuperables(); track r.rec.id) {
+      <div class="gr-rec">
+        <strong>{{ 'Tienes una grabación sin terminar' | t }} ({{ fmt(r.rec.duracionSeg) }})</strong>
+        <small>{{ r.rec.titulo }} · {{ fmtFecha(r.rec.avisoAt) }}</small>
+        <div class="gr-rec__btns">
+          @for (a of r.acciones; track a) {
+            @if (a === 'continuar') { <button type="button" class="gr-btn gr-btn--main" (click)="recuperar(r, a)">{{ 'Continuar' | t }}</button> }
+            @if (a === 'terminar_y_subir') { <button type="button" class="gr-btn" (click)="recuperar(r, a)">{{ 'Terminar y subir' | t }}</button> }
+            @if (a === 'descartar') { <button type="button" class="gr-btn gr-btn--danger" (click)="recuperar(r, a)">{{ 'Descartar' | t }}</button> }
+          }
+        </div>
+      </div>
+    }
+
+    @if (!grabando()) {
+      <!-- Inicio: datos + consentimiento -->
+      @if (bateriaBaja()) { <div class="gr-warn">{{ 'Batería baja. Conecta el teléfono: una reunión larga gasta batería.' | t }}</div> }
+      @if (!nativo) { <div class="gr-note">{{ 'En iPhone deja la pantalla encendida mientras grabas.' | t }}</div> }
+
+      <label class="gr-field">{{ 'Título' | t }}
+        <input class="field" type="text" [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" [placeholder]="tituloSugerido()" />
+      </label>
+      <label class="gr-field">{{ 'Obra (opcional)' | t }}
+        <select class="field" [ngModel]="obraId()" (ngModelChange)="obraId.set($event)">
+          <option value="">{{ 'Sin obra' | t }}</option>
+          @for (o of obras(); track o.id) { <option [value]="o.id">{{ o.nombre }}</option> }
+        </select>
+      </label>
+
+      <label class="gr-field">{{ 'Participantes (opcional)' | t }}
+        <input class="field" type="text" [ngModel]="busqueda()" (ngModelChange)="onBuscar($event)" [placeholder]="'Buscar por nombre' | t" />
+      </label>
+      @for (u of resultados(); track u.id) {
+        <button type="button" class="gr-pick" (click)="agregar(u)">+ {{ u.nombre }}</button>
+      }
+      <div class="gr-chips">
+        @for (p of participantes(); track p.id) { <span class="gr-chip">{{ p.nombre }} <button type="button" (click)="quitar(p.id)" [attr.aria-label]="'Quitar' | t">×</button></span> }
+      </div>
+
+      <!-- Consentimiento (obligatorio) -->
+      <div class="gr-consent">
+        <p class="gr-consent__say">{{ 'Antes de empezar, di en voz alta:' | t }}<br /><em>«{{ textoAviso | t }}»</em></p>
+        <label class="gr-check"><input type="checkbox" [ngModel]="avisoHecho()" (ngModelChange)="avisoHecho.set($event)" /> {{ 'Avisé a los presentes que se graba' | t }}</label>
+        <small>{{ 'Si alguien no quiere, no se graba. Queda registrada la hora del aviso.' | t }}</small>
+      </div>
+
+      <button type="button" class="gr-start" [disabled]="!avisoHecho() || iniciando()" (click)="empezar()">
+        <span class="gr-start__dot"></span>{{ (iniciando() ? 'Preparando…' : 'Empezar a grabar') | t }}
+      </button>
+    } @else {
+      <!-- Grabando -->
+      @if (aviso(); as av) { <div class="gr-warn">{{ av | t }}</div> }
+      @if (limite() === 'aviso') { <div class="gr-warn">{{ 'Faltan 15 minutos para el límite de 3 horas. Termina pronto o empieza otra grabación.' | t }}</div> }
+      @if (bateriaBaja()) { <div class="gr-warn">{{ 'Batería baja. Conecta el teléfono para no perder la grabación.' | t }}</div> }
+
+      <div class="gr-live" [class.gr-live--pausa]="estado() === 'pausada'">
+        <div class="gr-live__estado"><span class="gr-live__dot"></span>{{ (estado() === 'pausada' ? 'En pausa' : 'Grabando') | t }}</div>
+        <div class="gr-live__crono">{{ fmt(segundos()) }}</div>
+        <div class="gr-onda" aria-hidden="true">
+          @for (h of historial(); track $index) { <span [style.height.%]="6 + h * 0.94"></span> }
+        </div>
+        <div class="gr-live__sub">{{ activa()?.titulo }}</div>
+      </div>
+
+      <div class="gr-stats">
+        <div>{{ 'Guardado en el teléfono' | t }}: <strong>{{ activa()?.partes?.length ?? 0 }} {{ 'partes' | t }} · {{ mb() }} MB</strong></div>
+        <div>{{ 'Subido al SGC' | t }}: <strong>{{ subida().subidas }} {{ 'de' | t }} {{ subida().total }}</strong>
+          @if (!network.online()) { <small>({{ 'sin señal: se sube sola' | t }})</small> }
+        </div>
+      </div>
+
+      <div class="gr-marks">
+        <button type="button" class="gr-mark" (click)="marcar('acuerdo')">{{ 'Acuerdo' | t }}</button>
+        <button type="button" class="gr-mark" (click)="marcar('tarea')">{{ 'Tarea' | t }}</button>
+        <button type="button" class="gr-mark" (click)="marcar('pizarra')">{{ 'Foto de pizarra' | t }}</button>
+      </div>
+
+      <div class="gr-ctl">
+        <button type="button" class="gr-btn" (click)="pausaReanuda()">{{ (estado() === 'pausada' ? 'Reanudar' : 'Pausa') | t }}</button>
+        <button type="button" class="gr-btn gr-btn--main" [disabled]="terminando()" (click)="pedirTerminar()">{{ (terminando() ? 'Cerrando…' : 'Terminar y crear acta') | t }}</button>
+      </div>
+      @if (!nativo) { <p class="gr-note">{{ 'No cierres esta pantalla ni apagues el teléfono: en iPhone la grabación necesita la pantalla encendida.' | t }}</p> }
+    }
+  </div>
+
+  @if (confirmarTerminar()) {
+    <div class="gr-overlay" (click)="confirmarTerminar.set(false)">
+      <div class="gr-panel" (click)="$event.stopPropagation()">
+        <h3>{{ '¿Terminar la grabación?' | t }}</h3>
+        <p>{{ 'Se sube el audio y la IA arma el acta. Puede tardar unos minutos; te avisamos cuando esté lista.' | t }}</p>
+        <div class="gr-ctl">
+          <button type="button" class="gr-btn" (click)="confirmarTerminar.set(false)">{{ 'Seguir grabando' | t }}</button>
+          <button type="button" class="gr-btn gr-btn--main" (click)="terminar()">{{ 'Sí, terminar' | t }}</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

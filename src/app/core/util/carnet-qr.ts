@@ -3,8 +3,9 @@
 // suelto (`CSD-000123`, o solo los dígitos `123`) por si el ingeniero lo escribe a mano.
 // El número NO otorga permisos: solo identifica el carnet; el servidor/RLS deciden qué se ve.
 
-/** Orígenes válidos del enlace de verificación (prod, dev y desarrollo local). */
-const HOSTS_OK = /(^|\.)sgcconstructorasd\.com$|^localhost$|^127\.0\.0\.1$/i;
+/** Orígenes válidos del enlace de verificación (prod, dev y desarrollo local; EJ5-H: también la
+ *  dirección vieja `sgc-ashen.vercel.app`, de carnets ya impresos desde ahí). */
+const HOSTS_OK = /(^|\.)sgcconstructorasd\.com$|^sgc-ashen\.vercel\.app$|^localhost$|^127\.0\.0\.1$/i;
 
 const CARNET = /^CSD-(\d{1,10})$/i;
 

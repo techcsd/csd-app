@@ -29,6 +29,7 @@ import { vehiculoIdentidad } from '../../../core/models/transporte.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
+import { formatearDuracion } from '../../../core/util/duracion';
 import { LatLng, rumboEntre } from '../../../shared/utils/geo.util';
 
 /* google.maps sin @types → lo tratamos como any. */
@@ -529,9 +530,7 @@ export class SeguimientoPage implements AfterViewInit, OnDestroy {
     const min = Math.round((this.now() - new Date(iso).getTime()) / 60000);
     if (min < 1) return this.i18n.t('ahora');
     if (min < 60) return this.i18n.t('hace {min} min', { min });
-    const h = Math.round(min / 60);
-    if (h < 24) return this.i18n.t('hace {h} h', { h });
-    return this.i18n.t('sin señal hace {d} d', { d: Math.round(h / 24) });
+    return this.i18n.t('hace {t}', { t: formatearDuracion(min) });
   }
 
   back(): void {

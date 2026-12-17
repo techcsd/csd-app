@@ -9,7 +9,10 @@ import { NavGuardService } from '../../core/services/nav-guard.service';
 import { ToastService } from '../../core/services/toast.service';
 import { NetworkService } from '../../core/services/network.service';
 import { UserContextService } from '../../core/services/user-context.service';
-import { ClaudeModuloService } from '../../core/services/claude-modulo.service';
+import { ClaudeModuloService, ClaudeDescargaError } from '../../core/services/claude-modulo.service';
+import { ClaudeConectorService } from '../../core/services/claude-conector.service';
+import { ErrorReportService } from '../../core/services/error-report.service';
+import { ClaudeMiConexion } from '../../core/models/claude-conector.model';
 import { ClaudeEncuestaRespuesta, ClaudePack, ClaudeProgreso, ClaudeSkill, ClaudeSkillBorrador } from '../../core/models/claude-modulo.model';
 import { generarSkillMd, generarSlug } from '../../core/util/claude-skill-md';
 
@@ -28,9 +31,12 @@ type Tab = 'inicio' | 'skills' | 'crear' | 'encuesta';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, Skeleton, EmptyState, TranslatePipe],
   templateUrl: './claude-modulo.html',
+  styleUrl: './claude-modulo.scss',
 })
 export class ClaudeModuloPage {
   private claude = inject(ClaudeModuloService);
+  private conector = inject(ClaudeConectorService);
+  private errores = inject(ErrorReportService);
   private navGuard = inject(NavGuardService);
   private toast = inject(ToastService);
   private i18n = inject(I18nService);
@@ -42,6 +48,7 @@ export class ClaudeModuloPage {
   loading = signal(true);
 
   progreso = signal<ClaudeProgreso | null>(null);
+  conexion = signal<ClaudeMiConexion | null>(null);
   skills = signal<ClaudeSkill[]>([]);
   packs = signal<ClaudePack[]>([]);
   encuesta = signal<ClaudeEncuestaRespuesta | null>(null);
@@ -57,11 +64,32 @@ export class ClaudeModuloPage {
   skillsEmpresa = computed(() => this.skills().filter((s) => s.estado === 'publicada' && s.ambito === 'empresa'));
   misSkills = computed(() => this.skills().filter((s) => s.estado !== 'publicada'));
 
-  pasosCompletos = computed(() => {
+  /** EJ2d — «Empieza aquí»: cada paso se comprueba solo con lo que el servidor ya vio. */
+  pasos = computed(() => {
     const p = this.progreso();
-    if (!p) return 0;
-    return [p.conecto_sgc, p.descargo_setup, p.subio_primera_skill, p.probo_pregunta].filter(Boolean).length;
+    const c = this.conexion();
+    return {
+      conectar: !!(p?.conecto_sgc || c?.conectado),
+      pregunta: !!((c?.preguntas_reales ?? 0) > 0 || p?.probo_pregunta),
+      paquete: !!p?.descargo_setup,
+      subir: !!(p?.subio_primera_skill || c?.uso_skill),
+    };
   });
+  pasosCompletos = computed(() => Object.values(this.pasos()).filter(Boolean).length);
+  progresoPct = computed(() => Math.round((this.pasosCompletos() / 4) * 100));
+
+  /** EJ2d — el paquete de TU puesto (rol); si no hay, el de arranque general. */
+  packDeMiPuesto = computed(() => {
+    const roles = new Set(this.misRoles());
+    const ps = this.packs();
+    return ps.find((p) => p.tipo === 'rol' && p.rol && roles.has(p.rol)) ?? ps.find((p) => p.tipo === 'setup') ?? ps[0] ?? null;
+  });
+  copiado = signal<string | null>(null);
+  readonly preguntasEjemplo = [
+    '¿Qué requisiciones tengo pendientes esta semana?',
+    '¿Cuánto stock hay de cemento en cada almacén?',
+    'Resúmeme lo que pasó ayer en mis obras.',
+  ];
 
   // ── Crear (DM-09) ─────────────────────────────────────────────────────────
   borrador: ClaudeSkillBorrador = { titulo: '', queHace: '', cuandoUsarla: '', pasos: '', ejemplo: '' };
@@ -92,13 +120,15 @@ export class ClaudeModuloPage {
   private async load(): Promise<void> {
     this.loading.set(true);
     try {
-      const [progreso, skills, packs, encuesta] = await Promise.all([
+      const [progreso, skills, packs, encuesta, conexion] = await Promise.all([
         this.claude.miProgreso(),
         this.claude.listarSkills().catch(() => []),
         this.claude.listarPacks().catch(() => []),
         this.claude.miEncuesta().catch(() => null),
+        this.conector.miConexion().catch(() => null),
       ]);
       this.progreso.set(progreso);
+      this.conexion.set(conexion);
       this.skills.set(skills);
       this.packs.set(packs);
       this.encuesta.set(encuesta);
@@ -123,6 +153,19 @@ export class ClaudeModuloPage {
     void this.router.navigate(['/perfil/claude']);
   }
 
+  /** EJ2c — texto real en palabras simples; si decimos «avisamos», de verdad se reporta. */
+  private errorDescarga(e: unknown, queIntentaba: string): string {
+    if (e instanceof ClaudeDescargaError) {
+      const aviso = ['sin_archivo', 'archivo_ilegible', 'vacio'].includes(e.codigo ?? '') || (e.status ?? 0) >= 500;
+      if (aviso) {
+        void this.errores.report('error', `[claude] ${queIntentaba}: ${e.codigo ?? e.status} ${e.message}`, { pantalla: 'claude', codigo: e.codigo });
+        return `${this.i18n.t(e.message)} ${this.i18n.t('Ya avisamos a Tecnología.')}`;
+      }
+      return this.i18n.t(e.message);
+    }
+    return this.i18n.t('No pudimos descargarlo. Revisa tu conexión e intenta de nuevo.');
+  }
+
   // ── Skills: descargar/compartir (DM-08) ──────────────────────────────────
   async descargar(s: ClaudeSkill): Promise<void> {
     if (!this.network.online()) {
@@ -133,10 +176,9 @@ export class ClaudeModuloPage {
     try {
       const blob = await this.claude.descargarSkillZip(s.id);
       const dest = await this.claude.guardarZip(blob, `${s.slug}.zip`);
-      void this.claude.marcarProgreso('descargo_setup');
       this.toast.success(this.i18n.t('Guardado: {dest}', { dest }));
     } catch (e) {
-      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo descargar.'));
+      this.toast.error(this.errorDescarga(e, `skill ${s.slug}`));
     } finally {
       this.descargandoId.set(null);
     }
@@ -151,11 +193,44 @@ export class ClaudeModuloPage {
     try {
       const blob = await this.claude.descargarSkillZip(s.id);
       await this.claude.compartirZip(blob, `${s.slug}.zip`, s.nombre);
-      void this.claude.marcarProgreso('descargo_setup');
     } catch (e) {
-      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo compartir.'));
+      this.toast.error(this.errorDescarga(e, `compartir skill ${s.slug}`));
     } finally {
       this.descargandoId.set(null);
+    }
+  }
+
+  /** EJ2b — compartir el paquete (un .zip por skill + LEEME) a la app de Claude o al gestor de archivos. */
+  async compartirPack(p: ClaudePack): Promise<void> {
+    if (!this.network.online()) {
+      this.toast.error(this.i18n.t('Necesitas conexión para compartir.'));
+      return;
+    }
+    this.descargandoId.set(p.id);
+    try {
+      const blob = await this.claude.descargarPackZip(p.id);
+      await this.claude.compartirZip(blob, `${p.slug}.zip`, p.nombre);
+      this.progreso.update((x) => (x ? { ...x, descargo_setup: true } : x));
+      void this.claude.marcarProgreso('descargo_setup').catch(() => undefined);
+    } catch (e) {
+      this.toast.error(this.errorDescarga(e, `compartir pack ${p.slug}`));
+    } finally {
+      this.descargandoId.set(null);
+    }
+  }
+
+  /** EJ2d paso 4 — «Ya las subí» (manual; se confirma solo si el conector ve uso de una skill). */
+  yaLasSubi(): Promise<void> {
+    return this.marcar('subio_primera_skill');
+  }
+
+  async copiar(texto: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.i18n.t(texto));
+      this.copiado.set(texto);
+      setTimeout(() => this.copiado.set(null), 2000);
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo copiar.'));
     }
   }
 
@@ -168,10 +243,11 @@ export class ClaudeModuloPage {
     try {
       const blob = await this.claude.descargarPackZip(p.id);
       const dest = await this.claude.guardarZip(blob, `${p.slug}.zip`);
-      void this.claude.marcarProgreso('descargo_setup');
+      this.progreso.update((x) => (x ? { ...x, descargo_setup: true } : x));
+      void this.claude.marcarProgreso('descargo_setup').catch(() => undefined);
       this.toast.success(this.i18n.t('Guardado: {dest}', { dest }));
     } catch (e) {
-      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo descargar el paquete.'));
+      this.toast.error(this.errorDescarga(e, `pack ${p.slug}`));
     } finally {
       this.descargandoId.set(null);
     }
@@ -189,7 +265,6 @@ export class ClaudeModuloPage {
       const slug = generarSlug(this.borrador.titulo);
       const md = generarSkillMd(slug, this.borrador);
       await this.claude.crearSkillTexto(slug, this.borrador.titulo.trim(), this.borrador.queHace.trim(), md);
-      void this.claude.marcarProgreso('subio_primera_skill');
       this.toast.success(
         this.network.online()
           ? this.i18n.t('Skill creada. Ya puedes descargarla en Skills.')
