@@ -44,17 +44,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-16';
+const RELEASED_AT = '2026-12-17';
 
-const TITULO = 'Grabadora de reuniones con IA, etiqueta 2×1 y documentos legales';
+const TITULO = 'Arreglo: el paquete de Claude se descargaba dañado';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Reuniones', d: 'Grabar reuniones presenciales con el teléfono (sigue con la pantalla apagada): aviso obligatorio a los presentes, marcadores, pausa y recuperación si la app se cierra. La IA arma el acta: resumen, acuerdos con responsable y fecha, decisiones, riesgos y texto con tiempos.' },
-  { t: 'nuevo', m: 'Personal', d: 'Etiqueta simple 2×1 pulgadas (solo QR con el número, nombre, obra, documento y código; sin el nombre de la empresa) y hoja carta de 30 etiquetas.' },
-  { t: 'nuevo', m: 'Personal', d: 'Documentos legales en el expediente: genera el Word lleno (contrato por obra, descargos y renuncia), compártelo y sube la copia firmada, incluso sin señal. Pedir aseguramiento y responder lo que falta; «Pólizas pendientes» para Recursos Humanos.' },
-  { t: 'nuevo', m: 'Personal', d: 'Fecha de nacimiento (opcional) en el registro y el expediente; la lee la cédula si viene.' },
-  { t: 'mejora', m: 'Claude', d: 'Empieza aquí: 4 pasos que se marcan solos, paquete de tu puesto, y errores de descarga con la causa real (y reporte de verdad).' },
-  { t: 'mejora', m: 'Transporte', d: 'El tiempo sin señal y las paradas se muestran en horas y minutos (5 h 33 min), no en minutos sueltos.' },
-  { t: 'arreglo', m: 'Personal', d: 'El pase de lista acepta los carnets impresos desde la dirección vieja (sgc-ashen.vercel.app).' },
+  { t: 'arreglo', m: 'Claude', d: 'Descargar o compartir el paquete (o una skill) de Claude bajaba un .zip dañado que no se podía abrir. Ahora baja bien, y si llegara dañado la app avisa en vez de guardarlo.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
