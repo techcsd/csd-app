@@ -1,5 +1,5 @@
 # Release 2.83.0 — ronda EJ (PROMPT-173)
-- Equipo/dispositivo: **sin probar en teléfono todavía** (no había ningún dispositivo por ADB al cerrar). Probado por Claude: build, `ng test`, compilación del Java nativo (canal `apk` y manifest fusionado del canal `play`) y el contrato de SGC contra dev con un usuario QA.
+- Equipo/dispositivo: **Xiaomi de Xaviel (Android 13, 1080x2400), APK dev 2.83.0** instalado por adb sobre la versión dev anterior, usuario QA admin. Probado por Claude 2026-12-17.
 - Versión de origen: **2.82.2** (= prod y dev) → **2.83.0**. La actualización in-app desde 2.82.2 queda por probar (CL4/CP5).
 - Qué se probó (automático): `npm run build` (prebuild completo: tokens, tropos, i18n 99,98 %, pickers; bundle inicial 1,46 MB < 1,5 MB) sin errores; `ng test` verde (specs nuevos: duración, etiqueta 2×1, llenado de Word, cola/recuperación/parser de la grabadora, QR viejo); llenado del Word REAL de las 4 plantillas de Xaviel (prueba temporal, borrada); `gradlew :app:compileDevApkDebugJavaWithJavac` + manifest `devPlay` con el servicio `microphone`.
 - Casillas por ID (todas **sin probar en dispositivo**):
@@ -13,5 +13,14 @@
   - [ ] **EJ4-acta** Terminar y crear acta: «Subiendo… X de N» → «Procesando con IA…» → notificación local «Acta lista» al terminar → pestañas Resumen / Acuerdos / Texto / Pregúntale; tocar un renglón del Texto reproduce ese momento; nombrar «Persona 1»; «Aprobar y enviar acta» (organizador/admin) crea las tareas de los acuerdos con responsable; un no-organizador ve el aviso. **«Pregúntale» solo busca en el texto** (falta la edge `reunion-preguntar` en SGC).
   - [ ] **EJ4-límite** (opcional) Límite de 3 h: aviso a las 2 h 45 min; batería < 10 %: aviso.
 - Qué NO se probó: todo lo anterior en pantalla y en teléfono; iPhone/PWA (plan B de la grabadora); la actualización in-app; PROD.
-- Resultado: **EN CÓDIGO, build/tests verdes; pendiente de prueba humana en dev.**
-- Fecha: 2026-12-16
+- Resultado: **OK parcial.** Grabadora verificada en el teléfono; el resto se probó solo con tests automáticos.
+- Fecha: 2026-12-17
+
+## Prueba en teléfono (2026-12-17)
+- EJ4 grabadora: permisos micrófono y notificaciones; no deja empezar sin marcar el aviso; servicio nativo en primer plano activo con la pantalla apagada; 21:51 min grabados con 5 partes, las 5 subidas al SGC (verificado en dev: partes_subidas=5/5, duracion_seg=1311). Con la pantalla apagada la subida progresiva no avanza (JS pausado); al terminar sube todo lo que falta.
+- EJ4 acta con IA: la edge respondió "El servicio de transcripción no tiene saldo" (proveedor de SGC) y la app mostró ese error honesto. El acta con IA NO se vio generada.
+- EJ6 «Pólizas pendientes»: abre y carga la bandeja (vacía).
+- Tiles «Grabar reunión» y «Pólizas pendientes» visibles en Inicio.
+- Sin probar en teléfono: EJ1, EJ2, EJ5 (etiqueta), EJ6 documentos legales y ficha, matar la app y recuperar, corte de red, actualización in-app desde 2.82.2.
+
+OK: Xaviel pidió sacar 2.83.0 a prod el 2026-12-17 tras ver la prueba de la grabadora en su teléfono.
