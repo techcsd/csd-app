@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { environment } from '../../../environments/environment';
 import { SupabaseService } from './supabase.service';
 import { SyncService, throwSyncError } from '../sync/sync.service';
 import {
@@ -148,25 +149,38 @@ export class ClaudeModuloService {
   /** Pide el .zip (skill o pack) a la edge correspondiente. Solo-línea: el zip
    *  se arma en el servidor (LEEME-INSTALAR.md + escritor de zip propio). */
   private async descargarZip(fn: 'claude-skill-descargar' | 'claude-pack-zip', body: Record<string, string>): Promise<Blob> {
-    const { data, error } = await this.supabase.client.functions.invoke(fn, { body });
-    if (error) {
-      const ctx = (error as { context?: unknown })?.context;
-      let msg = error instanceof Error ? error.message : 'No se pudo generar el archivo.';
-      let codigo: string | null = null;
-      let status: number | null = null;
-      if (ctx instanceof Response) {
-        status = ctx.status;
-        try {
-          const j = await ctx.clone().json();
-          msg = j?.error ?? msg;
-          codigo = j?.codigo ?? null;
-        } catch {
-          /* body no-JSON */
-        }
-      }
-      throw new ClaudeDescargaError(msg, codigo, status);
+    // fetch directo: functions.invoke() lee todo lo que no sea octet-stream/pdf como TEXTO
+    // y destruye los bytes del .zip (archivo corrupto). Aquí leemos el arrayBuffer tal cual.
+    const { data: ses } = await this.supabase.client.auth.getSession();
+    const token = ses.session?.access_token ?? environment.supabaseAnonKey;
+    let res: Response;
+    try {
+      res = await fetch(`${environment.supabaseUrl}/functions/v1/${fn}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, apikey: environment.supabaseAnonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    } catch (e) {
+      throw new ClaudeDescargaError(e instanceof Error ? e.message : 'Sin conexión.', null, null);
     }
-    return data instanceof Blob ? data : new Blob([data as BlobPart], { type: 'application/zip' });
+    if (!res.ok) {
+      let msg = 'No se pudo generar el archivo.';
+      let codigo: string | null = null;
+      try {
+        const j = await res.clone().json();
+        msg = j?.error ?? msg;
+        codigo = j?.codigo ?? null;
+      } catch {
+        /* body no-JSON */
+      }
+      throw new ClaudeDescargaError(msg, codigo, res.status);
+    }
+    const buf = await res.arrayBuffer();
+    const u8 = new Uint8Array(buf);
+    if (u8.length < 22 || u8[0] !== 0x50 || u8[1] !== 0x4b) {
+      throw new ClaudeDescargaError('El archivo llegó dañado. Intenta de nuevo.', 'zip_invalido', res.status);
+    }
+    return new Blob([buf], { type: 'application/zip' });
   }
 
   async descargarSkillZip(skillId: string): Promise<Blob> {
