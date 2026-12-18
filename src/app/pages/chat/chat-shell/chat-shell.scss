@@ -1,0 +1,49 @@
+//EK3 — barra de pestañas de CSD Chat
+.chatshell {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  background: var(--color-bg);
+}
+.chatshell__main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.chatshell__tabs {
+  display: flex;
+  background: var(--color-nav-bg);
+  padding-bottom: var(--safe-bottom);
+}
+.chatshell__tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-min);
+  font-size: var(--fs-xs);
+  color: var(--main-ultra-light);
+  text-decoration: none;
+  &--on {
+    color: var(--color-primary);
+    font-weight: var(--fw-bold);
+  }
+}
+.chatshell__ico {
+  font-size: 20px;
+}
+
+// Las pantallas reusadas (`.screen` = 100dvh) deben caber sobre la barra de pestañas.
+.chatshell__main {
+  position: relative;
+  overflow: hidden;
+  ::ng-deep > * {
+    display: block;
+    height: 100%;
+  }
+  ::ng-deep .screen {
+    height: 100%;
+  }
+}

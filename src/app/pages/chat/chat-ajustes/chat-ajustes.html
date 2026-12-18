@@ -1,0 +1,30 @@
+<div class="screen ca">
+  <header class="ca__header"><h1 class="ca__title">⚙️ {{ 'Ajustes' | t }}</h1></header>
+  <div class="screen__body ca__body">
+    <section class="ca__card">
+      <span class="ca__etiq">{{ 'Cuenta' | t }}</span>
+      <strong>{{ nombre() }}</strong>
+    </section>
+
+    <section class="ca__card">
+      <span class="ca__etiq">{{ 'Avisos' | t }}</span>
+      @if (avisosNoConfigurados) {
+        <p class="ca__aviso">{{ 'Avisos no configurados: esta versión todavía no puede mandarte notificaciones. Tecnología lo está preparando.' | t }}</p>
+      } @else {
+        <p class="ca__hint">{{ (avisosActivos ? 'Las notificaciones están activas en este teléfono.' : 'Activa las notificaciones del sistema para enterarte de los mensajes.') | t }}</p>
+      }
+      <label class="ca__campo">{{ 'Avisos de mensajes en' | t }}
+        <select class="field" [value]="avisosEn()" (change)="cambiarAvisos($any($event.target).value)" [disabled]="!cargado()">
+          <option value="chat">CSD Chat</option>
+          <option value="app">CSD App</option>
+          <option value="ambas">{{ 'Ambas' | t }}</option>
+        </select>
+      </label>
+    </section>
+
+    <button type="button" class="ca__fila" (click)="irAgente()">🧭 {{ 'Mi agente' | t }} <span>›</span></button>
+    <button type="button" class="ca__fila" (click)="abrirCsdApp()">🏗️ {{ 'Abrir CSD App' | t }} <span>›</span></button>
+    <button type="button" class="ca__fila ca__fila--salir" (click)="salir()">{{ 'Cerrar sesión' | t }}</button>
+    <p class="ca__hint">CSD Chat {{ version }}{{ esDev ? ' · DEV' : '' }}</p>
+  </div>
+</div>

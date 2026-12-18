@@ -161,6 +161,9 @@
          declaremos los esquemas/intents que vamos a consultar. Sin esto el
          intent de navegación nunca se detecta y siempre cae al fallback https. -->
     <queries>
+        <!-- EK3 — poder abrir CSD Chat (otra app de la casa) desde CSD App: canOpenUrl necesita <queries> en Android 11+ -->
+        <package android:name="com.constructorasd.csdchat" />
+        <package android:name="com.constructorasd.csdchat.dev" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="geo" />

@@ -130,6 +130,21 @@
     "pages/buscador": {
       "enforce": true
     },
+    "pages/calendario": {
+      "enforce": false
+    },
+    "pages/chat/chat-ajustes": {
+      "enforce": false
+    },
+    "pages/chat/chat-instalar": {
+      "enforce": false
+    },
+    "pages/chat/chat-personas": {
+      "enforce": false
+    },
+    "pages/chat/chat-shell": {
+      "enforce": false
+    },
     "pages/claude": {
       "enforce": true
     },
@@ -267,6 +282,9 @@
     },
     "pages/mensajes/thread": {
       "enforce": true
+    },
+    "pages/mi-agente": {
+      "enforce": false
     },
     "pages/mi-rendimiento": {
       "enforce": true

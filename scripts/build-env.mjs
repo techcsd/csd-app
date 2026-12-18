@@ -46,6 +46,43 @@ function patchDistForDev() {
   console.log('▶ dev: index → título [DEV] + favicon/iconos dev');
 }
 
+// EK3 — PWA «CSD Chat»: mismo bundle, otra identidad. Se activa con --producto chat o CSD_PRODUCTO=chat
+// (variable del proyecto de Vercel `chat`/`chat-dev`). Parchea el dist (igual que dev) ANTES de
+// re-hashear ngsw: manifest propio, íconos propios, título y la marca que lee core/producto.ts.
+function patchDistForChat(esDev) {
+  const DIST = 'dist/csd-app/browser';
+  const icons = esDev ? 'icons-chat-dev' : 'icons-chat';
+  const nombre = esDev ? 'CSD Chat DEV' : 'CSD Chat';
+  const mf = `${DIST}/manifest.webmanifest`;
+  if (existsSync(mf)) {
+    const m = JSON.parse(readFileSync(mf, 'utf8'));
+    m.name = `${nombre} — Constructora SD`;
+    m.short_name = nombre;
+    m.description = 'Mensajes de Constructora SD: chats, grupos y tu agente, en una app aparte.';
+    m.start_url = '/';
+    m.scope = '/';
+    m.display = 'standalone';
+    m.theme_color = '#0f1f33';
+    m.background_color = '#0f1f33';
+    if (Array.isArray(m.icons)) m.icons = m.icons.map((i) => ({ ...i, src: i.src.replace('icons/', `${icons}/`) }));
+    writeFileSync(mf, JSON.stringify(m, null, 2), 'utf8');
+  }
+  for (const f of ['index.html', 'index.csr.html']) {
+    const p = `${DIST}/${f}`;
+    if (!existsSync(p)) continue;
+    let html = readFileSync(p, 'utf8');
+    html = html
+      .replace(/<title>[^<]*<\/title>/,`<title>${esDev ? '[DEV] ' : ''}CSD Chat</title>`)
+      .replace(/content="CSD App( DEV)?"/g, `content="${nombre}"`)
+      .replace(/href="icons(?:-dev)?\/icon-192x192\.png"/g, `href="${icons}/icon-192x192.png"`)
+      .replace(/href="favicon(?:-dev)?\.png"/g, `href="${icons}/icon-72x72.png"`)
+      .replace(/content="#(?:1e3a5f|f97316)"/g, 'content="#0f1f33"')
+      .replace('<head>', "<head><script>window.__CSD_PRODUCTO='chat';</script>");
+    writeFileSync(p, html, 'utf8');
+  }
+  console.log(`▶ chat: manifest/index → "${nombre}" (${icons}) + marca __CSD_PRODUCTO`);
+}
+
 const argEnv = (() => { const i = process.argv.indexOf('--env'); return i !== -1 ? process.argv[i + 1] : null; })();
 const vercel = process.env.VERCEL_ENV; // 'production' | 'preview' | 'development'
 const sgc = process.env.SGC_ENV;       // override local
@@ -74,7 +111,9 @@ execSync('npm run prebuild', { stdio: 'inherit' });
 const canal = writeCanalGenerated(argCanal); // normaliza; default 'pwa'
 console.log(`▶ canal = ${canal} (canal.generated.ts)`);
 execSync(`npx ng build --configuration ${config}`, { stdio: 'inherit' });
+const producto = (() => { const i = process.argv.indexOf('--producto'); return i !== -1 ? process.argv[i + 1] : process.env.CSD_PRODUCTO; })();
 if (target === 'dev') patchDistForDev();
+if (producto === 'chat') patchDistForChat(target === 'dev');
 // PWA iPhone: el service worker debe instalar de forma atómica los chunks que main-*.js importa al arrancar
 // (si no, el primer arranque tras cada deploy cae en la pantalla de rescate y hay que pulsar «Reparar»).
 // Va DESPUÉS de patchDistForDev: también re-hashea lo que ese parche editó.

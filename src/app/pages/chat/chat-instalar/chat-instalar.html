@@ -1,0 +1,35 @@
+<main class="ci">
+  <header class="ci__hero">
+    <span class="ci__logo" aria-hidden="true">💬</span>
+    <h1 class="ci__title">{{ 'Instala CSD Chat' | t }}</h1>
+    <p class="ci__sub">{{ 'Tus mensajes de Constructora SD en una app aparte, con su propio ícono. Entras con la misma cuenta.' | t }}</p>
+  </header>
+
+  <section class="ci__card" [class.ci__card--tu]="plataforma === 'android'">
+    <h2>🤖 Android</h2>
+    <ol>
+      <li>{{ 'Descarga el instalador:' | t }} <a class="ci__btn" [href]="apkUrl">{{ 'Descargar CSD Chat (APK)' | t }}</a></li>
+      <li>{{ 'Ábrelo y, si el teléfono lo pide, permite “Instalar apps desconocidas” para tu navegador.' | t }}</li>
+      <li>{{ 'Abre CSD Chat e inicia sesión con tu cuenta del SGC.' | t }}</li>
+    </ol>
+  </section>
+
+  <section class="ci__card" [class.ci__card--tu]="plataforma === 'iphone'">
+    <h2>🍎 iPhone</h2>
+    <ol>
+      <li>{{ 'Abre esta página en Safari.' | t }}</li>
+      <li>{{ 'Toca Compartir (el cuadro con la flecha) y elige “Agregar a pantalla de inicio”.' | t }}</li>
+      <li>{{ 'Abre CSD Chat desde el ícono nuevo y activa las notificaciones.' | t }}</li>
+    </ol>
+  </section>
+
+  <section class="ci__card" [class.ci__card--tu]="plataforma === 'pc'">
+    <h2>💻 {{ 'Computador' | t }}</h2>
+    <ol>
+      <li>{{ 'Abre esta página en Chrome o Edge.' | t }}</li>
+      <li>{{ 'Toca el ícono “Instalar” al final de la barra de direcciones (o Menú › Instalar CSD Chat).' | t }}</li>
+    </ol>
+  </section>
+
+  <p class="ci__nota">{{ 'CSD App y el SGC siguen teniendo sus Mensajes: esto es solo un acceso más rápido.' | t }}</p>
+</main>

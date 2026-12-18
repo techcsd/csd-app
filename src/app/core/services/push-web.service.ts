@@ -1,3 +1,4 @@
+import { productoPush } from '../producto';
 import { inject, Injectable } from '@angular/core';
 import { SwPush } from '@angular/service-worker';
 import { SupabaseService } from './supabase.service';
@@ -107,6 +108,8 @@ export class PushWebService {
         p_plataforma: this.esIos() ? 'ios-pwa' : 'android-pwa',
         p_user_agent: navigator.userAgent,
       });
+      // EK3c — la PWA de CSD Chat marca su suscripción como `csd_chat` (la de CSD App: `csd_app`).
+      if (!error) void this.supabase.client.rpc('push_registrar_producto', { p_token: json.endpoint, p_producto: productoPush() }).then(() => undefined, () => undefined);
       return !error;
     } catch {
       return false;

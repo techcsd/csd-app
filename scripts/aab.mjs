@@ -2,8 +2,9 @@
  * CI8 — build del AAB firmado para Google Play (canal `play`). `--env` OBLIGATORIO
  * (regla 18). El AAB NO se sube a ningún lado: lo sube 👤 Xaviel a Play Console.
  *
- *   npm run aab -- --env dev      → AAB dev de prueba (bundleDevPlayRelease)
- *   npm run aab -- --env prod     → AAB de Play (bundleProdPlayRelease)
+ *   npm run aab -- --env dev      → AAB dev de prueba (bundleCsdDevPlayRelease)
+ *   npm run aab -- --env prod     → AAB de Play (bundleCsdProdPlayRelease)
+ *   + `--producto chat` (EK3)     → CSD Chat (bundleChat<Env>PlayRelease, com.constructorasd.csdchat)
  *
  * Cadena: build-env.mjs --env <env> --canal play (environment + guards + ng build)
  *   → cap sync android → gradlew bundle<Env>PlayRelease → copia a dist-store/
@@ -19,6 +20,7 @@ import { existsSync, mkdirSync, copyFileSync, statSync, readFileSync, readdirSyn
 import { resolverEnv } from './lib/entorno.mjs';
 import { writeCanalGenerated, verificarCanalEnZip } from './lib/canal.mjs';
 import { verificarGoogleServicesProd } from './lib/google-services-guard.mjs';
+import { resolverProducto, infoProducto } from './lib/producto.mjs';
 
 const isWin = process.platform === 'win32';
 const env = await resolverEnv(process.argv.slice(2));
@@ -27,7 +29,10 @@ const CAP = ENV[0].toUpperCase() + ENV.slice(1); // 'Dev' | 'Prod'
 
 // DJ1 (incidente 05-nov-2026) — mismo riesgo que el APK: un AAB de prod sin
 // google-services.json crashea en cualquier teléfono al abrir (ver build-apk.mjs).
-verificarGoogleServicesProd(ENV);
+// EK3 — `--producto csd|chat` (default csd). El guard es del producto csd; chat compila
+// sin push si falta su cliente Firebase.
+const PRODUCTO = resolverProducto(process.argv.slice(2));
+if (PRODUCTO === 'csd') verificarGoogleServicesProd(ENV);
 
 function firstExisting(paths) { return paths.find((p) => p && existsSync(p)); }
 
@@ -40,7 +45,7 @@ const ANDROID_HOME =
 if (!JAVA_HOME) { console.error('✗ JAVA_HOME not set and Android Studio JBR not found. See scripts/build-apk.md.'); process.exit(1); }
 if (!ANDROID_HOME) { console.error('✗ ANDROID_HOME not set and Android SDK not found. See scripts/build-apk.md.'); process.exit(1); }
 
-const procEnv = { ...process.env, JAVA_HOME, ANDROID_HOME, ANDROID_SDK_ROOT: ANDROID_HOME, SGC_ENV: ENV };
+const procEnv = { ...process.env, JAVA_HOME, ANDROID_HOME, ANDROID_SDK_ROOT: ANDROID_HOME, SGC_ENV: ENV, SGC_PRODUCTO: PRODUCTO };
 
 function run(cmd, args, opts = {}) {
   console.log(`\n▶ ${cmd} ${args.join(' ')}`);
@@ -62,9 +67,10 @@ run('node', ['scripts/build-env.mjs', '--env', ENV, '--canal', 'play']);
 run('npx', ['cap', 'sync', 'android']);
 
 const gradlew = isWin ? '.\\gradlew.bat' : './gradlew';
-run(gradlew, [`bundle${CAP}PlayRelease`, '--no-daemon'], { cwd: 'android' });
+const P = infoProducto(PRODUCTO, ENV, VERSION);
+run(gradlew, [P.taskAab, '--no-daemon'], { cwd: 'android' });
 
-const aab = `android/app/build/outputs/bundle/${ENV}PlayRelease/app-${ENV}-play-release.aab`;
+const aab = P.aabPath;
 if (!existsSync(aab)) { console.error(`✗ no se encontró el AAB esperado: ${aab}`); process.exit(1); }
 
 // CL4 — CANDADO: el AAB debe traer canal:"play" + la versión esperada. Si no, ABORTA.
@@ -77,7 +83,7 @@ try {
 }
 
 mkdirSync('dist-store', { recursive: true });
-const out = `dist-store/csd-app-${VERSION}${ENV === 'dev' ? '-dev' : ''}-play.aab`;
+const out = P.aabSalida; // csd: csd-app-<ver>[-dev]-play.aab (sin cambios) · chat: csd-chat-<ver>[-dev]-play.aab
 copyFileSync(aab, out);
 
 // ── Resumen ───────────────────────────────────────────────────────────────────
@@ -87,7 +93,7 @@ const codeFromVersion = (v) => { const [a = 0, b = 0, c = 0] = v.split('.').map(
 // Permisos del manifest fusionado del flavor play (para los formularios de Play).
 let permisos = [];
 try {
-  const mergedDir = `android/app/build/intermediates/merged_manifests/${ENV}PlayRelease`;
+  const mergedDir = P.mergedManifestDir;
   const mf = firstExisting([`${mergedDir}/AndroidManifest.xml`, ...(existsSync(mergedDir) ? readdirSync(mergedDir).map((f) => `${mergedDir}/${f}`) : [])]);
   if (mf) {
     const xml = readFileSync(mf, 'utf8');
@@ -107,4 +113,4 @@ console.log('\n⚠️  El AAB NO se sube automáticamente. 👤 Xaviel lo sube a
 console.log('    Firma / Play App Signing (PEPK): ver docs/TIENDAS.md.');
 
 // Y1 — registrar la versión en el app_versiones del ENTORNO (igual que el APK).
-run('node', ['scripts/release-apk.mjs', '--env', ENV, '--register-only', '--yes']);
+run('node', ['scripts/release-apk.mjs', '--env', ENV, '--producto', PRODUCTO, '--register-only', '--yes']);

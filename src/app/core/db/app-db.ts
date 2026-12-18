@@ -144,6 +144,29 @@ export interface PosicionBuffer {
   ruta_id: string | null;
 }
 
+/**
+ * EK1g — recordatorio del agente personal guardado EN EL TELÉFONO: lo que se creó sin señal
+ * (hasta que sincroniza) y lo ya agendado como notificación local de respaldo, para poder
+ * cancelarla si se marca hecho desde otro dispositivo.
+ */
+export interface RecordatorioLocal {
+  id: string;
+  texto: string;
+  cuando: string; // ISO
+  estado: 'pendiente' | 'hecho' | 'cancelado';
+  /** Id numérico de la notificación local agendada (null = no agendada). */
+  notif_id: number | null;
+  sincronizado: boolean;
+}
+
+/** EK2 — evento del calendario en caché offline (lo que devolvió calendario_mis_eventos). */
+export interface EventoCache {
+  id: string;
+  inicio: string; // ISO
+  fin: string | null;
+  data: unknown;
+}
+
 export class AppDb extends Dexie {
   catalogos!: Table<CatalogoEntry, string>;
   outbox!: Table<OutboxOp, string>;
@@ -154,6 +177,8 @@ export class AppDb extends Dexie {
   posiciones!: Table<PosicionBuffer, number>;
   grabaciones_reunion!: Table<GrabacionLocal, string>;
   partes_web!: Table<ParteWeb, string>;
+  recordatorios_locales!: Table<RecordatorioLocal, string>;
+  calendario_cache!: Table<EventoCache, string>;
 
   constructor() {
     // BU1 F1.3 — base separada por entorno: dev usa `csd-dev` para que instalar prod
@@ -181,6 +206,12 @@ export class AppDb extends Dexie {
     this.version(4).stores({
       grabaciones_reunion: 'id, estado, inicio',
       partes_web: 'id, grabacion_id',
+    });
+    // v5 (EK1/EK2) — recordatorios del agente (respaldo local + notificación sin señal) y caché
+    // offline del calendario. Aditivo.
+    this.version(5).stores({
+      recordatorios_locales: 'id, cuando, estado',
+      calendario_cache: 'id, inicio',
     });
   }
 }

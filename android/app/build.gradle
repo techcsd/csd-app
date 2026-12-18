@@ -13,7 +13,7 @@ if (hasKeystore) {
 // name (major*1_000_000 + minor*1_000 + patch) so it always increments with the
 // version and matches the backend's version_code scheme (e.g. 1.5.0 -> 1005000).
 // Keep appVersionName in sync with src/environments/* and scripts/release-apk.mjs.
-def appVersionName = "2.83.2"
+def appVersionName = "2.84.0"
 def computeVersionCode = { String name ->
     def p = name.tokenize('.')
     def major = (p.size() > 0 ? p[0] : "0").toInteger()
@@ -36,8 +36,24 @@ android {
     // ApkInstallerPlugin (solo en src/apk/java → ChannelInstaller). Combinaciones:
     // prodPlay / prodApk / devPlay / devApk → tasks assemble<Entorno><Canal>Release
     // y bundle<Entorno><Canal>Release (p. ej. bundleProdPlayRelease para el AAB).
-    flavorDimensions "entorno", "canal"
+    // EK3 — 1ª dimensión `producto` (csd | chat): la 1ª dimensión es la de MAYOR
+    // prioridad de source set (chat > dev > play/apk > main), por eso src/chat/res y
+    // src/chatDev/res pisan el strings.xml/iconos de src/dev. `csd` queda IDÉNTICO a
+    // antes (mismo applicationId, misma llave, mismo versionCode). `chat` =
+    // applicationId com.constructorasd.csdchat (dev: .dev), "CSD Chat" / "CSD Chat DEV",
+    // iconos propios, MISMA llave y MISMO bundle web. Tasks:
+    // assemble<Producto><Entorno><Canal>Release (p. ej. assembleCsdProdApkRelease,
+    // bundleCsdProdPlayRelease, assembleChatDevApkDebug).
+    flavorDimensions "producto", "entorno", "canal"
     productFlavors {
+        csd {
+            dimension "producto"
+            // applicationId = el del defaultConfig (com.constructorasd.csdapp): sin cambios.
+        }
+        chat {
+            dimension "producto"
+            applicationId "com.constructorasd.csdchat"
+        }
         prod {
             dimension "entorno"
         }
@@ -52,6 +68,13 @@ android {
         apk {
             dimension "canal"
         }
+    }
+    // EK3 — AGP solo crea source sets por flavor suelto y por combinación COMPLETA
+    // (chatDevApk), no por combinaciones parciales (chatDev). Reutilizamos src/chatDev/res
+    // (nombre "CSD Chat DEV", ids .dev, icono con banda DEV) para sus dos canales.
+    sourceSets {
+        chatDevApk { res.srcDir 'src/chatDev/res' }
+        chatDevPlay { res.srcDir 'src/chatDev/res' }
     }
     compileSdk = rootProject.ext.compileSdkVersion
     signingConfigs {
@@ -129,14 +152,47 @@ apply from: 'capacitor.build.gradle'
 // para builds dev sin ese JSON, NO se aplica el plugin: el APK dev compila SIN push
 // (PushService lo detecta y lo dice en "Acerca de"). Cuando Xaviel agregue
 // src/dev/google-services.json, el plugin lo toma solo (ubicación por flavor) y hay push.
+//
+// EK3 — ahora por PRODUCTO. Se deduce de los nombres de task qué variantes (producto-entorno)
+// se piden y el plugin solo se aplica si TODAS tienen cliente Firebase:
+//   · csd-prod: android/app/google-services.json (regla de siempre, sin cambios).
+//   · csd-dev : src/dev/google-services.json (o el JSON principal ya trae com.constructorasd.csdapp.dev).
+//   · chat-*  : un JSON (principal o src/chat*/google-services.json) que contenga el
+//               package_name com.constructorasd.csdchat[.dev]. Sin él, chat compila SIN push.
+// Si una invocación mezcla chat sin cliente + csd, el plugin se omite para toda la corrida
+// (se avisa); las builds de producción siempre se piden de a un producto (scripts/*.mjs).
 try {
-    def isDevBuild = gradle.startParameter.taskNames.any { it.toLowerCase().contains('dev') }
-    def devServices = file('src/dev/google-services.json')
     def servicesJSON = file('google-services.json')
+    def textoJson = { File f -> f.exists() ? f.text : '' }
+    def tieneCliente = { String pkg, List<File> archivos ->
+        archivos.any { f -> textoJson(f) =~ /"package_name"\s*:\s*"${java.util.regex.Pattern.quote(pkg)}"/ }
+    }
+    def jsonsChat = [servicesJSON] + (file('src').listFiles()?.findAll { it.isDirectory() && it.name.startsWith('chat') }
+            ?.collect { new File(it, 'google-services.json') } ?: [])
+
+    // Variantes pedidas (producto-entorno) según los nombres de task.
+    def pedidas = [] as Set
+    gradle.startParameter.taskNames.each { raw ->
+        def t = raw.toLowerCase()
+        if (!(t =~ /(assemble|bundle|install|package|lint|test|process|connected|merge|generate|compile)/)) return
+        def prods = t.contains('chat') ? ['chat'] : (t.contains('csd') ? ['csd'] : ['csd', 'chat'])
+        def envs = t.contains('dev') ? ['dev'] : (t.contains('prod') ? ['prod'] : ['dev', 'prod'])
+        prods.each { p -> envs.each { e -> pedidas << "${p}-${e}".toString() } }
+    }
+
     def applyGoogle = servicesJSON.exists() && servicesJSON.text
-    if (isDevBuild && !devServices.exists()) {
+    if (pedidas.any { it.startsWith('csd-dev') } && !file('src/dev/google-services.json').exists()
+            && !tieneCliente('com.constructorasd.csdapp.dev', [servicesJSON])) {
         applyGoogle = false
-        logger.warn("Flavor dev sin src/dev/google-services.json → APK dev SIN push (esperado hasta crear la app Firebase .dev).")
+        logger.warn("Flavor csd/dev sin src/dev/google-services.json → APK dev SIN push (esperado hasta crear la app Firebase .dev).")
+    }
+    if (pedidas.contains('chat-prod') && !tieneCliente('com.constructorasd.csdchat', jsonsChat)) {
+        applyGoogle = false
+        logger.warn("Producto chat (prod) sin cliente Firebase com.constructorasd.csdchat → APK SIN push (ver docs/CSD-CHAT-ANDROID.md).")
+    }
+    if (pedidas.contains('chat-dev') && !tieneCliente('com.constructorasd.csdchat.dev', jsonsChat)) {
+        applyGoogle = false
+        logger.warn("Producto chat (dev) sin cliente Firebase com.constructorasd.csdchat.dev → APK SIN push (ver docs/CSD-CHAT-ANDROID.md).")
     }
     if (applyGoogle) {
         apply plugin: 'com.google.gms.google-services'
