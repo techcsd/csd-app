@@ -1,5 +1,13 @@
 # HANDOFF — CSD App
 
+## 18-dic-2026 — cierre EJ (grabadora de reuniones) — v2.83.2 **PUBLICADA EN PROD** (PRs #238, #239, #240; dev→main `5c7e630`)
+
+**En dev / En prod:** **En dev:** 2.83.2 (`publicada=true`, `minima=false`; APK en el bucket de dev). **En prod:** 2.83.2 (`publicada=true`, `minima=false`, verificado en `app_versiones`; APK HTTP 200; Vercel success en `5c7e630`). `release-check` en 4/4 PASS. OK de Xaviel a prod el 18-dic **sin prueba en teléfono** (el cable USB falló): `qa/release-2.83.2.md`.
+- **Cambios (paridad SGC 1.246.1):** texto del aviso al grabar con los 90 días; `reunion-procesar` ahora lee `{error, codigo}` (`core/util/error-edge.util.ts`: sin saldo / sin voz en palabras simples, permanentes no se reintentan, `faltan_partes` sí); «Pregúntale» llama a `reunion-preguntar` con `historial` y muestra la conversación; `docs/TIENDAS-DATOS.md` nombra a Groq. Build y 279 pruebas verdes.
+- **SIN probar en teléfono (lo hará Xaviel):** aviso nuevo, error de transcripción legible, «Pregúntale» con seguimiento, actualización in-app 2.83.1 → 2.83.2, y todo lo que ya figuraba sin probar de 2.83.0 (EJ1, EJ2, etiqueta, documentos legales, recuperación tras matar la app, corte de red). El acta con IA sigue sin verse generada (saldo de transcripción de SGC).
+- **Abierto:** policy `plantillas-docx` (padre, sin verificar); revisar política de privacidad y formularios de Play/Apple (CI13).
+- **Gotchas:** un worktree nuevo necesita `npm run env:dev`, `android/keystore.properties` + `csd-release.keystore` + `local.properties` y `google-services.json` copiados a mano; sin el keystore el APK sale `-unsigned` y `release-apk` falla.
+
 ## 18-dic-2026 — Estado real de la ronda EJ (PROMPT-173) — **2.83.1 PUBLICADA EN PROD** (corrige la sección del 16-dic de abajo, que quedó desactualizada)
 
 **En dev / En prod:** **En dev:** 2.83.1 (`publicada=true`, `minima=false`, 17-dic). **En prod:** 2.83.1 (`publicada=true`, `minima=false`, 17-dic; verificado en `sgc.app_versiones` de ambos entornos el 18-dic). 2.83.0 quedó registrada pero **sin publicar** (la reemplazó 2.83.1). `origin/main` = `b700586` (PRs #232 feature→dev, #233 dev→main, #234 fix .zip, #235 dev→main). OK de Xaviel a prod el 17-dic en `qa/release-2.83.0.md` y `qa/release-2.83.1.md`.
