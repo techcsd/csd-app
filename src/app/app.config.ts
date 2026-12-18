@@ -47,6 +47,7 @@ import { SolicitudesCompraService } from './core/services/solicitudes-compra.ser
 import { ReunionesService } from './core/services/reuniones.service';
 import { PagosObraService } from './core/services/pagos-obra.service';
 import { ClaudeModuloService } from './core/services/claude-modulo.service';
+import { MiAgenteService } from './core/services/mi-agente.service';
 import { CatalogService } from './core/sync/catalog.service';
 import { environment } from '../environments/environment';
 
@@ -171,6 +172,9 @@ export const appConfig: ApplicationConfig = {
       // DM1 — S30-class: sin bootearlo, 'claude_encuesta'/'claude_skill_crear'
       // no se registran y quedarían "En cola" para siempre si se crean sin red.
       boot(ClaudeModuloService);
+      // EK1 — S30-class: sin bootearlo no se registran los handlers de Mi agente (recordatorio_crear/
+      // hecho/posponer, entrega_manual, solicitud_responder, frase) y quedarían «En cola» para siempre.
+      boot(MiAgenteService);
       // EJ4/EJ6 — handlers de outbox registrados al arrancar, pero con import DINÁMICO: su código (grabadora,
       // llenado de Word) no entra al bundle inicial (presupuesto 1.5 MB). Se registran en milisegundos,
       // mucho antes del primer drenaje del outbox (tick de 60 s).

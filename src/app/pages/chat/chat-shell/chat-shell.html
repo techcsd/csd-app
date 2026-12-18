@@ -1,0 +1,11 @@
+<div class="chatshell">
+  <main class="chatshell__main"><router-outlet /></main>
+  <nav class="chatshell__tabs" [attr.aria-label]="'Navegación de CSD Chat' | t">
+    @for (t of tabs; track t.ruta) {
+      <a class="chatshell__tab" [routerLink]="t.ruta" routerLinkActive="chatshell__tab--on">
+        <span class="chatshell__ico" aria-hidden="true">{{ t.icono }}</span>
+        <span>{{ t.etiqueta | t }}</span>
+      </a>
+    }
+  </nav>
+</div>

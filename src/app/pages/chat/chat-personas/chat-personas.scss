@@ -1,0 +1,51 @@
+//EK3 — Personas (CSD Chat)
+.cp {
+  background: var(--color-bg);
+}
+.cp__header {
+  padding: 16px;
+  background: var(--color-secondary);
+  color: var(--color-text-on-secondary);
+}
+.cp__title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-bold);
+}
+.cp__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+.cp__hint {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+}
+.cp__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  text-align: left;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.cp__avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--color-brand-soft);
+  color: var(--color-secondary);
+  font-weight: var(--fw-bold);
+}
+.cp__name {
+  flex: 1;
+  font-weight: var(--fw-medium);
+}

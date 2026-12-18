@@ -1,3 +1,4 @@
+import { esChat } from './core/producto';
 import { Component, effect, inject } from '@angular/core';
 import { I18nService } from './core/i18n/i18n.service';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
@@ -125,6 +126,8 @@ export class App {
   /** BU1 F1 — cinta DEV: se pinta en dev (esquina superior, sobre todo el shell). */
   readonly entorno = environment.entorno;
   readonly esDev = environment.entorno === 'dev';
+  /** EK3 — CSD Chat (mismo bundle): sin tracking GPS, alarma dominical, bienvenida/tour ni novedades de CSD App. */
+  readonly chat = esChat();
   /** Ref corto del proyecto (para la cinta y "Acerca de"). */
   readonly refCorto = (() => {
     try { return new URL(environment.supabaseUrl).hostname.split('.')[0].slice(0, 8); }
@@ -159,8 +162,10 @@ export class App {
     // por error de SISTEMA (los conduces de Jonathan/Guilamo se destraban solos si el
     // padre ya arregló el CHECK). Gate por versión → corre solo una vez por versión.
     void this.sync.reintentarSistemaTrasActualizar(environment.version);
-    void this.checkAlarmaDominical(); // AK10 — alarma del reporte semanal (domingo)
-    void this.syncAlarmaNativa(); // AL6 — arma/cancela la alarma AUTÓNOMA (app cerrada)
+    if (!this.chat) {
+      void this.checkAlarmaDominical(); // AK10 — alarma del reporte semanal (domingo)
+      void this.syncAlarmaNativa(); // AL6 — arma/cancela la alarma AUTÓNOMA (app cerrada)
+    }
     // AL6 — re-evaluar al volver a primer plano (por si completó la inspección o
     // se le asignó un vehículo). Best-effort, nativo.
     if (Capacitor.isNativePlatform()) {
@@ -172,9 +177,9 @@ export class App {
       });
       this.camera.init(); // BV5/BT5 — recupera la foto si el SO recreó la Activity con la cámara abierta
       void CapApp.addListener('resume', () => {
-        void this.syncAlarmaNativa();
+        if (!this.chat) void this.syncAlarmaNativa();
         void this.notificaciones.iniciarRealtime(); // AM4 — reasegura el canal tras dormir
-        void this.tracking.evaluarModoContinuo(); // AS1 — re-arma el tracking continuo
+        if (!this.chat) void this.tracking.evaluarModoContinuo(); // AS1 — re-arma el tracking continuo
         void this.notifHealth.evaluar(); // CK10 — re-evalúa por si tocó ajustes del SO
         this.imp.checkExpiracion(); // BB — sal de "entrar como" si venció el tope de 1h
         void this.ctx.refreshIfStale(); // DL-33 — un cambio de rol se nota al volver, sin cerrar sesión
@@ -291,12 +296,12 @@ export class App {
         // CL3 — evalúa la bienvenida animada unificada (primera instalación / primer
         // login en el teléfono). Idempotente: decide una sola vez por arranque. Corre
         // tras revisarPendientes para que el paso de políticas tenga el set cargado.
-        void this.bienvenida.evaluar();
+        if (!this.chat) void this.bienvenida.evaluar();
         // AS1 — arranca el tracking continuo una vez hay sesión (una vez por login;
         // se re-arma tras cada login porque `apagar()` en logout resetea el flag).
         if (!this.trackingArrancado) {
           this.trackingArrancado = true;
-          void this.tracking.evaluarModoContinuo();
+          if (!this.chat) void this.tracking.evaluarModoContinuo();
         }
       } else {
         this.trackingArrancado = false;

@@ -1438,3 +1438,11 @@ Mismo mecanismo en web y app: edge `conduce-qr` (emitir/resolver), token `<tipo>
 - **Dev notes (EA5/EA6/EA8):** la app no usa TipTap; renderiza Markdown. Visor ya existía en lectura (`PhotoViewerService`); se añadió tocar-para-ampliar en el **editor**. El texto «Descargar imagen» y el texto crudo de la lista (EA7/EA8) eran de la web: en la app la lista no muestra contenido; `markdownAPlano` («Mandar a ronda») ahora emite `[imagen]` en vez de `!alt (nota-img:…)`.
 - **Empresa/logo (EA4):** la app no tiene módulo Empresa → no aplica.
 - **Agentes (EA3):** carril del Ingeniero conectado (llamador + guardianes adaptados, zona roja propia). **Divergencia deliberada con la web:** csd-app **no** auto-promueve a prod (ver `docs/AGENTES-APP.md`). Inerte hasta cargar secrets.
+
+
+## EK (18-dic-2026) — agentes personales, calendario y CSD Chat (app 2.84.0 ↔ SGC 174)
+- **Mi agente** (`/mi-agente`, tile en Inicio): mismo contrato que la web (`agente_mi_panel`, `agente_mi_equipo`, `agente_conversacion_mia`). Diferencias deliberadas en la app: escrituras **por outbox** (offline) y **notificación local** de respaldo para los recordatorios; voz con la grabadora corta + `transcribe-now`; frases «Recuérdame mañana a las 8…» se entienden **en el teléfono** (determinista) y, si no, van a Compa (`crear_recordatorio`).
+- **Calendario** (`/calendario`): Agenda + Semana (la web suma Día y Mes); capas Google/SGC/Mi agente de `calendario_mis_eventos`; caché offline (Dexie v5); realtime sobre el espejo + refresco de 60 s. Google es **solo lectura**.
+- **CSD Chat:** mismo bundle que CSD App; el producto se decide por `applicationId` / marca de la PWA / dominio. Rutas propias (Chats · Grupos · Personas · Ajustes), conversación «Mi agente» fija. La web del SGC conserva Mensajes y suma «Abrir/Instalar CSD Chat» (SGC 174 F6).
+- **Push por producto:** `push_registrar_producto` (`csd_app` | `csd_chat`) desde el token FCM y la suscripción web; ajuste «Avisos de mensajes en» en Mi agente, Perfil y Ajustes de CSD Chat.
+- Versiones de CSD Chat se registran con `plataforma='movil_chat'` (`sql-para-sgc/2026-12-18-ek3-app-versiones-producto.sql`).

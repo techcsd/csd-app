@@ -6,6 +6,12 @@ import { moduleGuard, moduleAnyGuard, roleAnyGuard, submoduleGuard, moduleOrSubm
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
 
+  // EK3d — página pública «Instalar CSD Chat» (también la sirve la PWA de chat en su propio dominio).
+  {
+    path: 'instalar-chat',
+    loadComponent: () => import('./pages/chat/chat-instalar/chat-instalar').then((m) => m.ChatInstalar),
+  },
+
   // Auth (no guards)
   {
     path: 'auth/login',
@@ -412,6 +418,18 @@ export const routes: Routes = [
     path: 'transporte/por-firmar',
     redirectTo: 'transporte/por-confirmar',
     pathMatch: 'full',
+  },
+  {
+    // EK1 — Mi agente (agente personal por rol). General para todo usuario autenticado.
+    path: 'mi-agente',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/mi-agente/mi-agente').then((m) => m.MiAgentePage),
+  },
+  {
+    // EK2 — Calendario (espejo de solo lectura de Google + SGC + Mi agente).
+    path: 'calendario',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () => import('./pages/calendario/calendario').then((m) => m.CalendarioPage),
   },
   {
     // AJ5 — Mensajería (mismo modelo que la web). General para todos los roles.

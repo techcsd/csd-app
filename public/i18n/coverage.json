@@ -1,13 +1,21 @@
 {
-  "en": 99.98,
-  "ht": 99.98,
-  "literales": 9023,
-  "conT": 9022,
-  "sinT": 1,
-  "pantallas": 303,
+  "en": 99.94,
+  "ht": 99.94,
+  "literales": 9168,
+  "conT": 9163,
+  "sinT": 5,
+  "pantallas": 311,
   "byScreen": {
     "": {
       "conT": 22,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "core": {
+      "conT": 0,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -79,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 271,
+      "conT": 278,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -406,6 +414,46 @@
       "en": 100,
       "ht": 100
     },
+    "pages/calendario": {
+      "conT": 27,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/chat/chat-ajustes": {
+      "conT": 10,
+      "sinT": 1,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 91,
+      "ht": 91
+    },
+    "pages/chat/chat-instalar": {
+      "conT": 13,
+      "sinT": 2,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 87,
+      "ht": 87
+    },
+    "pages/chat/chat-personas": {
+      "conT": 8,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/chat/chat-shell": {
+      "conT": 1,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "pages/claude": {
       "conT": 63,
       "sinT": 0,
@@ -527,7 +575,7 @@
       "ht": 100
     },
     "pages/home": {
-      "conT": 66,
+      "conT": 68,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -743,7 +791,7 @@
       "ht": 100
     },
     "pages/mensajes": {
-      "conT": 16,
+      "conT": 18,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -773,6 +821,14 @@
       "faltaHt": 0,
       "en": 100,
       "ht": 100
+    },
+    "pages/mi-agente": {
+      "conT": 67,
+      "sinT": 1,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 99,
+      "ht": 99
     },
     "pages/mi-rendimiento": {
       "conT": 39,
@@ -919,7 +975,7 @@
       "ht": 100
     },
     "pages/perfil": {
-      "conT": 117,
+      "conT": 121,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2031,6 +2087,14 @@
       "ht": 100
     },
     "shared/ui/figura-acero": {
+      "conT": 0,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/icon": {
       "conT": 0,
       "sinT": 0,
       "faltaEn": 0,

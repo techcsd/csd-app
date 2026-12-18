@@ -28,10 +28,12 @@ export const VARIANTE_POR_SEGMENTO: Record<string, VarianteCabecera> = {
   ingenieria: 'ingenieria', tareas: 'tareas', notas: 'tareas', reuniones: 'reuniones',
   tecnologia: 'tecnologia', 'tecnologia-inventario': 'tecnologia', admin: 'sistema',
   mensajes: 'mensajes', compa: 'compa', claude: 'compa',
+  // EK — Mi agente (agente personal: familia Compa) y Calendario (familia Reuniones).
+  'mi-agente': 'compa', calendario: 'reuniones',
 };
 
 /** Pantallas que NO llevan animación (acceso, bloqueos, home que ya trae la suya). */
-export const SIN_ANIMACION = new Set(['', 'home', 'auth', '403', 'actualizar']);
+export const SIN_ANIMACION = new Set(['', 'home', 'auth', '403', 'actualizar', 'instalar-chat']);
 
 /** Pantallas de Tecnología que son de desarrollo (Developer: cursor que parpadea). */
 const RX_DEVELOPER = /^\/tecnologia\/(dev-notes|qa|issues|jira)(\/|$)/;

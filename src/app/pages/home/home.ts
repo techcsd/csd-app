@@ -20,6 +20,7 @@ import { AutosaveService } from '../../core/services/autosave.service';
 import { InventarioService } from '../../core/services/inventario.service';
 import { ConducesService } from '../../core/services/conduces.service';
 import { MensajesService } from '../../core/services/mensajes.service';
+import { MiAgenteService } from '../../core/services/mi-agente.service';
 import { SyncService } from '../../core/sync/sync.service';
 import { NotificacionesService } from '../../core/services/notificaciones.service';
 import { PushService } from '../../core/services/push.service';
@@ -111,6 +112,9 @@ const SISTEMA_TILE: HomeTile = { modulo: 'sistema', icon: '🛠️', label: 'Sis
 const NOTAS_TILE: HomeTile = { modulo: 'notas', icon: '🗒️', label: 'Notas', route: '/notas', tint: '#7c3aed' };
 // AJ5 — Mensajes: general (todos los roles, como en la web). Badge de no leídos.
 const MENSAJES_TILE: HomeTile = { modulo: 'mensajes', icon: '💬', label: 'Mensajes', route: '/mensajes', tint: '#2563eb' };
+// EK1 — Mi agente (agente personal por rol) y EK2 — Calendario: GENERALES (todo usuario autenticado).
+const MI_AGENTE_TILE: HomeTile = { modulo: 'mi_agente', icon: '🧭', label: 'Mi agente', route: '/mi-agente', tint: '#0d9488' };
+const CALENDARIO_TILE: HomeTile = { modulo: 'calendario', icon: '📅', label: 'Calendario', route: '/calendario', tint: '#175cd3' };
 // FASE 4 — Compa (asistente de IA): general para todos (como Mensajes). Sin badge.
 const COMPA_TILE: HomeTile = { modulo: 'compa', icon: '🤖', label: 'Compa', route: '/compa', tint: '#6d28d9' };
 // AF39 — Tareas: general (el chofer ve las tareas asignadas a él aunque no tenga
@@ -169,7 +173,7 @@ const GROUPS: HomeGroup[] = [
   { key: 'inventario', label: 'Inventario', icon: '📦', color: '#16a34a',
     modulos: ['inventario'] },
   { key: 'general', label: 'General', icon: '💬', color: '#6d28d9',
-    modulos: ['tareas_app', 'mensajes', 'notas', 'compa', 'demo'] },
+    modulos: ['mi_agente', 'calendario', 'tareas_app', 'mensajes', 'notas', 'compa', 'demo'] },
   { key: 'administracion', label: 'Administración y sistema', icon: '⚙️', color: '#475569',
     modulos: ['admin', 'rrhh', 'tecnologia', 'sistema', 'aseguramiento'] },
 ];
@@ -226,7 +230,7 @@ export function visibleHomeTiles(ctx: UserContextService): HomeTile[] {
 
   // AC4 — Notas es general (todos, incl. choferes). AF39 — Tareas también. AJ5 —
   // Mensajes también es general. DG5 — Demo también (práctica, para todos).
-  const extra: HomeTile[] = [MENSAJES_TILE, COMPA_TILE, NOTAS_TILE, TAREAS_TILE, DEMO_TILE];
+  const extra: HomeTile[] = [MI_AGENTE_TILE, CALENDARIO_TILE, MENSAJES_TILE, COMPA_TILE, NOTAS_TILE, TAREAS_TILE, DEMO_TILE];
   // AH15 — Compras de obra: admin o roles con acceso a proyectos/compras/obra.
   if (ctx.esAdmin() || ctx.hasModulo('proyectos') || ctx.hasModulo('compras') || ctx.puedeVerObra()) {
     extra.push(COMPRAS_TILE);
@@ -298,6 +302,7 @@ export class HomePage implements OnDestroy {
   private inventario = inject(InventarioService);
   private conduces = inject(ConducesService);
   private mensajes = inject(MensajesService);
+  private miAgente = inject(MiAgenteService);
   private sync = inject(SyncService);
   private notificaciones = inject(NotificacionesService);
   private push = inject(PushService);
@@ -524,6 +529,8 @@ export class HomePage implements OnDestroy {
     // QA-19: badge EN VIVO — recuenta en cada INSERT de mensajes (antes solo se
     // actualizaba al re-entrar al Home). Canal propio; se cierra en ngOnDestroy.
     this.mensajesUnsub = this.mensajes.suscribir(() => this.recontarNoLeidos());
+    // EK1 — pendientes de Mi agente (badge del tile). Best-effort; sin contrato en el servidor no hay badge.
+    void this.miAgente.panel().catch(() => undefined);
     // AE — avisos no leídos (badge de la campana). Best-effort, online.
     void this.notificaciones.refreshNoLeidas();
     // AF7 — ya hay sesión: registra/renueva el token push del usuario (native only).
@@ -765,6 +772,7 @@ export class HomePage implements OnDestroy {
    *  con ninguna lista real (DE3). */
   badgeFor(modulo: string): number | null {
     if (modulo === 'mensajes') return this.mensajesNoLeidos() || null;
+    if (modulo === 'mi_agente') return this.miAgente.pendientes() || null;
     if (modulo === 'por_confirmar') return this.porRecibir() || null; // BD2
     // DE4 — Transporte suma las transferencias de conduce que me ofrecieron (antes
     // solo visibles entrando al hub de Conduces; el deep-link del push aterriza

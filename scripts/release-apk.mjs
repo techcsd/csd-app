@@ -7,6 +7,8 @@
  *   node scripts/release-apk.mjs --env prod --yes          # sube a prod + registra (exige haber salido en dev)
  *   node scripts/release-apk.mjs --env <env> --register-only  # SOLO registra (no sube, no publica)
  *   node scripts/release-apk.mjs --env <env> --no-publicar    # sube + registra, pero NO la marca vigente
+ *   node scripts/release-apk.mjs --env <env> --producto chat  # EK3: CSD Chat (csd-chat-<v>-<env>.apk, version-chat.json,
+ *                                                              # plataforma 'movil_chat'; default --producto csd = sin cambios)
  *
  * Al terminar, MARCA la versión como vigente (publicada=true): la app consulta version_publicada('movil'),
  * así que sin ese paso los teléfonos siguen recibiendo la versión anterior (pasó con 2.71.6/2.71.7).
@@ -23,9 +25,12 @@ import { execSync, execFileSync } from 'node:child_process';
 import { resolverEnv } from './lib/entorno.mjs';
 import { verificarCanalEnZip } from './lib/canal.mjs';
 import { publicarVersion } from './lib/publicar-version.mjs';
+import { resolverProducto, infoProducto } from './lib/producto.mjs';
 
 const env = await resolverEnv(process.argv.slice(2));
 const ENV = env.entorno; // 'dev' | 'prod'
+// EK3 — producto Android: csd (default, SIN cambios) | chat (CSD Chat). Ver scripts/lib/producto.mjs.
+const PRODUCTO = resolverProducto(process.argv.slice(2));
 const URL = env.url;
 const KEY = env.serviceKey;
 if (!URL || !KEY) {
@@ -46,11 +51,13 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-18';
 
-const TITULO = 'Grabadora de reuniones: aviso con los 90 días, errores claros y Pregúntale';
+const TITULO = 'Mi agente, Calendario y CSD Chat como app aparte';
 const CAMBIOS_CURADOS = [
-  { t: 'mejora', m: 'Reuniones', d: 'Al grabar una reunión, el aviso para los presentes ahora dice que el audio se borra a los 90 días y que el acta y la transcripción se quedan.' },
-  { t: 'arreglo', m: 'Reuniones', d: 'Si la IA no puede armar el acta (por ejemplo, sin saldo de transcripción o sin voz en el audio), la app muestra la causa en palabras simples en vez de un error genérico.' },
-  { t: 'nuevo', m: 'Reuniones', d: 'Pregúntale a la reunión: ahora responde con IA y entiende el hilo de tus preguntas anteriores.' },
+  { t: 'nuevo', m: 'Mi agente', d: 'Mi agente: tu asistente personal te dice qué te toca hoy, qué debes entregar y qué te preguntaron. Dile «Recuérdame…» por texto o por voz; el recordatorio suena aunque no tengas señal.' },
+  { t: 'nuevo', m: 'Calendario', d: 'Calendario: tu agenda de Google (solo lectura) junto con tus reuniones y tareas del SGC y tus recordatorios, también sin conexión.' },
+  { t: 'nuevo', m: 'CSD Chat', d: 'CSD Chat: los mensajes de la empresa ahora también tienen su propia app (Android y PWA), con su propio ícono. CSD App sigue teniendo Mensajes.' },
+  { t: 'mejora', m: 'Mensajes', d: 'Elige dónde quieres los avisos de mensajes: CSD Chat, CSD App o ambas. Mi agente aparece fijo arriba de tus conversaciones.' },
+  { t: 'mejora', m: 'Reportes', d: 'Los reportes de tu agente (mañana, día, semana y equipo) se leen dentro de la app y el PDF semanal se comparte con un toque.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
@@ -76,10 +83,12 @@ const CHANGELOG = CAMBIOS.map((c) => c.d).join(' ');
 
 // APK del flavor del entorno, canal `apk` (CI7: el bucket distribuye el canal apk
 // para teléfonos sin Google Play; Play recibe el AAB aparte vía `npm run aab`).
-const APK_PATH = `android/app/build/outputs/apk/${ENV}Apk/release/app-${ENV}-apk-release.apk`;
+const P = infoProducto(PRODUCTO, ENV, VERSION);
+const APK_PATH = P.apkPath;
+const PLATAFORMA = P.plataforma; // csd: 'movil' · chat: 'movil_chat' (EK3, ver sql-para-sgc/2026-12-18-ek3-*.sql)
 const bucket = 'app-releases';
 const registerOnly = process.argv.includes('--register-only');
-const versionedName = `csd-app-${VERSION}.apk`;
+const versionedName = P.bucketVersionado; // csd: csd-app-<v>.apk · chat: csd-chat-<v>-<env>.apk
 const publicUrl = `${URL}/storage/v1/object/public/${bucket}/${versionedName}`;
 
 // ── REGLA 18: prod exige que la versión haya salido en dev ────────────────────
@@ -93,7 +102,7 @@ async function gateReglaDieciocho() {
   const devKey = process.env.SUPABASE_SERVICE_ROLE_KEY_DEV;
   if (!devUrl || !devKey) { console.error('✗ Regla 18: faltan SUPABASE_URL_DEV / SUPABASE_SERVICE_ROLE_KEY_DEV para verificar dev.'); process.exit(1); }
   const res = await fetch(
-    `${devUrl.replace(/\/$/, '')}/rest/v1/app_versiones?plataforma=eq.movil&version=eq.${encodeURIComponent(VERSION)}&select=version`,
+    `${devUrl.replace(/\/$/, '')}/rest/v1/app_versiones?plataforma=eq.${PLATAFORMA}&version=eq.${encodeURIComponent(VERSION)}&select=version`,
     { headers: { apikey: devKey, Authorization: `Bearer ${devKey}`, 'Accept-Profile': 'sgc' } },
   );
   if (!res.ok) { console.error(`✗ Regla 18: no pude consultar dev (${res.status} ${await res.text()}).`); process.exit(1); }
@@ -101,8 +110,8 @@ async function gateReglaDieciocho() {
   if (!Array.isArray(rows) || rows.length === 0) {
     console.error(
       `\n🔴 REGLA 18: ${VERSION} no ha salido en dev.\n` +
-        `   Primero:  npm run apk:publish -- --env dev\n` +
-        `   Si de verdad debe ir directo a prod:  npm run apk:publish -- --env prod --force-prod --motivo "…"\n`,
+        `   Primero:  npm run apk:publish -- --env dev${PRODUCTO === 'chat' ? ' --producto chat' : ''}\n` +
+        `   Si de verdad debe ir directo a prod:  npm run apk:publish -- --env prod${PRODUCTO === 'chat' ? ' --producto chat' : ''} --force-prod --motivo "…"\n`,
     );
     process.exit(1);
   }
@@ -119,19 +128,29 @@ async function upload(objectName, body, contentType) {
   console.log(`✓ uploaded ${objectName}`);
 }
 
+class ChatRegistroNoSoportado extends Error {}
+
 async function registrarEnHistorial() {
   const base = URL.replace(/\/$/, '');
   const auth = { apikey: KEY, Authorization: `Bearer ${KEY}` };
   const res = await fetch(`${base}/rest/v1/rpc/registrar_version`, {
     method: 'POST',
     headers: { ...auth, 'Content-Type': 'application/json', 'Content-Profile': 'sgc' },
-    body: JSON.stringify({ p_plataforma: 'movil', p_version: VERSION, p_notas: CHANGELOG, p_titulo: TITULO, p_cambios: CAMBIOS, p_url: registerOnly ? null : publicUrl }),
+    body: JSON.stringify({ p_plataforma: PLATAFORMA, p_version: VERSION, p_notas: CHANGELOG, p_titulo: TITULO, p_cambios: CAMBIOS, p_url: registerOnly ? null : publicUrl }),
   });
-  if (!res.ok) throw new Error(`registrar_version: ${res.status} ${await res.text()}`);
+  if (!res.ok) {
+    const txt = await res.text();
+    // EK3 — el RPC/CHECK del servidor aún no conoce la plataforma 'movil_chat' (propuesta SQL
+    // sin aplicar por el padre): degradar con mensaje claro, sin romper el build/publish del chat.
+    if (PRODUCTO === 'chat' && /plataforma|movil_chat|check|constraint|invalid|violates|22023|23514/i.test(txt)) {
+      throw new ChatRegistroNoSoportado(`registrar_version: ${res.status} ${txt}`);
+    }
+    throw new Error(`registrar_version: ${res.status} ${txt}`);
+  }
   console.log(`✓ historial (${ENV}) registrado vía RPC (v${VERSION})`);
 
   if (!registerOnly) {
-    const patch = await fetch(`${base}/rest/v1/app_versiones?plataforma=eq.movil&version=eq.${encodeURIComponent(VERSION)}`, {
+    const patch = await fetch(`${base}/rest/v1/app_versiones?plataforma=eq.${PLATAFORMA}&version=eq.${encodeURIComponent(VERSION)}`, {
       method: 'PATCH',
       headers: { ...auth, 'Content-Type': 'application/json', 'Content-Profile': 'sgc', Prefer: 'return=minimal' },
       body: JSON.stringify({ apk_url: publicUrl }),
@@ -143,7 +162,7 @@ async function registrarEnHistorial() {
   // --force-prod: intento best-effort de dejar rastro en la fila (columnas opcionales).
   if (ENV === 'prod' && env.forceProd) {
     try {
-      const patch = await fetch(`${base}/rest/v1/app_versiones?plataforma=eq.movil&version=eq.${encodeURIComponent(VERSION)}`, {
+      const patch = await fetch(`${base}/rest/v1/app_versiones?plataforma=eq.${PLATAFORMA}&version=eq.${encodeURIComponent(VERSION)}`, {
         method: 'PATCH',
         headers: { ...auth, 'Content-Type': 'application/json', 'Content-Profile': 'sgc', Prefer: 'return=minimal' },
         body: JSON.stringify({ forzada: true, motivo: env.motivo }),
@@ -185,39 +204,49 @@ if (!registerOnly) {
   }
   const apk = readFileSync(APK_PATH);
   await upload(versionedName, apk, 'application/vnd.android.package-archive');
-  await upload('csd-app-latest.apk', apk, 'application/vnd.android.package-archive');
+  await upload(P.bucketLatest, apk, 'application/vnd.android.package-archive');
   const versionJson = {
     versionName: VERSION,
     versionCode: VERSION_CODE,
     entorno: ENV, // BU1 F2.4 — la app solo acepta el version.json de su propio entorno
+    ...(PRODUCTO === 'chat' ? { producto: 'chat', applicationId: P.applicationId } : {}),
     min_version: MIN_VERSION,
     url: publicUrl,
     changelog: CHANGELOG,
     released_at: RELEASED_AT,
     size_bytes: apk.length,
   };
-  await upload('version.json', JSON.stringify(versionJson, null, 2), 'application/json');
+  // chat usa version-chat.json: NUNCA pisa el version.json de csd.
+  await upload(P.versionJson, JSON.stringify(versionJson, null, 2), 'application/json');
   console.log('\nAPK download URL:\n  ' + publicUrl);
-  console.log('version.json:\n  ' + `${URL}/storage/v1/object/public/${bucket}/version.json`);
+  console.log(`${P.versionJson}:\n  ` + `${URL}/storage/v1/object/public/${bucket}/${P.versionJson}`);
 } else {
   console.log(`Modo --register-only (${ENV}): no se sube nada al bucket (no se publica).`);
 }
 
+let registroChatPendiente = false;
 try {
   await registrarEnHistorial();
 } catch (e) {
+  if (e instanceof ChatRegistroNoSoportado) {
+    registroChatPendiente = true;
+    console.warn(`\n⚠️  CSD Chat: el servidor (${ENV}) NO acepta plataforma 'movil_chat' todavía → la versión NO quedó en el historial ni se marcó vigente.\n   Falta aplicar sql-para-sgc/2026-12-18-ek3-app-versiones-producto.sql (lo aplica el PADRE/SGC, regla 18/19).\n   Detalle: ${e.message}\n   ${registerOnly ? 'El build del APK sigue siendo válido.' : 'El APK SÍ se subió al bucket (' + versionedName + '); re-corre este script tras aplicar el SQL para registrar/publicar.'}\n`);
+  } else {
   console.error(`\n✗ RELEASE FALLÓ: no se pudo registrar la versión en el historial (${ENV}).\n  ${e instanceof Error ? e.message : e}\n  Regla Y1: ninguna versión debe quedar sin registrar. Corrige y reintenta.`);
   process.exit(1);
+  }
 }
 
 // Publicar = marcar vigente. Solo si se subió el APK (no con --register-only) y no se pidió --no-publicar.
-if (registerOnly) {
+if (registroChatPendiente) {
+  console.log('\nℹ️  Chat: registro/publicación pendientes del SQL EK3 (ver aviso arriba).');
+} else if (registerOnly) {
   console.log('\nℹ️  --register-only: la versión queda registrada pero NO publicada (la app sigue ofreciendo la anterior).');
 } else if (process.argv.includes('--no-publicar')) {
   console.log(`\nℹ️  --no-publicar: ${VERSION} quedó subida y registrada pero NO es la vigente. Para publicarla: node scripts/publicar-version.mjs --env ${ENV} --version ${VERSION}${ENV === 'prod' ? ' --yes' : ''}`);
 } else {
   try {
-    await publicarVersion({ entorno: ENV, url: URL, serviceKey: KEY, version: VERSION });
+    await publicarVersion({ entorno: ENV, url: URL, serviceKey: KEY, version: VERSION, plataforma: PLATAFORMA });
   } catch (e) {
     console.error(`\n🔴 APK subido y registrado, pero NO PUBLICADO (${ENV}): ${e instanceof Error ? e.message : e}
    Corrige y corre: node scripts/publicar-version.mjs --env ${ENV} --version ${VERSION}${ENV === 'prod' ? ' --yes' : ''}`);

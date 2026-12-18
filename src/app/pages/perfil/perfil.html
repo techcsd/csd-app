@@ -178,6 +178,16 @@
         {{ probando() ? ('Enviando…' | t) : ('Probar notificación' | t) }}
       </button>
 
+      <!-- EK3c — a qué app llegan los avisos de MENSAJES cuando se tienen CSD App y CSD Chat. -->
+      <label class="perfil__notif-campo">
+        <span class="perfil__seccion-note">{{ 'Avisos de mensajes en' | t }}</span>
+        <select class="field" [value]="avisosMensajes()" (change)="cambiarAvisosMensajes($any($event.target).value)">
+          <option value="chat">{{ 'CSD Chat (si la tienes)' | t }}</option>
+          <option value="app">CSD App</option>
+          <option value="ambas">{{ 'Ambas' | t }}</option>
+        </select>
+      </label>
+
       @if (notifSalud()?.fabricanteAgresivo) {
         <button type="button" class="perfil__notif-guia" (click)="verGuiaNotif()">
           {{ 'Si no te llegan las notificaciones' | t }}
