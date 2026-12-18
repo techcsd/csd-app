@@ -143,7 +143,7 @@
           <p class="ac-hint">{{ 'Pregunta algo de lo que se habló (¿quién se encarga de…? ¿qué se decidió de…?).' | t }}</p>
           <textarea class="field" rows="2" [ngModel]="pregunta()" (ngModelChange)="pregunta.set($event)" [placeholder]="'Escribe tu pregunta' | t"></textarea>
           <button type="button" class="ac-btn ac-btn--main" [disabled]="preguntando() || !pregunta().trim()" (click)="preguntar()">{{ (preguntando() ? 'Pensando…' : 'Preguntar') | t }}</button>
-          @if (respuesta()) { <div class="ac-card"><p>{{ respuesta() }}</p></div> }
+          @for (h of historial(); track $index) { <div class="ac-card"><small>{{ h.pregunta }}</small><p>{{ h.respuesta }}</p></div> }
           @if (coincidencias().length) {
             <h3 class="ac-h">{{ 'Lo que se dijo sobre eso' | t }}</h3>
             @for (t of coincidencias(); track $index) {

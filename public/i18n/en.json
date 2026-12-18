@@ -6554,5 +6554,8 @@
   "Testigo 1 — cédula": "Witness 1 — ID",
   "Testigo 2 — nombre": "Witness 2 — name",
   "Testigo 2 — cédula": "Witness 2 — ID",
-  "No tienes permiso para leer las plantillas legales. Pide que lo genere Legal o Recursos Humanos desde la computadora.": "You don't have permission to read the legal templates. Ask Legal or Human Resources to generate it from the computer."
+  "No tienes permiso para leer las plantillas legales. Pide que lo genere Legal o Recursos Humanos desde la computadora.": "You don't have permission to read the legal templates. Ask Legal or Human Resources to generate it from the computer.",
+  "Esta reunión se está grabando para armar el acta. El audio se borra a los 90 días; el acta y la transcripción se quedan. ¿Todos de acuerdo?": "This meeting is being recorded to build the minutes. The audio is deleted after 90 days; the minutes and transcript stay. Does everyone agree?",
+  "La IA no pudo responder. Intenta de nuevo.": "The AI could not answer. Try again.",
+  "No se pudo procesar la grabación. Intenta de nuevo en unos minutos.": "The recording could not be processed. Try again in a few minutes."
 }

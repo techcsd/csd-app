@@ -66,6 +66,8 @@ export class ActaIaPage implements OnInit, OnDestroy {
   nombres = signal<Record<string, string>>({});
   pregunta = signal('');
   respuesta = signal<string | null>(null);
+  /** Conversación de «Pregúntale» (se manda al servidor para que entienda el hilo). */
+  historial = signal<{ pregunta: string; respuesta: string }[]>([]);
   preguntando = signal(false);
   seleccionAudio = signal<number | null>(null);
   copiado = signal(false);
@@ -318,8 +320,12 @@ export class ActaIaPage implements OnInit, OnDestroy {
     this.preguntando.set(true);
     this.respuesta.set(null);
     try {
-      const r = await this.actaSvc.preguntar(rid, q);
-      this.respuesta.set(r ?? this.i18n.t('La IA para preguntas todavía no está activa en el servidor. Mira abajo lo que se dijo sobre eso.'));
+      const r = await this.actaSvc.preguntar(rid, q, this.historial().slice(-6));
+      this.respuesta.set(r);
+      this.historial.update((h) => [...h, { pregunta: q, respuesta: r }]);
+    } catch (e) {
+      this.respuesta.set(null);
+      this.toast.error(e instanceof Error ? this.i18n.t(e.message) : this.i18n.t('La IA no pudo responder. Intenta de nuevo.'));
     } finally {
       this.preguntando.set(false);
     }
