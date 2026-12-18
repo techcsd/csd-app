@@ -45,7 +45,7 @@ export class GrabarReunionPage implements OnInit, OnDestroy {
   readonly fmt = fmtCrono;
   readonly fmtFecha = formatFechaMedia;
   readonly nativo = this.grab.nativo;
-  readonly textoAviso = 'Vamos a grabar esta reunión para hacer el acta. ¿Alguien tiene algún problema con eso?';
+  readonly textoAviso = 'Esta reunión se está grabando para armar el acta. El audio se borra a los 90 días; el acta y la transcripción se quedan. ¿Todos de acuerdo?';
 
   // Estado del servicio
   activa = this.grab.activa;

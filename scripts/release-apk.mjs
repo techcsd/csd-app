@@ -44,11 +44,13 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-17';
+const RELEASED_AT = '2026-12-18';
 
-const TITULO = 'Arreglo: el paquete de Claude se descargaba dañado';
+const TITULO = 'Grabadora de reuniones: aviso con los 90 días, errores claros y Pregúntale';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Claude', d: 'Descargar o compartir el paquete (o una skill) de Claude bajaba un .zip dañado que no se podía abrir. Ahora baja bien, y si llegara dañado la app avisa en vez de guardarlo.' },
+  { t: 'mejora', m: 'Reuniones', d: 'Al grabar una reunión, el aviso para los presentes ahora dice que el audio se borra a los 90 días y que el acta y la transcripción se quedan.' },
+  { t: 'arreglo', m: 'Reuniones', d: 'Si la IA no puede armar el acta (por ejemplo, sin saldo de transcripción o sin voz en el audio), la app muestra la causa en palabras simples en vez de un error genérico.' },
+  { t: 'nuevo', m: 'Reuniones', d: 'Pregúntale a la reunión: ahora responde con IA y entiende el hilo de tus preguntas anteriores.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

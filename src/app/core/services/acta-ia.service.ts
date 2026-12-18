@@ -3,6 +3,8 @@ import { SupabaseService } from './supabase.service';
 import { ActaIA, AcuerdoActa, GrabacionLocal, SegmentoTranscripcion } from '../models/grabacion-reunion.model';
 import { parseAnalisis, parseTranscripcion } from '../util/grabacion-reunion.util';
 import { db } from '../db/app-db';
+import { leerErrorEdge } from '../util/error-edge.util';
+import { I18nService } from '../i18n/i18n.service';
 
 export interface ParticipanteActa {
   usuario_id: string | null;
@@ -23,6 +25,7 @@ const BUCKET = 'reuniones-audio';
 @Injectable({ providedIn: 'root' })
 export class ActaIaService {
   private supabase = inject(SupabaseService);
+  private i18n = inject(I18nService);
 
   private get client() {
     return this.supabase.client;
@@ -141,11 +144,12 @@ export class ActaIaService {
     return null;
   }
 
-  /** «Pregúntale a la reunión»: edge `reunion-preguntar` (aún no desplegada en el servidor → devuelve null). */
-  async preguntar(reunionId: string, pregunta: string): Promise<string | null> {
-    const r = await this.client.functions.invoke('reunion-preguntar', { body: { reunion_id: reunionId, pregunta } });
-    if (r.error) return null;
+  /** «Pregúntale a la reunión»: edge `reunion-preguntar` → { respuesta }. Lanza con el texto simple del servidor si falla. */
+  async preguntar(reunionId: string, pregunta: string, historial: { pregunta: string; respuesta: string }[] = []): Promise<string> {
+    const r = await this.client.functions.invoke('reunion-preguntar', { body: { reunion_id: reunionId, pregunta, historial } });
+    if (r.error) throw new Error((await leerErrorEdge(r.error)).mensaje);
     const t = (r.data as { respuesta?: string } | null)?.respuesta;
-    return t ? String(t) : null;
+    if (!t) throw new Error(this.i18n.t('La IA no pudo responder. Intenta de nuevo.'));
+    return String(t);
   }
 }

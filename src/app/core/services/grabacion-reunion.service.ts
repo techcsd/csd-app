@@ -6,7 +6,8 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { db } from '../db/app-db';
 import { SupabaseService } from './supabase.service';
 import { I18nService } from '../i18n/i18n.service';
-import { SyncService, throwSyncError } from '../sync/sync.service';
+import { PermanentSyncError, SyncService, throwSyncError } from '../sync/sync.service';
+import { CODIGOS_EDGE_PERMANENTES, leerErrorEdge } from '../util/error-edge.util';
 import { NetworkService } from './network.service';
 import {
   GrabacionLocal,
@@ -577,7 +578,15 @@ export class GrabacionReunionService {
       const inv = await this.supabase.client.functions.invoke('reunion-procesar', { body: { grabacion_id: rec.grabacionIdSrv } });
       if (inv.error) {
         const st = await this.estadoServidor(rec.grabacionIdSrv!).catch(() => null);
-        if (!st || !['procesando', 'lista'].includes(st.estado)) throwSyncError(inv.error);
+        if (!st || !['procesando', 'lista'].includes(st.estado)) {
+          const ee = await leerErrorEdge(inv.error);
+          if (ee.codigo && CODIGOS_EDGE_PERMANENTES.includes(ee.codigo)) {
+            await db.grabaciones_reunion.update(id, { estado: 'error', error: ee.mensaje });
+            if (this.activa()?.id === id) this.activa.set({ ...rec, estado: 'error', error: ee.mensaje });
+            throw new PermanentSyncError(ee.mensaje, 'validacion', undefined, undefined, ee.codigo);
+          }
+          throw new Error(ee.mensaje); // faltan_partes u otros: se reintenta con backoff
+        }
       }
       // Ya está en el servidor: se libera el espacio del teléfono.
       if (rec.backend === 'nativo') await MeetingRecorder.discard({ grabacionId: id }).catch(() => undefined);
