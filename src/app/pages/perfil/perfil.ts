@@ -17,6 +17,7 @@ import { BiometricService } from '../../core/services/biometric.service';
 import { WebauthnService } from '../../core/services/webauthn.service';
 import { VersionService } from '../../core/services/version.service';
 import { ToastService } from '../../core/services/toast.service';
+import { MiAgenteService } from '../../core/services/mi-agente.service';
 import { CameraService } from '../../core/services/camera.service';
 import { PushService } from '../../core/services/push.service';
 import { VehiculosService, VehiculoAutorizado } from '../../core/services/vehiculos.service';
@@ -71,6 +72,20 @@ export class PerfilPage {
   private i18n = inject(I18nService);
   private router = inject(Router);
   private location = inject(Location);
+  private miAgente = inject(MiAgenteService);
+
+  /** EK3c — «Avisos de mensajes en»: chat | app | ambas (vive en los ajustes del agente personal). */
+  avisosMensajes = signal<'chat' | 'app' | 'ambas'>('chat');
+
+  async cambiarAvisosMensajes(v: string): Promise<void> {
+    const nuevo = v === 'app' || v === 'ambas' ? v : 'chat';
+    const previo = this.avisosMensajes();
+    this.avisosMensajes.set(nuevo);
+    if (!(await this.miAgente.guardarAjustes({ avisos_mensajes_en: nuevo }))) {
+      this.avisosMensajes.set(previo);
+      this.toast.error(this.i18n.t('No pude guardar el ajuste. Intenta con señal.'));
+    }
+  }
   private photoViewer = inject(PhotoViewerService);
 
   /** CM5 — abre la foto de perfil en el visor a pantalla completa (crece desde el avatar). */
@@ -176,6 +191,8 @@ export class PerfilPage {
 
   constructor() {
     void this.loadBiometria();
+    // EK3c — preferencia actual de «Avisos de mensajes en» (best-effort; sin contrato queda en «chat»).
+    void this.miAgente.panel().then((r) => r.panel && this.avisosMensajes.set(r.panel.ajustes.avisos_mensajes_en));
     // CI10/CI5 — refresca el estado de los consentimientos para la sección Privacidad.
     void this.consent.refrescar('ia');
     void this.consent.refrescar('ubicacion_fondo');

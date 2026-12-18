@@ -5,10 +5,16 @@ import type { CapacitorConfig } from '@capacitor/cli';
 // prod) y el nombre es "CSD App DEV". `cap sync` escribe esta config en el proyecto
 // Android antes de `assemble<Env>Release`.
 const isDev = process.env.SGC_ENV === 'dev';
+// EK3 — producto Android (csd | chat), fijado por build-apk/aab/release con --producto
+// (default csd). `cap sync` copia esta config a assets/ (compartido por ambos productos);
+// el applicationId REAL lo fija build.gradle (flavor), esto solo mantiene la config coherente.
+const isChat = process.env.SGC_PRODUCTO === 'chat';
 
 const config: CapacitorConfig = {
-  appId: isDev ? 'com.constructorasd.csdapp.dev' : 'com.constructorasd.csdapp',
-  appName: isDev ? 'CSD App DEV' : 'CSD App',
+  appId: isChat
+    ? (isDev ? 'com.constructorasd.csdchat.dev' : 'com.constructorasd.csdchat')
+    : (isDev ? 'com.constructorasd.csdapp.dev' : 'com.constructorasd.csdapp'),
+  appName: isChat ? (isDev ? 'CSD Chat DEV' : 'CSD Chat') : (isDev ? 'CSD App DEV' : 'CSD App'),
   // Angular's application builder emits the browser bundle here.
   webDir: 'dist/csd-app/browser',
   android: {

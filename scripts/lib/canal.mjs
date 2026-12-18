@@ -14,6 +14,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 export const CANALES = ['play', 'apk', 'appstore', 'pwa'];
 export const CANAL_PATH = 'src/environments/canal.generated.ts';
 
+/** EK3 — ¿hay un cliente Firebase para com.constructorasd.csdchat(.dev)? (mismas rutas que build.gradle). */
+export function chatPushConfigurado() {
+  for (const p of ['android/app/google-services.json', 'android/app/src/chat/google-services.json', 'android/app/src/chatDev/google-services.json']) {
+    try {
+      if (JSON.stringify(JSON.parse(readFileSync(p, 'utf8')).client ?? []).includes('com.constructorasd.csdchat')) return true;
+    } catch {
+      /* sin archivo / JSON inválido */
+    }
+  }
+  return false;
+}
+
 /** Escribe canal.generated.ts con el canal dado (normaliza a 'pwa' si es inválido).
  *  Devuelve el canal efectivo escrito. */
 export function writeCanalGenerated(canal) {
@@ -23,7 +35,10 @@ export function writeCanalGenerated(canal) {
     '// NO editar a mano y NO versionar (gitignored). CL4: su valor SOBREVIVE al\n' +
     '// fileReplacements de angular.json (environment.ts → environment.prod.ts), por eso\n' +
     '// el canal real llega al bundle nativo en vez de quedar pisado a "pwa".\n' +
-    `export const CANAL_BUILD = '${c}' as 'play' | 'apk' | 'appstore' | 'pwa';\n`;
+    `export const CANAL_BUILD = '${c}' as 'play' | 'apk' | 'appstore' | 'pwa';\n` +
+    '// EK3 — ¿google-services.json trae el cliente de CSD Chat? Sin él, registrar push CRASHEA nativo (DJ1):\n' +
+    '// la app de chat NO arranca push cuando es false (y Ajustes lo dice).\n' +
+    `export const CHAT_PUSH_CONFIGURADO = ${chatPushConfigurado()};\n`;
   writeFileSync(CANAL_PATH, body, 'utf8');
   return c;
 }

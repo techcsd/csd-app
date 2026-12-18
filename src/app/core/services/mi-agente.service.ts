@@ -1,0 +1,369 @@
+import { inject, Injectable, signal } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+import { db, RecordatorioLocal } from '../db/app-db';
+import { SupabaseService } from './supabase.service';
+import { CatalogService } from '../sync/catalog.service';
+import { SyncService, throwSyncError } from '../sync/sync.service';
+import { CompaService } from './compa.service';
+import { NetworkService } from './network.service';
+import { I18nService } from '../i18n/i18n.service';
+import { AVISOS_CHANNEL_ID } from '../constants/notif';
+import { interpretarFrase, FraseRecordatorio } from '../util/frase-recordatorio';
+import {
+  AgenteAjustes,
+  AgentePanel,
+  AgenteRecordatorio,
+  MiEquipo,
+  RepetirRegla,
+  normalizarEquipo,
+  normalizarPanel,
+} from '../models/mi-agente.model';
+
+const CACHE_PANEL = 'agente_panel';
+
+/** ¿El RPC/columna aún no existe en el servidor? (contrato 174 sin desplegar en ese entorno). */
+export function esContratoAusente(error: unknown): boolean {
+  const e = error as { code?: string; message?: string } | null;
+  const code = String(e?.code ?? '');
+  const msg = String(e?.message ?? '');
+  return code === 'PGRST202' || code === '42883' || code === '42P01' || /could not find the function|does not exist|schema cache/i.test(msg);
+}
+
+export interface PanelResultado {
+  panel: AgentePanel | null;
+  /** Falló la consulta (y no hay caché). */
+  failed: boolean;
+  /** El servidor todavía no tiene Mi agente (contrato 174 sin aplicar). */
+  noDisponible: boolean;
+  fromCache: boolean;
+}
+
+/** Resultado de «Recuérdame… / Pregúntale a…». */
+export type FraseResultado =
+  | { tipo: 'recordatorio'; recordatorio: AgenteRecordatorio }
+  | { tipo: 'compa'; respuesta: string }
+  | { tipo: 'en_cola' };
+
+/**
+ * EK1/EK4 — «Mi agente» (app). Todo lo que ESCRIBE pasa por el outbox con id de cliente
+ * (idempotente, funciona sin señal); lo que LEE cae a caché. Recordatorios: además del aviso
+ * del servidor se agenda una notificación local para que suene sin señal, y se cancela si se
+ * marca hecho en otro dispositivo (al sincronizar el panel).
+ */
+@Injectable({ providedIn: 'root' })
+export class MiAgenteService {
+  private supabase = inject(SupabaseService);
+  private sync = inject(SyncService);
+  private catalog = inject(CatalogService);
+  private compa = inject(CompaService);
+  private red = inject(NetworkService);
+  private i18n = inject(I18nService);
+
+  private _pendientes = signal(0);
+  /** Cuántas cosas requieren atención (recordatorios pendientes + entregas atrasadas). Badge del tile. */
+  readonly pendientes = this._pendientes.asReadonly();
+
+  constructor() {
+    this.registrarHandlers();
+  }
+
+  // ── Lectura ─────────────────────────────────────────────────────────────────
+  async panel(): Promise<PanelResultado> {
+    let ausente = false;
+    const r = await this.catalog.refreshDetailed<unknown>(CACHE_PANEL, async () => {
+      const { data, error } = await this.supabase.client.rpc('agente_mi_panel');
+      if (error) {
+        if (esContratoAusente(error)) ausente = true;
+        throw error;
+      }
+      return data;
+    });
+    if (ausente) return { panel: null, failed: false, noDisponible: true, fromCache: false };
+    if (r.data == null) return { panel: null, failed: r.failed, noDisponible: false, fromCache: false };
+    const panel = normalizarPanel(r.data);
+    void this.reconciliarLocales(panel.recordatorios);
+    this._pendientes.set(
+      panel.recordatorios.filter((x) => x.estado === 'pendiente' || x.estado === 'pospuesto').length +
+        panel.entregables.filter((e) => e.estado === 'atrasado').length,
+    );
+    return { panel, failed: r.failed && !r.fromCache, noDisponible: false, fromCache: r.fromCache };
+  }
+
+  async equipo(): Promise<MiEquipo | null> {
+    const { data, error } = await this.supabase.client.rpc('agente_mi_equipo');
+    if (error) return null;
+    return normalizarEquipo(data);
+  }
+
+  /** id de la conversación fija «Mi agente» (la crea si no existe). null = el servidor aún no la tiene. */
+  async conversacionMia(): Promise<string | null> {
+    try {
+      const { data, error } = await this.supabase.client.rpc('agente_conversacion_mia');
+      if (error || !data) return null;
+      return typeof data === 'string' ? data : ((data as { id?: string }).id ?? null);
+    } catch {
+      return null;
+    }
+  }
+
+  // ── Recordatorios ───────────────────────────────────────────────────────────
+  async crearRecordatorio(input: { texto: string; cuando: Date; repetir?: RepetirRegla | null }): Promise<AgenteRecordatorio> {
+    const id = globalThis.crypto.randomUUID();
+    const cuandoIso = input.cuando.toISOString();
+    const local: RecordatorioLocal = { id, texto: input.texto, cuando: cuandoIso, estado: 'pendiente', notif_id: null, sincronizado: false };
+    await this.guardarLocal(local);
+    await this.agendarLocal(local);
+    await this.sync.enqueue({
+      id: `agente-rec-${id}`,
+      tipo_op: 'agente_recordatorio_crear',
+      capturado_en: new Date().toISOString(),
+      payload: { id, texto: input.texto, cuando: cuandoIso, repetir: input.repetir ?? null },
+      resumen: { titulo: 'Recordatorio', detalle: input.texto },
+    });
+    return { id, texto: input.texto, cuando: cuandoIso, repetir: input.repetir ?? null, origen: 'usuario', estado: 'pendiente', local: true };
+  }
+
+  async marcarHecho(id: string): Promise<void> {
+    await this.cancelarLocal(id, 'hecho');
+    await this.sync.enqueue({
+      id: `agente-rec-hecho-${id}`,
+      tipo_op: 'agente_recordatorio_hecho',
+      capturado_en: new Date().toISOString(),
+      payload: { id },
+      resumen: { titulo: 'Recordatorio hecho' },
+    });
+  }
+
+  async posponer(id: string, minutos: number, textoActual: string): Promise<void> {
+    const cuando = new Date(Date.now() + minutos * 60_000);
+    await this.cancelarLocal(id, 'pendiente');
+    const local: RecordatorioLocal = { id, texto: textoActual, cuando: cuando.toISOString(), estado: 'pendiente', notif_id: null, sincronizado: false };
+    await this.guardarLocal(local);
+    await this.agendarLocal(local);
+    await this.sync.enqueue({
+      id: `agente-rec-pospuesto-${id}-${cuando.getTime()}`,
+      tipo_op: 'agente_recordatorio_posponer',
+      capturado_en: new Date().toISOString(),
+      payload: { id, cuando: cuando.toISOString() },
+      resumen: { titulo: 'Recordatorio pospuesto' },
+    });
+  }
+
+  // ── Entregables ─────────────────────────────────────────────────────────────
+  /** «Ya lo entregué» — evidencia opcional (foto/archivo), por outbox. */
+  async entregaManual(entregaId: string, evidencia?: Blob): Promise<void> {
+    const fotos = evidencia
+      ? [{ id: globalThis.crypto.randomUUID(), bucket: 'sgc-agente', path: `entregas/${entregaId}/${Date.now()}.jpg`, slot: 'evidencia', blob: evidencia }]
+      : undefined;
+    await this.sync.enqueue({
+      id: `agente-entrega-${entregaId}`,
+      tipo_op: 'agente_entrega_manual',
+      capturado_en: new Date().toISOString(),
+      payload: { entrega_id: entregaId },
+      fotos,
+      resumen: { titulo: 'Entrega marcada' },
+    });
+  }
+
+  // ── Preguntas entre agentes ─────────────────────────────────────────────────
+  async responderSolicitud(id: string, respuesta: string): Promise<void> {
+    await this.sync.enqueue({
+      id: `agente-sol-resp-${id}`,
+      tipo_op: 'agente_solicitud_responder',
+      capturado_en: new Date().toISOString(),
+      payload: { id, respuesta },
+      resumen: { titulo: 'Respuesta a una pregunta' },
+    });
+  }
+
+  // ── Ajustes ─────────────────────────────────────────────────────────────────
+  async guardarAjustes(a: Partial<AgenteAjustes>): Promise<boolean> {
+    const { error } = await this.supabase.client.rpc('agente_ajustes_guardar', { p_ajustes: a });
+    return !error;
+  }
+
+  // ── «Recuérdame… / Pregúntale a…» ───────────────────────────────────────────
+  /**
+   * Una frase libre (texto o voz transcrita). 1) «Recuérdame…» entendible localmente → recordatorio
+   * inmediato (suena sin señal). 2) Si no, con señal → Compa (`crear_recordatorio` / `preguntar_a_agente`).
+   * 3) Sin señal → queda en la outbox y Compa la procesa al volver la conexión.
+   */
+  async frase(texto: string): Promise<FraseResultado> {
+    const limpio = texto.trim();
+    const esPregunta = /^\s*(preg[uú]ntale|pregunta(le)?)\b/i.test(limpio);
+    if (!esPregunta) {
+      const p: FraseRecordatorio | null = interpretarFrase(limpio);
+      if (p) {
+        const recordatorio = await this.crearRecordatorio({ texto: p.texto, cuando: p.cuando, repetir: p.repetir });
+        return { tipo: 'recordatorio', recordatorio };
+      }
+    }
+    if (this.red.online()) {
+      const r = await this.compa.enviar(limpio, null);
+      return { tipo: 'compa', respuesta: r.respuesta };
+    }
+    const id = globalThis.crypto.randomUUID();
+    await this.sync.enqueue({
+      id: `agente-frase-${id}`,
+      tipo_op: 'agente_frase',
+      capturado_en: new Date().toISOString(),
+      payload: { texto: limpio },
+      resumen: { titulo: 'Mensaje a Mi agente', detalle: limpio },
+    });
+    return { tipo: 'en_cola' };
+  }
+
+  // ── Reportes (EK4) ──────────────────────────────────────────────────────────
+  /** Descarga el PDF del reporte (bucket `sgc-agente`) y lo comparte (hoja nativa / descarga en PWA). */
+  async compartirInformePdf(pdfPath: string, titulo: string): Promise<boolean> {
+    try {
+      const { data, error } = await this.supabase.client.storage.from('sgc-agente').download(pdfPath);
+      if (error || !data) return false;
+      const filename = `${titulo.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'reporte'}.pdf`;
+      if (Capacitor.isNativePlatform()) {
+        const buf = new Uint8Array(await data.arrayBuffer());
+        let bin = '';
+        for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+        const w = await Filesystem.writeFile({ path: filename, data: btoa(bin), directory: Directory.Cache });
+        await Share.share({ title: titulo, url: w.uri, dialogTitle: this.i18n.t('Compartir reporte') });
+        return true;
+      }
+      const url = URL.createObjectURL(data);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      return true;
+    } catch {
+      return false; // cancelar la hoja de compartir también cae aquí: no es un error para la persona
+    }
+  }
+
+  // ── Notificaciones locales de respaldo ──────────────────────────────────────
+  /** id numérico estable (31 bits) a partir del uuid; rango propio para no chocar con otras locales. */
+  static idNotif(uuid: string): number {
+    let h = 7;
+    for (let i = 0; i < uuid.length; i++) h = (h * 31 + uuid.charCodeAt(i)) | 0;
+    return 7_000_000 + (Math.abs(h) % 1_000_000);
+  }
+
+  private async guardarLocal(r: RecordatorioLocal): Promise<void> {
+    try {
+      await db.recordatorios_locales.put(r);
+    } catch {
+      /* IndexedDB roto (DU2d): el aviso del servidor sigue funcionando. */
+    }
+  }
+
+  private async agendarLocal(r: RecordatorioLocal): Promise<void> {
+    if (!Capacitor.isNativePlatform()) return;
+    const at = new Date(r.cuando).getTime();
+    if (!(at > Date.now())) return;
+    try {
+      const perm = await LocalNotifications.checkPermissions();
+      if (perm.display !== 'granted') return;
+      const notifId = MiAgenteService.idNotif(r.id);
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: notifId,
+            channelId: AVISOS_CHANNEL_ID,
+            title: this.i18n.t('Recordatorio'),
+            body: r.texto,
+            schedule: { at: new Date(at), allowWhileIdle: true },
+            extra: { tipo: 'agente_recordatorio', referencia_id: r.id, ruta: '/mi-agente' },
+          },
+        ],
+      });
+      await this.guardarLocal({ ...r, notif_id: notifId });
+    } catch {
+      /* sin permiso/plugin: solo queda el aviso del servidor */
+    }
+  }
+
+  private async cancelarLocal(id: string, estado: RecordatorioLocal['estado']): Promise<void> {
+    try {
+      const fila = await db.recordatorios_locales.get(id);
+      if (fila?.notif_id != null && Capacitor.isNativePlatform()) {
+        await LocalNotifications.cancel({ notifications: [{ id: fila.notif_id }] });
+      }
+      if (fila) await db.recordatorios_locales.put({ ...fila, estado, notif_id: null });
+    } catch {
+      /* best-effort */
+    }
+  }
+
+  /**
+   * Al sincronizar el panel: agenda lo pendiente que falte y CANCELA lo que ya no está
+   * pendiente (p. ej. se marcó «Hecho» en otro dispositivo o en el SGC web).
+   */
+  async reconciliarLocales(remotos: AgenteRecordatorio[]): Promise<void> {
+    try {
+      const vigentes = new Map(remotos.filter((r) => r.estado === 'pendiente' || r.estado === 'pospuesto').map((r) => [r.id, r]));
+      const guardados = await db.recordatorios_locales.toArray();
+      for (const g of guardados) {
+        const sigueVigente = vigentes.has(g.id);
+        // Creado en este teléfono y aún sin sincronizar: se respeta.
+        if (!sigueVigente && g.sincronizado && g.notif_id != null) await this.cancelarLocal(g.id, 'hecho');
+      }
+      for (const r of vigentes.values()) {
+        const previo = guardados.find((g) => g.id === r.id);
+        const nuevo: RecordatorioLocal = {
+          id: r.id,
+          texto: r.texto,
+          cuando: r.cuando,
+          estado: 'pendiente',
+          notif_id: previo && previo.cuando === r.cuando ? previo.notif_id : null,
+          sincronizado: true,
+        };
+        await this.guardarLocal(nuevo);
+        if (nuevo.notif_id == null) await this.agendarLocal(nuevo);
+      }
+    } catch {
+      /* best-effort */
+    }
+  }
+
+  // ── Handlers de outbox ──────────────────────────────────────────────────────
+  private registrarHandlers(): void {
+    this.sync.register('agente_recordatorio_crear', async (payload) => {
+      const base = { p_texto: payload['texto'], p_cuando: payload['cuando'], p_repetir: payload['repetir'] ?? null };
+      let { error } = await this.supabase.client.rpc('agente_recordatorio_crear', { ...base, p_id: payload['id'] });
+      // Contrato sin `p_id` (versión previa): reintenta sin id (el servidor genera el suyo).
+      if (error && esContratoAusente(error)) ({ error } = await this.supabase.client.rpc('agente_recordatorio_crear', base));
+      if (error) throwSyncError(error);
+      const id = String(payload['id']);
+      const fila = await db.recordatorios_locales.get(id).catch(() => undefined);
+      if (fila) await db.recordatorios_locales.put({ ...fila, sincronizado: true }).catch(() => undefined);
+    });
+    this.sync.register('agente_recordatorio_hecho', async (payload) => {
+      const { error } = await this.supabase.client.rpc('agente_recordatorio_hecho', { p_id: payload['id'] });
+      if (error) throwSyncError(error);
+    });
+    this.sync.register('agente_recordatorio_posponer', async (payload) => {
+      const { error } = await this.supabase.client.rpc('agente_recordatorio_posponer', { p_id: payload['id'], p_cuando: payload['cuando'] });
+      if (error) throwSyncError(error);
+    });
+    this.sync.register('agente_entrega_manual', async (payload, photoPaths) => {
+      const { error } = await this.supabase.client.rpc('agente_entrega_manual', {
+        p_entrega_id: payload['entrega_id'],
+        p_evidencia_path: photoPaths['evidencia'] ?? null,
+      });
+      if (error) throwSyncError(error);
+    });
+    this.sync.register('agente_solicitud_responder', async (payload) => {
+      const { error } = await this.supabase.client.rpc('agente_solicitud_responder', { p_id: payload['id'], p_respuesta: payload['respuesta'] });
+      if (error) throwSyncError(error);
+    });
+    this.sync.register('agente_frase', async (payload) => {
+      const r = await this.compa.enviar(String(payload['texto'] ?? ''), null);
+      // Compa devuelve una respuesta sintética amable ante fallo; no hay forma de distinguirlo aquí
+      // sin romper el contrato, así que se da por enviada (la respuesta queda en Compa/«Mi agente»).
+      void r;
+    });
+  }
+}

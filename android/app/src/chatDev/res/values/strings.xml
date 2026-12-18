@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- EK3 — CSD Chat + entorno dev (combinación chatDev: gana sobre chat y dev). -->
+<resources>
+    <string name="app_name">CSD Chat DEV</string>
+    <string name="title_activity_main">CSD Chat DEV</string>
+    <string name="package_name">com.constructorasd.csdchat.dev</string>
+    <string name="custom_url_scheme">com.constructorasd.csdchat.dev</string>
+</resources>

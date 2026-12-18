@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- EK3 — producto "CSD Chat": nombre/ids propios. La dimensión `producto` es la de
+     MAYOR prioridad de source set (chat > dev > main), así que esto pisa el
+     strings.xml de src/dev y de main. El sufijo .dev lo reafirma src/chatDev. -->
+<resources>
+    <string name="app_name">CSD Chat</string>
+    <string name="title_activity_main">CSD Chat</string>
+    <string name="package_name">com.constructorasd.csdchat</string>
+    <string name="custom_url_scheme">com.constructorasd.csdchat</string>
+</resources>

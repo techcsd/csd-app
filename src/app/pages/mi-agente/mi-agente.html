@@ -1,0 +1,276 @@
+<div class="screen agt">
+  <header class="agt__header">
+    <button type="button" class="agt__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <div class="agt__titles">
+      <h1 class="agt__title"><app-icon name="compass" [size]="24" /> {{ 'Mi agente' | t }}</h1>
+      @if (panel(); as p) {
+        <span class="agt__estado" [class.agt__estado--pausa]="p.ajustes.pausado">
+          {{ (p.ajustes.pausado ? 'Pausado' : 'Activo') | t }}
+        </span>
+      }
+    </div>
+    <button type="button" class="agt__ico" (click)="abrirChatAgente()" [attr.aria-label]="'Chat con mi agente' | t"><app-icon name="chat" /></button>
+    @if (!enChat) {
+      <button type="button" class="agt__ico" (click)="irCalendario()" [attr.aria-label]="'Calendario' | t"><app-icon name="calendar" /></button>
+    }
+  </header>
+
+  @if (panel()?.es_jefe) {
+    <div class="agt__tabs" role="tablist">
+      <button type="button" role="tab" [class.agt__tab--on]="pestana() === 'agente'" (click)="setPestana('agente')">{{ 'Mi agente' | t }}</button>
+      <button type="button" role="tab" [class.agt__tab--on]="pestana() === 'equipo'" (click)="setPestana('equipo')">{{ 'Mi equipo' | t }}</button>
+    </div>
+  }
+
+  <div class="screen__body agt__body">
+    @if (loading()) {
+      <app-skeleton [rows]="5" />
+    } @else if (noDisponible()) {
+      <app-empty-state
+        [icon]="iconoPreparando"
+        [title]="'Tu agente se está preparando' | t"
+        [message]="'Esta función se activa en cuanto Tecnología termine de configurarla en el servidor. Tus recordatorios ya funcionan con el chat de Compa.' | t"
+      />
+    } @else if (!panel()) {
+      <app-empty-state
+        [icon]="iconoSinRed"
+        [title]="'No pudimos cargar tu agente' | t"
+        [message]="'Revisa tu conexión e intenta de nuevo.' | t"
+        [ctaLabel]="'Reintentar' | t"
+        (action)="cargar()"
+      />
+    } @else if (pestana() === 'equipo') {
+      <!-- Mi equipo (jefes) -->
+      @if (equipo(); as e) {
+        <section class="agt__card">
+          <h2 class="agt__h">{{ 'Entregas de tu gente esta semana' | t }}</h2>
+          @for (m of e.miembros; track m.usuario_id) {
+            <div class="agt__row">
+              <span class="agt__row-main">{{ m.nombre }}</span>
+              <span class="agt__chip agt__chip--ok">✓ {{ m.entregadas }}</span>
+              <span class="agt__chip">{{ m.pendientes }} {{ 'por entregar' | t }}</span>
+              @if (m.atrasadas > 0) {
+                <span class="agt__chip agt__chip--mal">{{ m.atrasadas }} {{ 'atrasadas' | t }}</span>
+              }
+            </div>
+          } @empty {
+            <p class="agt__hint">{{ 'Nadie en tu equipo tiene entregas esta semana.' | t }}</p>
+          }
+          @if (e.preguntas_sin_respuesta > 0) {
+            <p class="agt__hint">{{ e.preguntas_sin_respuesta }} {{ 'preguntas sin respuesta.' | t }}</p>
+          }
+        </section>
+      } @else {
+        <app-skeleton [rows]="3" />
+      }
+    } @else {
+      @if (panel(); as p) {
+        @if (desdeCache() || !online()) {
+          <p class="agt__aviso">{{ 'Sin conexión: te muestro lo último que guardé.' | t }}</p>
+        }
+
+        <!-- Ahora -->
+        @if (p.ahora; as a) {
+          <section class="agt__ahora">
+            <span class="agt__ahora-etiq">{{ 'Ahora' | t }}</span>
+            <strong class="agt__ahora-tit">{{ a.titulo }}</strong>
+            @if (a.detalle) { <span class="agt__ahora-det">{{ a.detalle }}</span> }
+            @if (a.recordatorio_id) {
+              <div class="agt__acciones">
+                <button type="button" class="btn-cta" (click)="ahoraHecha()">{{ 'Hacerla ahora' | t }}</button>
+                <button type="button" class="btn-ghost" (click)="ahoraEnUnaHora()">{{ 'En 1 hora' | t }}</button>
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Recuérdame… / Pregúntale a… -->
+        <section class="agt__barra">
+          <input
+            class="field agt__input"
+            type="text"
+            [ngModel]="frase()"
+            (ngModelChange)="frase.set($event)"
+            (keydown.enter)="enviarFrase()"
+            [placeholder]="'Recuérdame… / Pregúntale a…' | t"
+            [disabled]="transcribiendo()"
+          />
+          <app-voice-recorder class="agt__mic" (recorded)="onVoz($event)" />
+          <button type="button" class="agt__enviar" [disabled]="!frase().trim() || enviando()" (click)="enviarFrase()" [attr.aria-label]="'Enviar' | t">➤</button>
+        </section>
+        @if (transcribiendo()) { <p class="agt__hint">{{ 'Escuchando tu audio…' | t }}</p> }
+        @if (respuestaAgente(); as r) {
+          <section class="agt__respuesta">
+            <app-markdown-view [source]="r" />
+            <button type="button" class="agt__link" (click)="respuestaAgente.set(null)">{{ 'Cerrar' | t }}</button>
+          </section>
+        }
+
+        <!-- Contadores -->
+        <div class="agt__contadores">
+          @for (c of contadores(); track c.t) {
+            <div class="agt__cont"><b>{{ c.n }}</b><span>{{ c.t | t }}</span></div>
+          }
+        </div>
+
+        <!-- Hoy -->
+        <section class="agt__card">
+          <h2 class="agt__h">{{ 'Hoy' | t }}</h2>
+          @for (h of p.hoy; track h.id) {
+            <button type="button" class="agt__row agt__row--btn" (click)="irRuta(h.ruta)">
+              <span class="agt__capa" [class]="'agt__capa agt__capa--' + h.capa"></span>
+              <span class="agt__row-main">{{ h.titulo }}</span>
+              @if (h.inicio) { <span class="agt__row-meta">{{ fmt(h.inicio) }}</span> }
+            </button>
+          } @empty {
+            <p class="agt__hint">{{ 'Nada agendado para hoy.' | t }}</p>
+          }
+        </section>
+
+        <!-- Para tu OK -->
+        @if (p.para_ok.length) {
+          <section class="agt__card">
+            <h2 class="agt__h">{{ 'Para tu OK' | t }}</h2>
+            @for (b of p.para_ok; track b.id) {
+              <button type="button" class="agt__row agt__row--btn" (click)="irRuta(b.ruta)">
+                <span class="agt__row-main">{{ b.titulo }}</span>
+                <span class="agt__row-meta">{{ 'Revisar' | t }} ›</span>
+              </button>
+            }
+          </section>
+        }
+
+        <!-- Lo que te toca entregar -->
+        <section class="agt__card">
+          <h2 class="agt__h">{{ 'Lo que te toca entregar' | t }}</h2>
+          @for (e of p.entregables; track e.id) {
+            <div class="agt__row agt__row--col">
+              <div class="agt__row-top">
+                <span class="agt__row-main">{{ e.nombre }}</span>
+                <span class="agt__chip" [class.agt__chip--ok]="e.estado === 'entregado'" [class.agt__chip--mal]="e.estado === 'atrasado'">
+                  {{ (e.estado === 'entregado' ? 'Entregado' : e.estado === 'atrasado' ? 'Atrasado' : e.estado === 'exento' ? 'Exento' : 'Pendiente') | t }}
+                </span>
+              </div>
+              @if (e.limite && e.estado !== 'entregado') {
+                <span class="agt__row-meta">{{ 'Límite' | t }}: {{ fmt(e.limite) }}</span>
+              }
+              @if (e.manual && (e.estado === 'pendiente' || e.estado === 'atrasado')) {
+                <div class="agt__acciones">
+                  <button type="button" class="btn-cta" (click)="entregueSinArchivo(e.id)">{{ 'Ya lo entregué' | t }}</button>
+                  <label class="btn-ghost agt__file">
+                    <app-icon name="clip" [size]="16" /> {{ 'Con foto o archivo' | t }}
+                    <input type="file" accept="image/*,application/pdf" (change)="entregue(e.id, $event)" hidden />
+                  </label>
+                </div>
+              }
+            </div>
+          } @empty {
+            <p class="agt__hint">{{ 'No tienes entregas fijas en tu rol.' | t }}</p>
+          }
+        </section>
+
+        <!-- Conversaciones entre agentes -->
+        @if (p.solicitudes.length) {
+          <section class="agt__card">
+            <h2 class="agt__h">{{ 'Conversaciones entre agentes' | t }}</h2>
+            @for (s of p.solicitudes; track s.id) {
+              <div class="agt__row agt__row--col">
+                <span class="agt__row-main">
+                  {{ s.direccion === 'entrante' ? (s.de_nombre ?? ('Alguien' | t)) + ' ' + ('te pregunta' | t) : ('Preguntaste a' | t) + ' ' + (s.para_nombre ?? '') }}
+                </span>
+                <span class="agt__cita">“{{ s.pregunta }}”</span>
+                @if (s.respuesta) { <span class="agt__row-meta">↳ {{ s.respuesta }}</span> }
+                @if (s.direccion === 'entrante' && s.estado === 'abierta') {
+                  <button type="button" class="agt__link" (click)="abrirRespuesta(s)">{{ 'Responder' | t }}</button>
+                  @if (respondiendo() === s.id) {
+                    <div class="agt__barra">
+                      <input class="field agt__input" type="text" [ngModel]="textoRespuesta()" (ngModelChange)="textoRespuesta.set($event)" [placeholder]="'Tu respuesta' | t" />
+                      <button type="button" class="agt__enviar" (click)="enviarRespuesta(s)" [attr.aria-label]="'Enviar' | t">➤</button>
+                    </div>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
+
+        <!-- Recordatorios -->
+        <section class="agt__card">
+          <h2 class="agt__h">{{ 'Recordatorios' | t }}</h2>
+          @for (r of recordatoriosActivos(); track r.id) {
+            <div class="agt__row agt__row--col">
+              <div class="agt__row-top">
+                <span class="agt__row-main">{{ r.texto }}</span>
+                <span class="agt__row-meta">{{ fmt(r.cuando) }}</span>
+              </div>
+              <div class="agt__acciones agt__acciones--sm">
+                <button type="button" class="agt__mini agt__mini--ok" (click)="hecho(r)">✓ {{ 'Hecho' | t }}</button>
+                <button type="button" class="agt__mini" (click)="posponer(r, 60)">{{ 'En 1 hora' | t }}</button>
+                <button type="button" class="agt__mini" (click)="posponer(r, 1440)">{{ 'Mañana' | t }}</button>
+              </div>
+            </div>
+          } @empty {
+            <p class="agt__hint">{{ 'Escribe o di “Recuérdame…” arriba y queda aquí.' | t }}</p>
+          }
+        </section>
+
+        <!-- Reportes -->
+        <section class="agt__card">
+          <h2 class="agt__h">{{ 'Reportes' | t }}</h2>
+          @for (i of p.informes; track i.id) {
+            <button type="button" class="agt__row agt__row--btn" (click)="abrirInforme(i)">
+              <span class="agt__row-main">{{ tituloInforme(i) }}</span>
+              @if (i.enviado_at) { <span class="agt__row-meta">{{ fmt(i.enviado_at) }}</span> }
+            </button>
+          } @empty {
+            <p class="agt__hint">{{ 'Tus reportes aparecerán aquí cuando se generen.' | t }}</p>
+          }
+        </section>
+
+        <!-- Ajustes -->
+        <section class="agt__card">
+          <button type="button" class="agt__h agt__h--btn" (click)="ajustesAbiertos.set(!ajustesAbiertos())">
+            {{ 'Ajustes del agente' | t }} <span>{{ ajustesAbiertos() ? '▴' : '▾' }}</span>
+          </button>
+          @if (ajustesAbiertos()) {
+            <app-toggle-switch [checked]="p.ajustes.pausado" [label]="'Pausar mi agente' | t" [hint]="'No te escribirá hasta que lo reactives.' | t" (checkedChange)="guardar({ pausado: $event })" />
+            <app-toggle-switch [checked]="p.ajustes.canales.push" [label]="'Avisos en el teléfono' | t" (checkedChange)="guardar({ canales: { push: $event, correo: p.ajustes.canales.correo } })" />
+            <app-toggle-switch [checked]="p.ajustes.canales.correo" [label]="'Reportes por correo' | t" (checkedChange)="guardar({ canales: { push: p.ajustes.canales.push, correo: $event } })" />
+            <app-toggle-switch [checked]="p.ajustes.silencio_domingo" [label]="'Silencio los domingos' | t" (checkedChange)="guardar({ silencio_domingo: $event })" />
+            <div class="agt__fila">
+              <label>{{ 'Silencio desde' | t }}
+                <input class="field" type="time" [ngModel]="p.ajustes.silencio_desde" (ngModelChange)="guardar({ silencio_desde: $event })" />
+              </label>
+              <label>{{ 'hasta' | t }}
+                <input class="field" type="time" [ngModel]="p.ajustes.silencio_hasta" (ngModelChange)="guardar({ silencio_hasta: $event })" />
+              </label>
+            </div>
+            <div class="agt__fila">
+              <label>{{ 'Avisos de mensajes en' | t }}
+                <select class="field" [ngModel]="p.ajustes.avisos_mensajes_en" (ngModelChange)="guardar({ avisos_mensajes_en: $event })">
+                  <option value="chat">CSD Chat</option>
+                  <option value="app">CSD App</option>
+                  <option value="ambas">{{ 'Ambas' | t }}</option>
+                </select>
+              </label>
+            </div>
+          }
+        </section>
+      }
+    }
+  </div>
+
+  @if (informeAbierto(); as i) {
+    <!-- Vista de lectura del reporte -->
+    <div class="agt__lectura" role="dialog" aria-modal="true">
+      <header class="agt__lectura-head">
+        <button type="button" class="agt__back" (click)="cerrarInforme()" [attr.aria-label]="'Cerrar' | t">✕</button>
+        <h2 class="agt__title">{{ tituloInforme(i) }}</h2>
+        @if (i.pdf_path) {
+          <button type="button" class="agt__ico" (click)="compartirPdf(i)" [attr.aria-label]="'Compartir PDF' | t"><app-icon name="share" /></button>
+        }
+      </header>
+      <div class="agt__lectura-body"><app-markdown-view [source]="i.contenido_md" /></div>
+    </div>
+  }
+</div>

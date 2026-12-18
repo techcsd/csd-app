@@ -1,0 +1,20 @@
+<div class="screen cp">
+  <header class="cp__header"><h1 class="cp__title">🧑 {{ 'Personas' | t }}</h1></header>
+  <div class="screen__body cp__body">
+    <input class="field" type="search" [ngModel]="busqueda()" (ngModelChange)="buscar($event)" [placeholder]="'Buscar persona…' | t" autocomplete="off" />
+    @if (buscando()) { <p class="cp__hint">{{ 'Buscando…' | t }}</p> }
+    @for (u of resultados(); track u.id) {
+      <button type="button" class="cp__row" (click)="abrir(u)">
+        <span class="cp__avatar">{{ u.nombre.charAt(0) }}</span>
+        <span class="cp__name">{{ u.nombre }}</span>
+        <span class="cp__go">💬</span>
+      </button>
+    } @empty {
+      @if (buscado() && !buscando()) {
+        <app-empty-state icon="🔎" [title]="'Sin resultados' | t" [message]="'Prueba con otro nombre.' | t" />
+      } @else if (!buscando()) {
+        <p class="cp__hint">{{ 'Escribe al menos 2 letras para buscar a alguien de la empresa.' | t }}</p>
+      }
+    }
+  </div>
+</div>

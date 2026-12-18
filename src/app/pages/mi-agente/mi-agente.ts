@@ -1,0 +1,255 @@
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Location } from '@angular/common';
+import { Router } from '@angular/router';
+import { Icon } from '../../shared/ui/icon/icon';
+import { Skeleton } from '../../shared/ui/skeleton/skeleton';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { ToggleSwitch } from '../../shared/ui/toggle-switch/toggle-switch';
+import { VoiceRecorder } from '../../shared/ui/voice-recorder/voice-recorder';
+import { MarkdownView } from '../../shared/ui/markdown-view/markdown-view';
+import { MiAgenteService } from '../../core/services/mi-agente.service';
+import { CompaService } from '../../core/services/compa.service';
+import { NetworkService } from '../../core/services/network.service';
+import { ToastService } from '../../core/services/toast.service';
+import { I18nService } from '../../core/i18n/i18n.service';
+import { TranslatePipe } from '../../core/i18n/translate.pipe';
+import { formatFechaHumana } from '../../core/util/fecha';
+import { esChat } from '../../core/producto';
+import { AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo } from '../../core/models/mi-agente.model';
+
+type Pestana = 'agente' | 'equipo';
+
+/**
+ * EK1/EK4 — «Mi agente»: lo que mi agente personal tiene para mí hoy. Una sola llamada
+ * (`agente_mi_panel`) pinta todo; las escrituras van por outbox (funcionan sin señal).
+ * Contrato aún sin desplegar en el servidor → pantalla «Mi agente se está preparando»
+ * (nunca un falso «no tienes nada»).
+ */
+@Component({
+  selector: 'app-mi-agente',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, Icon, Skeleton, EmptyState, ToggleSwitch, VoiceRecorder, MarkdownView, TranslatePipe],
+  templateUrl: './mi-agente.html',
+  styleUrl: './mi-agente.scss',
+})
+export class MiAgentePage implements OnInit {
+  private svc = inject(MiAgenteService);
+  private compa = inject(CompaService);
+  private red = inject(NetworkService);
+  private toast = inject(ToastService);
+  private router = inject(Router);
+  private location = inject(Location);
+  private i18n = inject(I18nService);
+
+  fmt = formatFechaHumana;
+  readonly enChat = esChat();
+
+  // Emojis del EmptyState (componente compartido): viven en TS, no en la plantilla (guard AW12).
+  readonly iconoPreparando = '🛠️';
+  readonly iconoSinRed = '📡';
+
+  loading = signal(true);
+  panel = signal<AgentePanel | null>(null);
+  noDisponible = signal(false);
+  fallo = signal(false);
+  desdeCache = signal(false);
+  pestana = signal<Pestana>('agente');
+  equipo = signal<MiEquipo | null>(null);
+
+  frase = signal('');
+  enviando = signal(false);
+  transcribiendo = signal(false);
+  respuestaAgente = signal<string | null>(null);
+  informeAbierto = signal<AgenteInforme | null>(null);
+  respondiendo = signal<string | null>(null);
+  textoRespuesta = signal('');
+  ajustesAbiertos = signal(false);
+
+  online = this.red.online;
+
+  atrasadas = computed(() => this.panel()?.entregables.filter((e) => e.estado === 'atrasado').length ?? 0);
+  porEntregar = computed(() => this.panel()?.entregables.filter((e) => e.estado === 'pendiente' || e.estado === 'atrasado') ?? []);
+  recordatoriosActivos = computed(() => this.panel()?.recordatorios.filter((r) => r.estado === 'pendiente' || r.estado === 'pospuesto') ?? []);
+  contadores = computed(() => {
+    const p = this.panel();
+    if (!p) return [];
+    return [
+      { n: this.recordatoriosActivos().length, t: 'Recordatorios' },
+      { n: this.porEntregar().length, t: 'Por entregar' },
+      { n: p.para_ok.length, t: 'Para tu OK' },
+      { n: p.solicitudes.filter((s) => s.estado === 'abierta').length, t: 'Preguntas' },
+    ];
+  });
+
+  ngOnInit(): void {
+    void this.cargar();
+  }
+
+  async cargar(): Promise<void> {
+    this.loading.set(true);
+    const r = await this.svc.panel();
+    this.noDisponible.set(r.noDisponible);
+    this.fallo.set(r.failed);
+    this.desdeCache.set(r.fromCache);
+    this.panel.set(r.panel);
+    this.loading.set(false);
+    if (r.panel?.es_jefe) void this.svc.equipo().then((e) => this.equipo.set(e));
+  }
+
+  setPestana(p: Pestana): void {
+    this.pestana.set(p);
+  }
+
+  back(): void {
+    this.location.back();
+  }
+
+  // ── Barra «Recuérdame… / Pregúntale a…» ────────────────────────────────────────
+  async enviarFrase(): Promise<void> {
+    const t = this.frase().trim();
+    if (!t || this.enviando()) return;
+    this.enviando.set(true);
+    try {
+      const r = await this.svc.frase(t);
+      this.frase.set('');
+      if (r.tipo === 'recordatorio') {
+        this.toast.success(this.i18n.t('Listo, te lo recuerdo.'));
+        this.panel.update((p) => (p ? { ...p, recordatorios: [r.recordatorio, ...p.recordatorios] } : p));
+      } else if (r.tipo === 'compa') {
+        this.respuestaAgente.set(r.respuesta);
+        void this.cargar();
+      } else {
+        this.toast.success(this.i18n.t('Guardado. Lo enviaré cuando vuelva la señal.'));
+      }
+    } catch {
+      this.toast.error(this.i18n.t('No pude guardar eso. Intenta de nuevo.'));
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  async onVoz(blob: Blob | null): Promise<void> {
+    if (!blob) return;
+    this.transcribiendo.set(true);
+    try {
+      const r = await this.compa.transcribir(blob);
+      if (r.ok) this.frase.set(r.texto);
+      else this.toast.error(this.i18n.t('No pude entender el audio. Escríbelo o intenta de nuevo.'));
+    } finally {
+      this.transcribiendo.set(false);
+    }
+  }
+
+  // ── Recordatorios ─────────────────────────────────────────────────────────────────
+  async hecho(r: AgenteRecordatorio): Promise<void> {
+    await this.svc.marcarHecho(r.id);
+    this.panel.update((p) => (p ? { ...p, recordatorios: p.recordatorios.map((x) => (x.id === r.id ? { ...x, estado: 'hecho' } : x)) } : p));
+  }
+
+  async posponer(r: AgenteRecordatorio, minutos: number): Promise<void> {
+    await this.svc.posponer(r.id, minutos, r.texto);
+    const cuando = new Date(Date.now() + minutos * 60_000).toISOString();
+    this.panel.update((p) => (p ? { ...p, recordatorios: p.recordatorios.map((x) => (x.id === r.id ? { ...x, cuando, estado: 'pospuesto' } : x)) } : p));
+  }
+
+  async ahoraHecha(): Promise<void> {
+    const a = this.panel()?.ahora;
+    if (a?.recordatorio_id) {
+      const r = this.panel()?.recordatorios.find((x) => x.id === a.recordatorio_id);
+      if (r) await this.hecho(r);
+    }
+  }
+
+  async ahoraEnUnaHora(): Promise<void> {
+    const a = this.panel()?.ahora;
+    if (a?.recordatorio_id) {
+      const r = this.panel()?.recordatorios.find((x) => x.id === a.recordatorio_id);
+      if (r) await this.posponer(r, 60);
+    }
+  }
+
+  // ── Entregables ──────────────────────────────────────────────────────────────────
+  async entregue(id: string, ev: Event): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    await this.svc.entregaManual(id, file);
+    input.value = '';
+    this.panel.update((p) =>
+      p ? { ...p, entregables: p.entregables.map((e) => (e.id === id ? { ...e, estado: 'entregado', entregado_at: new Date().toISOString() } : e)) } : p,
+    );
+    this.toast.success(this.i18n.t('Anotado. Gracias.'));
+  }
+
+  async entregueSinArchivo(id: string): Promise<void> {
+    await this.svc.entregaManual(id);
+    this.panel.update((p) =>
+      p ? { ...p, entregables: p.entregables.map((e) => (e.id === id ? { ...e, estado: 'entregado', entregado_at: new Date().toISOString() } : e)) } : p,
+    );
+    this.toast.success(this.i18n.t('Anotado. Gracias.'));
+  }
+
+  // ── Conversaciones entre agentes ──────────────────────────────────────────────────
+  abrirRespuesta(s: AgenteSolicitud): void {
+    this.respondiendo.set(this.respondiendo() === s.id ? null : s.id);
+    this.textoRespuesta.set('');
+  }
+
+  async enviarRespuesta(s: AgenteSolicitud): Promise<void> {
+    const t = this.textoRespuesta().trim();
+    if (!t) return;
+    await this.svc.responderSolicitud(s.id, t);
+    this.respondiendo.set(null);
+    this.panel.update((p) => (p ? { ...p, solicitudes: p.solicitudes.map((x) => (x.id === s.id ? { ...x, estado: 'respondida', respuesta: t } : x)) } : p));
+    this.toast.success(this.i18n.t('Respuesta enviada.'));
+  }
+
+  // ── Reportes ─────────────────────────────────────────────────────────────────────
+  abrirInforme(i: AgenteInforme): void {
+    this.informeAbierto.set(i);
+  }
+
+  cerrarInforme(): void {
+    this.informeAbierto.set(null);
+  }
+
+  async compartirPdf(i: AgenteInforme): Promise<void> {
+    if (!i.pdf_path) return;
+    const ok = await this.svc.compartirInformePdf(i.pdf_path, this.tituloInforme(i));
+    if (!ok) this.toast.error(this.i18n.t('No pude abrir el PDF. Revisa tu conexión.'));
+  }
+
+  tituloInforme(i: AgenteInforme): string {
+    const base: Record<string, string> = { dia: 'Resumen del día', semana: 'Mi semana', equipo: 'Mi equipo', manana: 'Resumen de la mañana' };
+    return this.i18n.t(base[i.tipo] ?? 'Reporte');
+  }
+
+  // ── Ajustes ──────────────────────────────────────────────────────────────────────
+  async guardar(parcial: Partial<AgenteAjustes>): Promise<void> {
+    const p = this.panel();
+    if (!p) return;
+    const previo = p.ajustes;
+    this.panel.set({ ...p, ajustes: { ...previo, ...parcial } });
+    const ok = await this.svc.guardarAjustes(parcial);
+    if (!ok) {
+      this.panel.set({ ...p, ajustes: previo });
+      this.toast.error(this.i18n.t('No pude guardar el ajuste. Intenta con señal.'));
+    }
+  }
+
+  irRuta(ruta: string | null): void {
+    if (ruta) void this.router.navigateByUrl(ruta);
+  }
+
+  abrirChatAgente(): void {
+    void this.svc.conversacionMia().then((id) => {
+      if (id) void this.router.navigate(['/mensajes', id]);
+      else this.toast.error(this.i18n.t('La conversación con tu agente aún no está disponible.'));
+    });
+  }
+
+  irCalendario(): void {
+    void this.router.navigate(['/calendario']);
+  }
+}

@@ -46,7 +46,9 @@
     <!-- CL3: durante la bienvenida, su propio paso maneja la aceptación de políticas
          (mismo registro). Fuera de ella, este gate sigue siendo el de respaldo. -->
     <app-aceptacion-politicas />
-    <app-tienda-aviso />
+    @if (!chat) {
+      <app-tienda-aviso />
+    }
   }
 
 @if (idiomaOnboarding.mostrar() && !enAuth() && !version.debeActualizar() && !bienvenida.mostrar()) {
@@ -62,7 +64,7 @@
   <app-bienvenida />
 }
 
-@if (!enAuth() && !version.debeActualizar() && !version.debeActualizarPwa()) {
+@if (!enAuth() && !version.debeActualizar() && !version.debeActualizarPwa() && !chat) {
   <!-- CO2 — Novedades a pantalla completa: el propio servicio decide CUÁNDO mostrarse
        (espera a que la bienvenida termine y a que no haya un formulario activo). -->
   <app-novedades />
@@ -149,9 +151,13 @@
     <app-notif-health-band />
     <!-- DG6 — Compa flotante: burbuja accesible desde cualquier pantalla (apaga la
          pantalla de auth/PIN; su propia preferencia decide si se renderiza). -->
-    <app-compa-flotante />
+    @if (!chat) {
+      <app-compa-flotante />
+    }
     <!-- DS-51 — asistente para encender el GPS (lo abre TrackingService.exigirGps). -->
-    <app-gps-asistente />
+    @if (!chat) {
+      <app-gps-asistente />
+    }
   }
   <router-outlet />
   }

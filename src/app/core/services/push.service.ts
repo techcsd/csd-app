@@ -1,3 +1,5 @@
+import { esChat, productoPush } from '../producto';
+import { CHAT_PUSH_CONFIGURADO } from '../../../environments/canal.generated';
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
@@ -59,6 +61,10 @@ export class PushService {
     // build". Para habilitar push en dev: bundlea android/app/src/dev/google-services.json
     // y relaja este guard.
     if (environment.entorno === 'dev') return;
+
+    // EK3 — CSD Chat sin cliente Firebase propio (google-services.json sin com.constructorasd.csdchat):
+    // register() lanzaría la excepción nativa de DJ1 y tumbaría la app. Sin push; Ajustes lo dice.
+    if (esChat() && !CHAT_PUSH_CONFIGURADO) return;
 
     // DJ1 — incidente real (04-nov-2026): un build de PROD se empaquetó sin
     // `android/app/google-services.json` (archivo gitignored, se perdió al construir
@@ -226,6 +232,9 @@ export class PushService {
         p_token: this.token,
         p_plataforma: platform,
       });
+      // EK3c — a qué app pertenece este token (csd_app | csd_chat). Contrato aditivo: si el servidor
+      // aún no tiene la RPC, se ignora (el token ya quedó registrado arriba).
+      void this.supabase.client.rpc('push_registrar_producto', { p_token: this.token, p_producto: productoPush() }).then(() => undefined, () => undefined);
     } catch {
       /* sin sesión aún / offline: se reintenta en el próximo syncToken(). */
     }

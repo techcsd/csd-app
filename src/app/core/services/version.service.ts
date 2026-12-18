@@ -1,3 +1,4 @@
+import { esChat } from '../producto';
 import { inject, Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { SupabaseService } from './supabase.service';
@@ -15,7 +16,7 @@ export interface VersionPublicada {
   version_minima_code?: number | null;
 }
 
-export type Plataforma = 'web' | 'movil';
+export type Plataforma = 'web' | 'movil' | 'movil_chat';
 
 /** Cambio etiquetado (estilo "Keep a Changelog"). AJ1: `m` = módulo (opcional)
  *  para agrupar los bullets por módulo en la pantalla de actualización. */
@@ -104,7 +105,7 @@ export class VersionService {
     if (!environment.production) return;
     try {
       await this.supabase.client.rpc('registrar_version', {
-        p_plataforma: 'movil',
+        p_plataforma: esChat() ? 'movil_chat' : 'movil',
         p_version: this.local,
       });
     } catch {
@@ -118,8 +119,9 @@ export class VersionService {
    * (cero regresión). Sin esto, la PWA de iPhone leía siempre la mínima de
    * Android — nunca iba a poder tener su propio piso/arreglo del updater.
    */
-  private plataformaRpc(): 'movil' | 'ios-pwa' {
-    if (this.esNativo) return 'movil';
+  private plataformaRpc(): 'movil' | 'movil_chat' | 'ios-pwa' {
+    // EK3 — CSD Chat (APK aparte) tiene su propio historial/APK: plataforma 'movil_chat'.
+    if (this.esNativo) return esChat() ? 'movil_chat' : 'movil';
     const ua = navigator.userAgent || '';
     const iOS =
       /iPad|iPhone|iPod/.test(ua) ||
@@ -175,7 +177,11 @@ export class VersionService {
   }
 
   get apkUrl(): string | null {
-    return this.info()?.apk_url ?? null;
+    const u = this.info()?.apk_url ?? null;
+    // EK3 — si el servidor aún no tiene fila `movil_chat`, version_publicada cae a 'movil' y traería el APK
+    // de CSD App: jamás se le ofrece ese APK a CSD Chat.
+    if (esChat() && u && !/csd-chat/i.test(u)) return null;
+    return u;
   }
 
   get notas(): string | null {
@@ -195,7 +201,7 @@ export class VersionService {
       const { data, error } = await this.supabase.client
         .from('app_versiones')
         .select('cambios')
-        .eq('plataforma', 'movil')
+        .eq('plataforma', esChat() ? 'movil_chat' : 'movil')
         .eq('version', pub)
         .maybeSingle();
       if (error || !data) return [];
