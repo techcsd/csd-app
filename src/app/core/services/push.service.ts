@@ -234,7 +234,7 @@ export class PushService {
       });
       // EK3c — a qué app pertenece este token (csd_app | csd_chat). Contrato aditivo: si el servidor
       // aún no tiene la RPC, se ignora (el token ya quedó registrado arriba).
-      void this.supabase.client.rpc('push_registrar_producto', { p_token: this.token, p_producto: productoPush() }).then(() => undefined, () => undefined);
+      void this.supabase.client.rpc('push_registrar_producto', { p_tipo: 'token', p_clave: this.token, p_producto: productoPush() }).then(() => undefined, () => undefined);
     } catch {
       /* sin sesión aún / offline: se reintenta en el próximo syncToken(). */
     }

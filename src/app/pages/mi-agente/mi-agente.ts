@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
+import { CalendarioService } from '../../core/services/calendario.service';
 import { Icon } from '../../shared/ui/icon/icon';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
@@ -36,6 +37,7 @@ type Pestana = 'agente' | 'equipo';
 })
 export class MiAgentePage implements OnInit {
   private svc = inject(MiAgenteService);
+  private calendario = inject(CalendarioService);
   private compa = inject(CompaService);
   private red = inject(NetworkService);
   private toast = inject(ToastService);
@@ -57,6 +59,8 @@ export class MiAgentePage implements OnInit {
   desdeCache = signal(false);
   pestana = signal<Pestana>('agente');
   equipo = signal<MiEquipo | null>(null);
+  /** Jefe = `agente_mi_equipo()` devuelve gente (el panel no trae ese dato). */
+  esJefe = computed(() => (this.equipo()?.miembros.length ?? 0) > 0);
 
   frase = signal('');
   enviando = signal(false);
@@ -95,7 +99,20 @@ export class MiAgentePage implements OnInit {
     this.desdeCache.set(r.fromCache);
     this.panel.set(r.panel);
     this.loading.set(false);
-    if (r.panel?.es_jefe) void this.svc.equipo().then((e) => this.equipo.set(e));
+    if (r.panel) {
+      void this.svc.equipo().then((e) => this.equipo.set(e));
+      void this.cargarHoy();
+    }
+  }
+
+  /** «Hoy» = lo que queda del día en el calendario (Google + SGC + Mi agente). */
+  private async cargarHoy(): Promise<void> {
+    const desde = new Date();
+    const hasta = new Date();
+    hasta.setHours(23, 59, 59, 999);
+    const r = await this.calendario.eventos(desde, hasta);
+    const hoy = r.eventos.map((e) => ({ id: e.id, titulo: e.titulo, inicio: e.inicio, capa: e.capa, ruta: e.ruta }));
+    this.panel.update((p) => (p ? { ...p, hoy } : p));
   }
 
   setPestana(p: Pestana): void {
@@ -208,6 +225,12 @@ export class MiAgentePage implements OnInit {
   // ── Reportes ─────────────────────────────────────────────────────────────────────
   abrirInforme(i: AgenteInforme): void {
     this.informeAbierto.set(i);
+    // El panel no trae el texto: se lee la fila aparte.
+    if (!i.contenido_md) {
+      void this.svc.contenidoInforme(i.id).then((md) => {
+        if (md != null && this.informeAbierto()?.id === i.id) this.informeAbierto.set({ ...i, contenido_md: md });
+      });
+    }
   }
 
   cerrarInforme(): void {

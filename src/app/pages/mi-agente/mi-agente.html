@@ -15,7 +15,7 @@
     }
   </header>
 
-  @if (panel()?.es_jefe) {
+  @if (esJefe()) {
     <div class="agt__tabs" role="tablist">
       <button type="button" role="tab" [class.agt__tab--on]="pestana() === 'agente'" (click)="setPestana('agente')">{{ 'Mi agente' | t }}</button>
       <button type="button" role="tab" [class.agt__tab--on]="pestana() === 'equipo'" (click)="setPestana('equipo')">{{ 'Mi equipo' | t }}</button>
