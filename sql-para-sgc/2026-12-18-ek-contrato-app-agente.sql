@@ -1,3 +1,4 @@
+-- OBSOLETO (19-dic-2026): el padre aplicó su propio contrato 174 (firmas distintas: recordatorio_crear sin p_id, posponer p_minutos, entrega_marcar_manual, push_registrar_producto(p_tipo,p_clave,p_producto)). La app ya se alineó; NO aplicar este archivo.
 -- EK (PROMPT-175) — contrato que la APP consume de los agentes personales + calendario + push por producto.
 -- PROPUESTA para el PADRE (SGC): la app NO aplica DDL (regla 18/19). Las tablas son las de PROMPT-174 F1/F5
 -- (`agente_recordatorios`, `agente_entregas`, `agente_solicitudes`, `agente_personal`, `calendario_*`,

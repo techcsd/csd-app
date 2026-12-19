@@ -36,6 +36,16 @@ type Obj = Record<string, unknown>;
 const o = (v: unknown): Obj => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Obj) : {});
 const s = (v: unknown): string | null => (v == null || v === '' ? null : String(v));
 
+/** `ref_tabla`/`ref_id` de `calendario_mis_eventos` → pantalla de la app (null = sin detalle propio). */
+export function rutaDeReferencia(tabla: string | null, id: string | null): string | null {
+  if (!tabla || !id) return null;
+  if (tabla === 'reuniones') return `/reuniones/${id}`;
+  if (tabla === 'tareas') return '/tareas';
+  if (tabla === 'vehiculos') return `/transporte/vehiculo/${id}`;
+  if (tabla === 'agente_recordatorios' || tabla === 'agente_entregas') return '/mi-agente';
+  return null;
+}
+
 export function normalizarEvento(raw: unknown): EventoCalendario {
   const e = o(raw);
   const capa = ['google', 'sgc', 'agente'].includes(String(e['capa'])) ? (String(e['capa']) as CapaCalendario) : 'sgc';
@@ -46,10 +56,10 @@ export function normalizarEvento(raw: unknown): EventoCalendario {
     titulo: privado ? 'Ocupado' : String(e['titulo'] ?? e['titulo_evento'] ?? ''),
     inicio: String(e['inicio'] ?? ''),
     fin: s(e['fin']),
-    todo_dia: e['todo_dia'] === true,
+    todo_dia: e['todo_el_dia'] === true || e['todo_dia'] === true,
     lugar: privado ? null : s(e['lugar']),
-    meet_url: privado ? null : s(e['meet_url'] ?? e['enlace_meet']),
-    ruta: s(e['ruta']),
+    meet_url: privado ? null : s(e['meet_url'] ?? e['enlace_meet'] ?? e['enlace']),
+    ruta: s(e['ruta']) ?? rutaDeReferencia(s(e['ref_tabla']), s(e['ref_id'])),
     privado,
     asistentes: Array.isArray(e['asistentes']) ? (e['asistentes'] as unknown[]).length : Number(e['asistentes'] ?? 0),
     organizador: privado ? null : s(e['organizador']),

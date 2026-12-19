@@ -9,6 +9,7 @@ import { LogoRevealService } from '../../../core/services/logo-reveal.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { formatCedula, soloDigitosCedula } from '../../../core/util/cedula';
 import { PoliticasService, DocLegal } from '../../../core/services/politicas.service';
+import { esChat } from '../../../core/producto';
 import { environment } from '../../../../environments/environment';
 
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -36,6 +37,8 @@ export class LoginPage {
   private politicas = inject(PoliticasService);
   private logoReveal = inject(LogoRevealService);
 
+  /** CSD Chat (app aparte) usa su propio nombre en la pantalla de acceso. */
+  nombreApp = esChat() ? 'CSD Chat' : 'CSD App';
   modo = signal<Modo>('correo');
 
   // Correo + contraseña

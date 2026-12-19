@@ -154,19 +154,21 @@ export function normalizarEntrega(o: Obj): AgenteEntrega {
     id: str(o['id']),
     nombre: str(o['nombre']),
     estado: (str(o['estado'], 'pendiente') as EntregaEstado),
-    limite: strN(o['limite'] ?? o['limite_at']),
+    limite: strN(o['limite'] ?? o['limite_at'] ?? o['vence_at']),
     entregado_at: strN(o['entregado_at']),
-    manual: o['manual'] === true || o['detector'] === 'manual',
+    manual: o['manual'] === true || o['detector'] === 'manual' || o['estado'] === 'pendiente' || o['estado'] === 'atrasado',
     frecuencia: strN(o['frecuencia']),
   };
 }
 
-export function normalizarSolicitud(o: Obj): AgenteSolicitud {
+export function normalizarSolicitud(o: Obj, miId: string | null = null): AgenteSolicitud {
+  // El servidor manda de_usuario / para_usuario (+ nombres): «entrante» = me preguntaron a mí.
+  const saliente = miId != null ? str(o['de_usuario']) === miId : o['direccion'] === 'saliente';
   return {
     id: str(o['id']),
     de_nombre: strN(o['de_nombre']),
     para_nombre: strN(o['para_nombre']),
-    direccion: o['direccion'] === 'saliente' ? 'saliente' : 'entrante',
+    direccion: saliente ? 'saliente' : 'entrante',
     pregunta: str(o['pregunta']),
     respuesta: strN(o['respuesta']),
     estado: (str(o['estado'], 'abierta') as SolicitudEstado),
@@ -185,62 +187,94 @@ export function normalizarInforme(o: Obj): AgenteInforme {
   };
 }
 
-export function normalizarAjustes(v: unknown): AgenteAjustes {
+/** Valor del servidor (auto|csd_chat|csd_app|ambas) → el de la UI (chat|app|ambas). */
+export function avisosDesdeServidor(v: unknown): AgenteAjustes['avisos_mensajes_en'] {
+  const x = str(v);
+  return x === 'csd_app' || x === 'app' ? 'app' : x === 'ambas' ? 'ambas' : 'chat';
+}
+export function avisosAServidor(v: AgenteAjustes['avisos_mensajes_en']): string {
+  return v === 'app' ? 'csd_app' : v === 'ambas' ? 'ambas' : 'csd_chat';
+}
+
+/** `agente_personal.ajustes` (jsonb anidado) + `pausado` → forma plana de la UI. */
+export function normalizarAjustes(v: unknown, pausado = false): AgenteAjustes {
   const o = obj(v);
   const can = obj(o['canales']);
-  const av = str(o['avisos_mensajes_en'], 'chat');
+  const sil = obj(o['silencio']);
+  const rec = o['recordar_evento_min'] ?? o['recordar_eventos_min'];
   return {
-    pausado: o['pausado'] === true,
-    silencio_desde: str(o['silencio_desde'], AJUSTES_DEFECTO.silencio_desde),
-    silencio_hasta: str(o['silencio_hasta'], AJUSTES_DEFECTO.silencio_hasta),
-    silencio_domingo: o['silencio_domingo'] !== false,
+    pausado,
+    silencio_desde: str(sil['desde'], AJUSTES_DEFECTO.silencio_desde),
+    silencio_hasta: str(sil['hasta'], AJUSTES_DEFECTO.silencio_hasta),
+    silencio_domingo: sil['domingo'] !== false,
     hora_reportes: strN(o['hora_reportes']),
-    avisos_mensajes_en: av === 'app' || av === 'ambas' ? av : 'chat',
+    avisos_mensajes_en: avisosDesdeServidor(o['avisos_mensajes_en']),
     canales: { push: can['push'] !== false, correo: can['correo'] === true },
-    recordar_eventos_min: typeof o['recordar_eventos_min'] === 'number' ? (o['recordar_eventos_min'] as number) : 15,
+    recordar_eventos_min: typeof rec === 'number' ? rec : 15,
   };
 }
 
-export function normalizarPanel(raw: unknown): AgentePanel {
+/** Cambio parcial de la UI → `p_ajustes` (el servidor hace merge superficial: se manda silencio/canales completos). */
+export function ajustesAServidor(parcial: Partial<AgenteAjustes>, actual: Obj): Obj {
+  const out: Obj = {};
+  if (parcial.avisos_mensajes_en) out['avisos_mensajes_en'] = avisosAServidor(parcial.avisos_mensajes_en);
+  if (parcial.silencio_desde != null || parcial.silencio_hasta != null || parcial.silencio_domingo != null) {
+    const s = obj(actual['silencio']);
+    out['silencio'] = {
+      ...s,
+      ...(parcial.silencio_desde != null ? { desde: parcial.silencio_desde } : {}),
+      ...(parcial.silencio_hasta != null ? { hasta: parcial.silencio_hasta } : {}),
+      ...(parcial.silencio_domingo != null ? { domingo: parcial.silencio_domingo } : {}),
+    };
+  }
+  if (parcial.canales) out['canales'] = { ...obj(actual['canales']), push: parcial.canales.push, correo: parcial.canales.correo };
+  if (parcial.hora_reportes !== undefined) out['hora_reportes'] = parcial.hora_reportes;
+  if (parcial.recordar_eventos_min != null) out['recordar_evento_min'] = parcial.recordar_eventos_min;
+  return out;
+}
+
+/** «Ahora» = lo más urgente: una entrega atrasada, o el recordatorio que vence en las próximas 2 h. */
+function calcularAhora(entregables: AgenteEntrega[], recordatorios: AgenteRecordatorio[]): AgenteAhora | null {
+  const atrasada = entregables.find((e) => e.estado === 'atrasado');
+  if (atrasada) return { titulo: atrasada.nombre, detalle: null, recordatorio_id: null, entrega_id: atrasada.id };
+  const limite = Date.now() + 2 * 3_600_000;
+  const r = recordatorios
+    .filter((x) => (x.estado === 'pendiente' || x.estado === 'pospuesto' || x.estado === 'enviado') && new Date(x.cuando).getTime() <= limite)
+    .sort((x, y) => x.cuando.localeCompare(y.cuando))[0];
+  return r ? { titulo: r.texto, detalle: null, recordatorio_id: r.id, entrega_id: null } : null;
+}
+
+export function normalizarPanel(raw: unknown, miId: string | null = null): AgentePanel {
   const o = obj(raw);
-  const ahoraO = obj(o['ahora']);
+  const ag = obj(o['agente']);
+  const entregables = arr(o['entregas'] ?? o['entregables']).map(normalizarEntrega);
+  const recordatorios = arr(o['recordatorios']).map(normalizarRecordatorio);
   return {
-    activo: o['activo'] !== false,
-    ahora: ahoraO['titulo']
-      ? {
-          titulo: str(ahoraO['titulo']),
-          detalle: strN(ahoraO['detalle']),
-          recordatorio_id: strN(ahoraO['recordatorio_id']),
-          entrega_id: strN(ahoraO['entrega_id']),
-        }
-      : null,
-    hoy: arr(o['hoy']).map((h) => ({
-      id: str(h['id']),
-      titulo: str(h['titulo']),
-      inicio: strN(h['inicio']),
-      capa: (['google', 'sgc', 'agente'].includes(str(h['capa'])) ? str(h['capa']) : 'sgc') as AgenteHoyItem['capa'],
-      ruta: strN(h['ruta']),
-    })),
-    para_ok: arr(o['para_ok']).map((b) => ({ id: str(b['id']), titulo: str(b['titulo']), tipo: str(b['tipo']), ruta: strN(b['ruta']) })),
-    entregables: arr(o['entregables']).map(normalizarEntrega),
-    solicitudes: arr(o['solicitudes']).map(normalizarSolicitud),
-    recordatorios: arr(o['recordatorios']).map(normalizarRecordatorio),
+    activo: ag['activo'] !== false,
+    ahora: calcularAhora(entregables, recordatorios),
+    // `hoy` (Google + SGC) lo completa la pantalla con el calendario; `para_ok` aún no tiene RPC de lista.
+    hoy: [],
+    para_ok: [],
+    entregables,
+    solicitudes: arr(o['solicitudes']).map((s) => normalizarSolicitud(s, miId)),
+    recordatorios,
     informes: arr(o['informes']).map(normalizarInforme),
-    ajustes: normalizarAjustes(o['ajustes']),
-    es_jefe: o['es_jefe'] === true,
+    ajustes: normalizarAjustes(ag['ajustes'], ag['pausado'] === true),
+    es_jefe: false,
   };
 }
 
+/** `agente_mi_equipo()` devuelve un ARREGLO (vacío si no eres jefe de nadie). */
 export function normalizarEquipo(raw: unknown): MiEquipo {
-  const o = obj(raw);
+  const lista = Array.isArray(raw) ? arr(raw) : arr(obj(raw)['miembros']);
   return {
-    miembros: arr(o['miembros']).map((m) => ({
+    miembros: lista.map((m) => ({
       usuario_id: str(m['usuario_id']),
       nombre: str(m['nombre']),
-      entregadas: Number(m['entregadas'] ?? 0),
+      entregadas: Number(m['entregadas_semana'] ?? m['entregadas'] ?? 0),
       pendientes: Number(m['pendientes'] ?? 0),
       atrasadas: Number(m['atrasadas'] ?? 0),
     })),
-    preguntas_sin_respuesta: Number(o['preguntas_sin_respuesta'] ?? 0),
+    preguntas_sin_respuesta: lista.reduce((n, m) => n + Number(m['preguntas_sin_respuesta'] ?? 0), 0),
   };
 }

@@ -49,15 +49,14 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-18';
+const RELEASED_AT = '2026-12-19';
 
-const TITULO = 'Mi agente, Calendario y CSD Chat como app aparte';
+const TITULO = 'Mi agente y Calendario ya hablan con el servidor';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Mi agente', d: 'Mi agente: tu asistente personal te dice qué te toca hoy, qué debes entregar y qué te preguntaron. Dile «Recuérdame…» por texto o por voz; el recordatorio suena aunque no tengas señal.' },
-  { t: 'nuevo', m: 'Calendario', d: 'Calendario: tu agenda de Google (solo lectura) junto con tus reuniones y tareas del SGC y tus recordatorios, también sin conexión.' },
-  { t: 'nuevo', m: 'CSD Chat', d: 'CSD Chat: los mensajes de la empresa ahora también tienen su propia app (Android y PWA), con su propio ícono. CSD App sigue teniendo Mensajes.' },
-  { t: 'mejora', m: 'Mensajes', d: 'Elige dónde quieres los avisos de mensajes: CSD Chat, CSD App o ambas. Mi agente aparece fijo arriba de tus conversaciones.' },
-  { t: 'mejora', m: 'Reportes', d: 'Los reportes de tu agente (mañana, día, semana y equipo) se leen dentro de la app y el PDF semanal se comparte con un toque.' },
+  { t: 'arreglo', m: 'Mi agente', d: 'Mi agente: tus entregas, preguntas, ajustes y recordatorios ahora se leen y se guardan bien en el servidor (antes algunas pantallas salían vacías o no guardaban).' },
+  { t: 'arreglo', m: 'Mi agente', d: 'Al posponer un recordatorio o marcar «Ya lo entregué» ahora sí se guarda, también cuando lo haces sin señal.' },
+  { t: 'arreglo', m: 'Calendario', d: 'Calendario: los eventos de todo el día, los enlaces de reunión y el estado de tu cuenta de Google ahora se muestran correctamente.' },
+  { t: 'arreglo', m: 'CSD Chat', d: 'Los avisos de mensajes ahora saben a qué app pertenece tu teléfono (CSD Chat o CSD App). La pantalla de acceso de CSD Chat ya dice «CSD Chat».' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

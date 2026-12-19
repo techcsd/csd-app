@@ -157,6 +157,8 @@ export interface RecordatorioLocal {
   /** Id numérico de la notificación local agendada (null = no agendada). */
   notif_id: number | null;
   sincronizado: boolean;
+  /** Id que le dio el servidor (agente_recordatorio_crear no acepta id de cliente). */
+  server_id?: string | null;
 }
 
 /** EK2 — evento del calendario en caché offline (lo que devolvió calendario_mis_eventos). */
