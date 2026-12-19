@@ -109,7 +109,7 @@ export class PushWebService {
         p_user_agent: navigator.userAgent,
       });
       // EK3c — la PWA de CSD Chat marca su suscripción como `csd_chat` (la de CSD App: `csd_app`).
-      if (!error) void this.supabase.client.rpc('push_registrar_producto', { p_token: json.endpoint, p_producto: productoPush() }).then(() => undefined, () => undefined);
+      if (!error) void this.supabase.client.rpc('push_registrar_producto', { p_tipo: 'web', p_clave: json.endpoint, p_producto: productoPush() }).then(() => undefined, () => undefined);
       return !error;
     } catch {
       return false;

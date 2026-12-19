@@ -34,11 +34,25 @@ export class CalendarioService {
         throw error;
       }
       const r = normalizarRespuesta(data);
+      r.cuenta = await this.estadoCuenta(r.cuenta);
       await this.guardarCache(r.eventos);
       return { ...r, noDisponible: false, fromCache: false, failed: false };
     } catch {
       const cache = await this.leerCache(desde, hasta);
       return { eventos: cache, cuenta: { estado: 'desconocido', ultimo_sync: null }, noDisponible: false, fromCache: true, failed: cache.length === 0 };
+    }
+  }
+
+  /** Estado de la cuenta de Google (`calendario_mi_estado`); si falla, deja lo que haya. */
+  private async estadoCuenta(actual: CuentaCalendario): Promise<CuentaCalendario> {
+    try {
+      const { data, error } = await this.supabase.client.rpc('calendario_mi_estado');
+      if (error || !data) return actual;
+      const o = data as { estado?: string; ultimo_sync?: string | null };
+      const ok = ['conectado', 'no_empresa', 'sin_permiso', 'error'].includes(String(o.estado));
+      return { estado: ok ? (o.estado as CuentaCalendario['estado']) : 'desconocido', ultimo_sync: o.ultimo_sync ?? null };
+    } catch {
+      return actual;
     }
   }
 

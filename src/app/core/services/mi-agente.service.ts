@@ -18,6 +18,7 @@ import {
   AgenteRecordatorio,
   MiEquipo,
   RepetirRegla,
+  ajustesAServidor,
   normalizarEquipo,
   normalizarPanel,
 } from '../models/mi-agente.model';
@@ -83,7 +84,10 @@ export class MiAgenteService {
     });
     if (ausente) return { panel: null, failed: false, noDisponible: true, fromCache: false };
     if (r.data == null) return { panel: null, failed: r.failed, noDisponible: false, fromCache: false };
-    const panel = normalizarPanel(r.data);
+    const miId = (await this.supabase.client.auth.getSession().catch(() => null))?.data.session?.user.id ?? null;
+    const bruto = r.data as { agente?: { ajustes?: Record<string, unknown> } } | null;
+    this.ajustesRaw = bruto?.agente?.ajustes ?? {};
+    const panel = normalizarPanel(r.data, miId);
     void this.reconciliarLocales(panel.recordatorios);
     this._pendientes.set(
       panel.recordatorios.filter((x) => x.estado === 'pendiente' || x.estado === 'pospuesto').length +
@@ -92,10 +96,32 @@ export class MiAgenteService {
     return { panel, failed: r.failed && !r.fromCache, noDisponible: false, fromCache: r.fromCache };
   }
 
+  /** `agente_personal.ajustes` tal cual lo tiene el servidor (el merge es superficial: hay que reenviar silencio/canales completos). */
+  private ajustesRaw: Record<string, unknown> = {};
+
+  /** El panel no trae el texto del reporte (solo `pdf_path`): se lee la fila (RLS: solo las mías). */
+  async contenidoInforme(id: string): Promise<string | null> {
+    const { data, error } = await this.supabase.client.from('agente_informes_personales').select('contenido_md').eq('id', id).maybeSingle();
+    if (error || !data) return null;
+    return String((data as { contenido_md?: string }).contenido_md ?? '');
+  }
+
   async equipo(): Promise<MiEquipo | null> {
     const { data, error } = await this.supabase.client.rpc('agente_mi_equipo');
     if (error) return null;
     return normalizarEquipo(data);
+  }
+
+  /** Como `conversacionMia`, pero recuerda el id para poder armar rutas sin señal. */
+  private async conversacionCacheada(): Promise<string | null> {
+    const clave = 'csd.agente.conversacion';
+    const id = await this.conversacionMia();
+    try {
+      if (id) localStorage.setItem(clave, id);
+      return id ?? localStorage.getItem(clave);
+    } catch {
+      return id;
+    }
   }
 
   /** id de la conversación fija «Mi agente» (la crea si no existe). null = el servidor aún no la tiene. */
@@ -140,14 +166,15 @@ export class MiAgenteService {
   async posponer(id: string, minutos: number, textoActual: string): Promise<void> {
     const cuando = new Date(Date.now() + minutos * 60_000);
     await this.cancelarLocal(id, 'pendiente');
-    const local: RecordatorioLocal = { id, texto: textoActual, cuando: cuando.toISOString(), estado: 'pendiente', notif_id: null, sincronizado: false };
+    const previo = await db.recordatorios_locales.get(id).catch(() => undefined);
+    const local: RecordatorioLocal = { id, texto: textoActual, cuando: cuando.toISOString(), estado: 'pendiente', notif_id: null, sincronizado: false, server_id: previo?.server_id ?? null };
     await this.guardarLocal(local);
     await this.agendarLocal(local);
     await this.sync.enqueue({
       id: `agente-rec-pospuesto-${id}-${cuando.getTime()}`,
       tipo_op: 'agente_recordatorio_posponer',
       capturado_en: new Date().toISOString(),
-      payload: { id, cuando: cuando.toISOString() },
+      payload: { id, minutos: Math.max(1, Math.round(minutos)) },
       resumen: { titulo: 'Recordatorio pospuesto' },
     });
   }
@@ -155,9 +182,13 @@ export class MiAgenteService {
   // ── Entregables ─────────────────────────────────────────────────────────────
   /** «Ya lo entregué» — evidencia opcional (foto/archivo), por outbox. */
   async entregaManual(entregaId: string, evidencia?: Blob): Promise<void> {
-    const fotos = evidencia
-      ? [{ id: globalThis.crypto.randomUUID(), bucket: 'sgc-agente', path: `entregas/${entregaId}/${Date.now()}.jpg`, slot: 'evidencia', blob: evidencia }]
-      : undefined;
+    // No existe un bucket propio de Mi agente: la evidencia va a `sgc-mensajes` bajo la carpeta de MI conversación
+    // con el agente (la policy exige ser participante de la carpeta[1]). Sin esa conversación → solo la nota.
+    const conv = evidencia ? await this.conversacionCacheada() : null;
+    const fotos =
+      evidencia && conv
+        ? [{ id: globalThis.crypto.randomUUID(), bucket: 'sgc-mensajes', path: `${conv}/entregas/${entregaId}-${Date.now()}.jpg`, slot: 'evidencia', blob: evidencia }]
+        : undefined;
     await this.sync.enqueue({
       id: `agente-entrega-${entregaId}`,
       tipo_op: 'agente_entrega_manual',
@@ -181,7 +212,11 @@ export class MiAgenteService {
 
   // ── Ajustes ─────────────────────────────────────────────────────────────────
   async guardarAjustes(a: Partial<AgenteAjustes>): Promise<boolean> {
-    const { error } = await this.supabase.client.rpc('agente_ajustes_guardar', { p_ajustes: a });
+    const { error } = await this.supabase.client.rpc('agente_ajustes_guardar', {
+      p_ajustes: ajustesAServidor(a, this.ajustesRaw),
+      p_pausado: a.pausado ?? null,
+    });
+    if (!error) this.ajustesRaw = { ...this.ajustesRaw, ...ajustesAServidor(a, this.ajustesRaw) };
     return !error;
   }
 
@@ -220,8 +255,16 @@ export class MiAgenteService {
   /** Descarga el PDF del reporte (bucket `sgc-agente`) y lo comparte (hoja nativa / descarga en PWA). */
   async compartirInformePdf(pdfPath: string, titulo: string): Promise<boolean> {
     try {
-      const { data, error } = await this.supabase.client.storage.from('sgc-agente').download(pdfPath);
-      if (error || !data) return false;
+      // El bucket de los PDF del agente aún no está definido en el servidor: se prueban los candidatos.
+      let data: Blob | null = null;
+      for (const bucket of ['sgc-agente', 'reportes']) {
+        const r = await this.supabase.client.storage.from(bucket).download(pdfPath);
+        if (!r.error && r.data) {
+          data = r.data;
+          break;
+        }
+      }
+      if (!data) return false;
       const filename = `${titulo.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'reporte'}.pdf`;
       if (Capacitor.isNativePlatform()) {
         const buf = new Uint8Array(await data.arrayBuffer());
@@ -306,14 +349,19 @@ export class MiAgenteService {
       const vigentes = new Map(remotos.filter((r) => r.estado === 'pendiente' || r.estado === 'pospuesto').map((r) => [r.id, r]));
       const guardados = await db.recordatorios_locales.toArray();
       for (const g of guardados) {
-        const sigueVigente = vigentes.has(g.id);
+        const sigueVigente = vigentes.has(g.server_id ?? g.id);
         // Creado en este teléfono y aún sin sincronizar: se respeta.
         if (!sigueVigente && g.sincronizado && g.notif_id != null) await this.cancelarLocal(g.id, 'hecho');
       }
       for (const r of vigentes.values()) {
-        const previo = guardados.find((g) => g.id === r.id);
+        // La fila local puede tener id de cliente (server_id = el del servidor) o, si aún no
+        // terminó de sincronizar, coincidir solo por texto + hora.
+        const previo =
+          guardados.find((g) => (g.server_id ?? g.id) === r.id) ??
+          guardados.find((g) => !g.sincronizado && g.texto === r.texto && g.cuando === r.cuando);
         const nuevo: RecordatorioLocal = {
-          id: r.id,
+          id: previo?.id ?? r.id,
+          server_id: r.id,
           texto: r.texto,
           cuando: r.cuando,
           estado: 'pendiente',
@@ -328,30 +376,43 @@ export class MiAgenteService {
     }
   }
 
+  /** Id del recordatorio en el servidor: el local guarda `server_id` tras sincronizar la creación. */
+  private async idServidor(id: string): Promise<string> {
+    const fila = await db.recordatorios_locales.get(id).catch(() => undefined);
+    return fila?.server_id ?? id;
+  }
+
   // ── Handlers de outbox ──────────────────────────────────────────────────────
   private registrarHandlers(): void {
     this.sync.register('agente_recordatorio_crear', async (payload) => {
-      const base = { p_texto: payload['texto'], p_cuando: payload['cuando'], p_repetir: payload['repetir'] ?? null };
-      let { error } = await this.supabase.client.rpc('agente_recordatorio_crear', { ...base, p_id: payload['id'] });
-      // Contrato sin `p_id` (versión previa): reintenta sin id (el servidor genera el suyo).
-      if (error && esContratoAusente(error)) ({ error } = await this.supabase.client.rpc('agente_recordatorio_crear', base));
+      // El servidor NO acepta id de cliente (devuelve el suyo): se guarda en la fila local como `server_id`.
+      const { data, error } = await this.supabase.client.rpc('agente_recordatorio_crear', {
+        p_texto: payload['texto'],
+        p_cuando: payload['cuando'],
+        p_repetir: payload['repetir'] ?? null,
+        p_origen: 'usuario',
+      });
       if (error) throwSyncError(error);
       const id = String(payload['id']);
       const fila = await db.recordatorios_locales.get(id).catch(() => undefined);
-      if (fila) await db.recordatorios_locales.put({ ...fila, sincronizado: true }).catch(() => undefined);
+      if (fila) await db.recordatorios_locales.put({ ...fila, sincronizado: true, server_id: typeof data === 'string' ? data : null }).catch(() => undefined);
     });
     this.sync.register('agente_recordatorio_hecho', async (payload) => {
-      const { error } = await this.supabase.client.rpc('agente_recordatorio_hecho', { p_id: payload['id'] });
+      const { error } = await this.supabase.client.rpc('agente_recordatorio_hecho', { p_id: await this.idServidor(String(payload['id'])) });
       if (error) throwSyncError(error);
     });
     this.sync.register('agente_recordatorio_posponer', async (payload) => {
-      const { error } = await this.supabase.client.rpc('agente_recordatorio_posponer', { p_id: payload['id'], p_cuando: payload['cuando'] });
+      const { error } = await this.supabase.client.rpc('agente_recordatorio_posponer', {
+        p_id: await this.idServidor(String(payload['id'])),
+        p_minutos: payload['minutos'] ?? 60,
+      });
       if (error) throwSyncError(error);
     });
     this.sync.register('agente_entrega_manual', async (payload, photoPaths) => {
-      const { error } = await this.supabase.client.rpc('agente_entrega_manual', {
-        p_entrega_id: payload['entrega_id'],
-        p_evidencia_path: photoPaths['evidencia'] ?? null,
+      const evidencia = photoPaths['evidencia'];
+      const { error } = await this.supabase.client.rpc('agente_entrega_marcar_manual', {
+        p_id: payload['entrega_id'],
+        p_nota: evidencia ? `Evidencia: ${evidencia}` : null,
       });
       if (error) throwSyncError(error);
     });
