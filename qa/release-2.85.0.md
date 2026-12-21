@@ -1,27 +1,26 @@
-# Release 2.85.0 — Reportar con nota de voz (EL2) + transferencia sin vehículo (EL-H1)
-- Equipo/dispositivo: **pendiente** (Samsung de Xaviel / iPhone de Raykler).
-- Versión de origen: **2.84.4** (= prod). La actualización in-app 2.84.4 → 2.85.0 se prueba desde esa versión.
-- Qué se probó: **nada en teléfono todavía.** En la sesión: `npm run build` y `ng test` verdes (specs de `reporte-voz.util` y `transferencia.util`).
-- Resultado: **PENDIENTE** (todas las casillas abiertas).
-- Fecha: pendiente
+# Release 2.85.0 — Reportar con nota de voz (EL2) + mensaje claro de transferencia sin vehículo (EL-H1)
+- Equipo/dispositivo: Samsung (adb `R58M95G8L3J`, 720×1560), app `com.constructorasd.csdapp.dev` contra `sgc-dev`, usuario QA «desarrollador». Probado por Claude el 2026-12-21.
+- Versión de origen: **2.84.4** (= prod). **La actualización in-app 2.84.4 → 2.85.0 NO se probó en teléfono**: el teléfono tenía 2.81.3-dev y se instaló la 2.85.0 con `adb install -r` (no es la ruta in-app). Queda por probar con un usuario real al llegar a prod (CL4/CP5).
+- Qué se probó: build, `ng test` (322) y prueba manual en el teléfono contra dev (detalle abajo).
+- Resultado: **OK parcial** — flujos de voz verificados en dev; sin probar: actualización in-app, sin consentimiento de IA, transferencia sin vehículo, combustible tras el hotfix.
+- Fecha: 2026-12-21
 
-## Requisito previo (bloqueante): backend de SGC (PROMPT-176 F4/F6) en el entorno donde se prueba
-La app 2.85.0 funciona sin él (degrada), pero **la voz no se llena ni se escucha** hasta que SGC aplique `el2` (`crear_reporte_app` con `p_audio_path`, `audio_notas` con `reporte_usuario`, columnas `voz_*`) + edge `reporte-desde-voz`, y `el4` (transferencia). Al 21-dic **ninguno estaba en `dev` ni `main` de SGC**.
+OK: 2026-12-21 publicación a prod autorizada por Xaviel («si todo está bien … envíalo a prod»), tras probar en dev con el teléfono conectado.
 
-## Casillas en teléfono
-### Reporte por voz (EL2)
-- [ ] Con señal + consentimiento de IA: grabar 20 s → «Entendiendo tu nota…» → se llenan tipo/título/descripción + «Esto entendimos»; editar un campo; enviar. En «Mis reportes» sale «Nota de voz», el resumen y «Escuchar mi nota» reproduce.
-- [ ] Tope: grabar sin parar → a los 3:00 se detiene solo y conserva la nota.
-- [ ] «Grabar de nuevo» descarta la nota y los campos que llenó la IA no pisan lo ya escrito por la persona.
-- [ ] **Sin señal (modo avión):** grabar → aviso «Se llenará solo…» → enviar sin escribir (sale como «Reporte por voz») → quitar modo avión → el reporte llega y, tras unos minutos, aparece lleno en Admin › Reportes con la nota reproducible.
-- [ ] **Sin consentimiento de IA:** grabar → aviso «la escuchamos nosotros» → enviar → en Admin sale «Sin transcripción (sin consentimiento de IA)» con el audio.
-- [ ] Servidor sin `el2` aplicado (dev antes de SGC): el reporte de texto SIGUE llegando (escalera de RPC).
-- [ ] Reporte solo de texto (sin voz) se comporta igual que en 2.84.4.
-### Transferencia de conduce (EL-H1)
-- [ ] Chofer **sin** vehículo en uso acepta una transferencia: aparece «Elige el vehículo con el que vas a llevarlo»; elige uno; acepta → la ruta queda con ese vehículo.
-- [ ] Chofer **con** vehículo en uso: no ve el selector y acepta como siempre.
-- [ ] Si SGC responde `sin_vehiculo`, el outbox muestra «Elige el vehículo con el que vas a llevarlo.» (no el error de base de datos).
-### Combustible (EL3.1)
-- [ ] Registrar combustible tras el hotfix de SGC (la app no manda `p_km_forzar`; debe seguir funcionando con la función de 26 argumentos).
-### Vigía (EL3.2)
-- [ ] Una pantalla de rescate al arrancar llega a Errores con `causa: rescate_<tipo>`.
+## Probado en teléfono (dev)
+- [x] Reportar → «Toca y cuéntalo con tu voz» pide micrófono, graba, muestra reproductor y «Grabar de nuevo».
+- [x] Con señal + consentimiento IA: transcribe (`transcribe-now`) → edge `reporte-desde-voz` llena título/descripción y «Esto entendimos»; al enviar queda `origen='voz'`, `voz_estado='listo'`, transcripción y resumen guardados, audio en el bucket `reportes`.
+- [x] Mis reportes: chip «Nota de voz», resumen (también cuando el servidor lo guarda como objeto) y «Escuchar mi nota» reproduce el audio (0:17).
+- [x] **Sin señal (wifi y datos apagados):** aviso «Sin señal. Tu reporte se llenará solo cuando llegue», enviar sin escribir → pantalla «Guardado» → al volver la red llega con `voz_estado='pendiente'`, asunto «Reporte por voz», audio de 7 s.
+- [x] Pantalla «Esto cambió» (novedades 2.85.0) y versión 2.85.0 en Mi perfil.
+- [ ] Servidor termina de llenar el reporte sin señal (cron de SGC) — no esperado a la hora de cierre de esta prueba.
+- [ ] Tope de 3:00 de grabación (no se grabó 3 min).
+- [ ] Sin consentimiento de IA (el usuario QA tiene consentimiento).
+- [ ] Transferencia de conduce sin vehículo asignado (mensaje «Necesitas un vehículo…»).
+- [ ] Registrar combustible tras el hotfix el1 de SGC.
+- [ ] Actualización in-app 2.84.4 → 2.85.0.
+- [ ] Pantalla de rescate al arrancar con `causa:'rescate_<tipo>'` en Errores.
+
+## Notas
+- La voz de prueba fue silencio (el servidor transcribe «Gracias.»): valida el flujo, no la calidad de la transcripción.
+- Contrato con SGC verificado contra `sgc-dev`: `crear_reporte_app(p_audio_path, p_audio_duracion, p_voz_*)` sin `p_origen`; edge responde `{ok, reporte:{tipo:'bug'|…}}`; la ruta del audio queda en `reportes_usuario.voz_audio_path` (no en `audio_notas`).
