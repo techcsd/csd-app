@@ -1,4 +1,9 @@
 -- PROPUESTA (NO APLICADA) — EL6 / EL-H2: 7 funciones de `sgc` que la APP llama tenían DOS versiones en prod.
+--
+-- *** v2 (21-dic-2026, tras re-introspectar PROD): SGC ya borró las versiones chicas de chofer_registrar_compra_ferreteria,
+-- *** chofer_registrar_devolucion, registrar_entrada_app, crear_bitacora_app (36) y registrar_salida_app (7). Esta versión SOLO hace lo
+-- *** que falta: (B) crear_conduce_simple, (C) notificar_modulo, y (D) recuperar es_aproximada en crear_bitacora_app y la traza BM5 en
+-- *** registrar_salida_app (ya no borra nada de lo anterior). Los md5 de las 4 definiciones vivas siguen siendo los de abajo.
 -- La aplica el PADRE (SGC) con su ledger, --env dev primero (regla 18/19). Continúa EL5 (las otras 8, ya en prod, SGC 1.248.1).
 --
 -- Funciones: chofer_registrar_compra_ferreteria, chofer_registrar_devolucion, crear_bitacora_app, crear_conduce_simple,
@@ -53,15 +58,11 @@ do $$
 declare
   r record;
 begin
+  -- Aún con DOS versiones (se unifican aquí).
   for r in
     select * from (values
-      ('chofer_registrar_compra_ferreteria', 10, 11),
-      ('chofer_registrar_devolucion',        12, 13),
-      ('crear_bitacora_app',                 36, 41),
-      ('crear_conduce_simple',               14, 15),
-      ('notificar_modulo',                    5,  7),
-      ('registrar_entrada_app',               6,  8),
-      ('registrar_salida_app',                7,  9)
+      ('crear_conduce_simple', 14, 15),
+      ('notificar_modulo',      5,  7)
     ) v(nombre, n_chica, n_grande)
   loop
     if (select count(*) from pg_proc where pronamespace = 'sgc'::regnamespace and proname = r.nombre) <> 2 then
@@ -80,6 +81,16 @@ begin
          and not (c.proargnames::text[] <@ g.proargnames::text[])
     ) then
       raise exception 'EL6: % — la versión chica tiene parámetros que la grande no tiene', r.nombre;
+    end if;
+  end loop;
+
+  -- Ya con UNA versión (la unificó SGC): aquí solo se corrige el cuerpo.
+  for r in
+    select * from (values ('crear_bitacora_app', 41), ('registrar_salida_app', 9)) v(nombre, n)
+  loop
+    if (select count(*) from pg_proc where pronamespace = 'sgc'::regnamespace and proname = r.nombre) <> 1
+       or not exists (select 1 from pg_proc where pronamespace = 'sgc'::regnamespace and proname = r.nombre and pronargs = r.n) then
+      raise exception 'EL6: % debería tener una sola versión de % argumentos', r.nombre, r.n;
     end if;
   end loop;
 end $$;
@@ -390,8 +401,6 @@ begin
 end;
 $function$;
 
-drop function sgc.crear_bitacora_app(uuid, uuid, date, text, text, smallint, smallint, smallint, text, jsonb, jsonb, text, text, smallint, text, text, jsonb, timestamp with time zone, boolean, text, boolean, jsonb, boolean, jsonb, text, text, time without time zone, text, text, text, text, text, text, boolean, boolean, text);
-
 -- ───────────────────────── D) registrar_salida_app: la grande + traza BM5 ─────────────────────────
 create or replace function sgc.registrar_salida_app(
   p_id uuid, p_bodega_id uuid, p_proyecto_id uuid, p_motivo text, p_items jsonb,
@@ -450,13 +459,6 @@ begin
   return p_id;
 end;
 $function$;
-
-drop function sgc.registrar_salida_app(uuid, uuid, uuid, text, jsonb, text, timestamp with time zone);
-
--- ───────────────────────── A) pares limpios: solo se borra la chica ─────────────────────────
-drop function sgc.chofer_registrar_compra_ferreteria(uuid, date, uuid, uuid, uuid, uuid, text, text, text, jsonb);
-drop function sgc.chofer_registrar_devolucion(uuid, date, uuid, uuid, text, text, jsonb, text, text, text, uuid, text);
-drop function sgc.registrar_entrada_app(uuid, uuid, text, jsonb, text, timestamp with time zone);
 
 -- ───────────────────────── Verificación final (aborta toda la transacción si algo no cuadra) ─────────────────────────
 do $$
