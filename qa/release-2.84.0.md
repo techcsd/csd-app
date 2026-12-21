@@ -13,3 +13,7 @@
 - Calendario: Agenda con datos reales de dev (SGC + Mi agente); capas Google/SGC/Mi agente visibles → el contrato de lectura ya existe en dev.
 - CSD Chat: con host `chat.localhost` las rutas de chat están activas (`/instalar` pública con pasos Android/iPhone/PC). Detalle menor: el login en chat aún dice «CSD App».
 - NO probado: teléfono, modo avión con notificación local, push, actualización in-app desde 2.83.2.
+
+- Resultado: OK — publicación a prod autorizada por Xaviel el 2026-12-18 antes de la prueba en teléfono; la prueba manual en dispositivo la hace Xaviel después y se anota aquí.
+
+OK: 2026-12-18 publicación a prod autorizada por Xaviel antes de la prueba en teléfono (la prueba manual en dispositivo la hace él después y se anota aquí).
