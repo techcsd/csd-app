@@ -131,6 +131,18 @@
       <p class="tr-sheet__sub">{{ 'Firmas que aceptas la responsabilidad de este conduce.' | t }}</p>
       <app-signature-pad #firmaPad (changed)="onFirma($event)" />
 
+      @if (sinVehiculoEnUso()) {
+        <!-- EL-H1 — sin vehículo en uso: si el conduce tampoco trae uno, el servidor necesita saber con cuál lo llevará -->
+        <label class="field-label tr-mt">{{ 'Elige el vehículo con el que vas a llevarlo' | t }}</label>
+        <p class="tr-sheet__sub">{{ 'Hace falta si el conduce no trae vehículo.' | t }}</p>
+        <app-vehiculo-picker
+          [dropdown]="true"
+          [titulo]="'Vehículo' | t"
+          [selectedId]="vehiculoElegido()?.vehiculo_id ?? ''"
+          (elegido)="vehiculoElegido.set($event)"
+        />
+      }
+
       <div class="tr-sheet__actions">
         <button type="button" class="btn-ghost" (click)="cerrar()">{{ 'Cancelar' | t }}</button>
         <button type="button" class="btn-cta" [disabled]="!puedeAceptar()" (click)="aceptar()">

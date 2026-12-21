@@ -14,6 +14,9 @@ import { ConducesService, ConduceTransferencia, ConduceTransferenciaOfrecida } f
 import { ToastService } from '../../../core/services/toast.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { NetworkService } from '../../../core/services/network.service';
+import { VehiculoUsoService } from '../../../core/services/vehiculo-uso.service';
+import { VehiculoPicker } from '../../../shared/ui/vehiculo-picker/vehiculo-picker';
+import { VehiculoDisponible } from '../../../core/models/transporte.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { FechaPipe } from '../../../core/i18n/fecha.pipe';
@@ -37,6 +40,7 @@ type Tab = 'aceptar' | 'ofrecidas';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
+    VehiculoPicker,
     FechaPipe,
     Skeleton,
     EmptyState,
@@ -58,6 +62,7 @@ export class ConduceTransferenciasPage {
   private i18n = inject(I18nService);
   private ctx = inject(UserContextService);
   private network = inject(NetworkService);
+  private usoSvc = inject(VehiculoUsoService);
 
   private sig = viewChild<SignaturePad>('firmaPad');
 
@@ -83,6 +88,9 @@ export class ConduceTransferenciasPage {
   seleccion = signal<ConduceTransferencia | null>(null);
   foto = signal<CapturedPhoto | null>(null);
   firma = signal<Blob | null>(null);
+  /** EL-H1 — sin vehículo en uso (consultado al abrir): se ofrece elegir con cuál lo llevará. null = aún no se sabe (offline). */
+  sinVehiculoEnUso = signal<boolean | null>(null);
+  vehiculoElegido = signal<VehiculoDisponible | null>(null);
   enviando = signal(false);
   hecho = signal(false);
   confirmRechazo = signal<ConduceTransferencia | null>(null);
@@ -163,6 +171,15 @@ export class ConduceTransferenciasPage {
     this.seleccion.set(t);
     this.foto.set(null);
     this.firma.set(null);
+    this.vehiculoElegido.set(null);
+    this.sinVehiculoEnUso.set(null);
+    // EL-H1 — best-effort (solo con señal): si ya tiene un vehículo en uso, el servidor lo usará y no hay nada que elegir.
+    if (this.network.online()) {
+      void this.usoSvc
+        .miUsoActivo()
+        .then((u) => this.sinVehiculoEnUso.set(!u))
+        .catch(() => this.sinVehiculoEnUso.set(null));
+    }
   }
   cerrar(): void {
     this.seleccion.set(null);
@@ -187,7 +204,7 @@ export class ConduceTransferenciasPage {
     }
     this.enviando.set(true);
     try {
-      await this.service.aceptarTransferencia(t.id, foto, firma);
+      await this.service.aceptarTransferencia(t.id, foto, firma, this.vehiculoElegido()?.vehiculo_id ?? null);
       this.ofertas.update((l) => l.filter((o) => o.id !== t.id));
       this.seleccion.set(null);
       this.hecho.set(true);

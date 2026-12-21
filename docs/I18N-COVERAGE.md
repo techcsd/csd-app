@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.94%** · **Kreyòl: 99.94%** (9173 textos medidos en 311 pantallas)
-- Textos con t(): 9168 · sin t(): 5
+- **English: 99.94%** · **Kreyòl: 99.94%** (9194 textos medidos en 311 pantallas)
+- Textos con t(): 9189 · sin t(): 5
 - Pantallas `enforce:true`: 252 de 311
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -12,7 +12,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 278 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 282 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 169 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -134,8 +134,8 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos/form | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/personal | 275 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/personal/personal-legal | 41 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/reportar | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/reportar/mis-reportes | 20 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/reportar | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/reportar/mis-reportes | 24 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/acta-ia | 55 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/grabar | 37 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -177,7 +177,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/combustible-log | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-detalle | 115 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-externo | 104 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduce-transferencias | 53 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduce-transferencias | 56 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces | 97 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-historial | 46 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-hub | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |

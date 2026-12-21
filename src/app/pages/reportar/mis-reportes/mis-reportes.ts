@@ -42,6 +42,8 @@ export class MisReportesPage {
   asunto = signal('');
   descripcion = signal('');
   guardando = signal(false);
+  /** EL2 — notas de voz ya cargadas (URL firmada) por id de reporte; 'cargando' / 'no' mientras se resuelve. */
+  notas = signal<Record<string, { url: string } | 'cargando' | 'no'>>({});
   fmtFecha = formatFechaHumana;
   puedeEditar = puedeEditarReporte;
   online = this.network.online;
@@ -97,6 +99,26 @@ export class MisReportesPage {
     } finally {
       this.guardando.set(false);
     }
+  }
+
+  /** EL2 — pide la URL firmada de MI nota de voz (solo online; no se descarga hasta que la persona la pide). */
+  async escuchar(r: MiReporte): Promise<void> {
+    if (this.notas()[r.id]) return;
+    this.notas.update((n) => ({ ...n, [r.id]: 'cargando' }));
+    const nota = await this.reportes.notaDeVoz(r.id);
+    this.notas.update((n) => ({ ...n, [r.id]: nota ? { url: nota.url } : 'no' }));
+    if (!nota) this.toast.error(this.i18n.t('No pudimos cargar tu nota ahora.'));
+  }
+
+  urlNota(id: string): string | null {
+    const n = this.notas()[id];
+    return n && typeof n === 'object' ? n.url : null;
+  }
+
+  textoVoz(r: MiReporte): string {
+    if (r.voz_estado === 'pendiente') return this.i18n.t('Tu nota ya llegó. El reporte se llenará solo en unos minutos.');
+    if (r.voz_estado === 'fallo') return this.i18n.t('No se pudo entender tu nota; la escuchamos nosotros.');
+    return '';
   }
 
   nuevo(): void {

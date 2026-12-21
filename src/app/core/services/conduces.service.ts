@@ -3,6 +3,7 @@ import { SupabaseService } from './supabase.service';
 import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
 import { LocalStore } from './local-store.service';
 import { PermanentSyncError, throwSyncError, SyncService } from '../sync/sync.service';
+import { esSinVehiculo } from '../util/transferencia.util';
 import { AudioNotasService, AudioNotaMeta, AUDIO_BUCKET_FLOTA } from './audio-notas.service';
 import { AyudanteService } from './ayudante.service';
 import { Conduce, RutaHoy } from '../models/transporte.model';
@@ -2408,14 +2409,15 @@ export class ConducesService {
    * obligatoria server-side, AH6/AH7). Offline-safe por outbox: sube foto+firma y
    * llama aceptar_transferencia_conduce (reasigna el conduce y su ruta al nuevo chofer).
    */
-  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob): Promise<void> {
+  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob, vehiculoId: string | null = null): Promise<void> {
     const id = crypto.randomUUID();
     const capturado_en = new Date().toISOString();
     await this.sync.enqueue({
       id,
       tipo_op: 'conduce_transf_aceptar',
       capturado_en,
-      payload: { id, transferencia_id: transferenciaId },
+      // EL-H1 — vehículo elegido (solo si el chofer no tiene uno en uso): el servidor lo usa si el conduce no trae vehículo.
+      payload: { id, transferencia_id: transferenciaId, ...(vehiculoId ? { vehiculo_id: vehiculoId } : {}) },
       fotos: [
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-foto.jpg`, slot: 'transf_foto', blob: foto },
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-firma.png`, slot: 'transf_firma', blob: firma },
@@ -3036,11 +3038,21 @@ export class ConducesService {
     // reasigna el conduce y su ruta al nuevo chofer; exige foto+firma (AH6/AH7).
     // Idempotente por transferencia (aceptar dos veces devuelve el mismo id).
     this.sync.register('conduce_transf_aceptar', async (payload, photoPaths) => {
-      const { error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', {
+      const base = {
         p_transferencia_id: payload['transferencia_id'],
         p_foto_path: photoPaths['transf_foto'],
         p_firma_path: photoPaths['transf_firma'],
-      });
+      };
+      const vehiculoId = (payload['vehiculo_id'] as string | undefined) ?? null;
+      // EL-H1 — con vehículo elegido se manda `p_vehiculo_id`; si el servidor aún no lo conoce (PGRST202) se reintenta sin él.
+      let { error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', vehiculoId ? { ...base, p_vehiculo_id: vehiculoId } : base);
+      if (error && vehiculoId && this.esFirmaNoEncontrada(error)) {
+        ({ error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', base));
+      }
+      // EL-H1 — el servidor no encontró con qué vehículo llevarlo (`sin_vehiculo`): error claro y accionable, no un fallo de BD.
+      if (error && esSinVehiculo(error)) {
+        throw new PermanentSyncError('Elige el vehículo con el que vas a llevarlo.', 'validacion', 'vehiculo', 'sin_vehiculo', error.code);
+      }
       if (error) throwSyncError(error);
       // AM4 — el conduce y su ruta cambiaron de dueño → refrescar TODOS mis listados
       // vivos. Incluye "Pendiente entrega" (el receptor debe verlo YA; el emisor deja
