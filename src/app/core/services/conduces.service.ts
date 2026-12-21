@@ -3,6 +3,7 @@ import { SupabaseService } from './supabase.service';
 import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
 import { LocalStore } from './local-store.service';
 import { PermanentSyncError, throwSyncError, SyncService } from '../sync/sync.service';
+import { esSinVehiculo } from '../util/transferencia.util';
 import { AudioNotasService, AudioNotaMeta, AUDIO_BUCKET_FLOTA } from './audio-notas.service';
 import { AyudanteService } from './ayudante.service';
 import { Conduce, RutaHoy } from '../models/transporte.model';
@@ -3041,6 +3042,17 @@ export class ConducesService {
         p_foto_path: photoPaths['transf_foto'],
         p_firma_path: photoPaths['transf_firma'],
       });
+      // EL-H1 — SGC (el4) responde `sin_vehiculo` si el conduce y el chofer no tienen vehículo asignado: mensaje claro y
+      // accionable (la asignación se hace en «Asignarme un vehículo»), no un fallo de base de datos.
+      if (error && esSinVehiculo(error)) {
+        throw new PermanentSyncError(
+          'Necesitas un vehículo para llevarlo. Asígnate uno en «Asignarme un vehículo» y vuelve a aceptar la transferencia.',
+          'validacion',
+          'vehiculo',
+          'sin_vehiculo',
+          error.code,
+        );
+      }
       if (error) throwSyncError(error);
       // AM4 — el conduce y su ruta cambiaron de dueño → refrescar TODOS mis listados
       // vivos. Incluye "Pendiente entrega" (el receptor debe verlo YA; el emisor deja

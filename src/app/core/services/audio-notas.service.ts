@@ -14,6 +14,7 @@ export type AudioEntidadTipo =
   | 'checklist'
   | 'traspaso_acta'
   | 'aviso_flota'
+  | 'reporte_usuario'
   | 'otro';
 
 /** Bucket sugerido por módulo (mismos que usa el SGC web). */

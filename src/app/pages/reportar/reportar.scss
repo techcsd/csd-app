@@ -52,6 +52,31 @@ app-option-button {
   color: var(--color-text-secondary);
 }
 
+// EL2 — nota de voz
+.reportar__voz {
+  margin-top: 20px;
+}
+
+.reportar__voz-estado {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+
+.reportar__voz-resumen {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+  font-size: 14px;
+
+  ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+  }
+}
+
 .reportar__fotos {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

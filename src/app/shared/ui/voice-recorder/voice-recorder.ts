@@ -48,6 +48,13 @@ export class VoiceRecorder implements OnDestroy {
   /** Y11 — no hay medidor de nivel (Web Audio no disponible) → fallback de pulso. */
   sinNivel = signal(false);
   recorded = output<Blob | null>();
+  /** EL2 — tope de duración en segundos (0 = sin tope). Al llegar, detiene solo y conserva lo grabado. */
+  maxSegundos = input(0);
+  /** EL2 — duración real (s) de la nota, emitida justo ANTES de `recorded` con el blob. */
+  duracionSeg = output<number>();
+  /** EL2 — textos propios del botón (ya traducidos por quien lo usa); vacío = los de siempre. */
+  etiquetaGrabar = input('');
+  etiquetaRepetir = input('');
 
   private recorder: MediaRecorder | null = null;
   private chunks: Blob[] = [];
@@ -107,6 +114,7 @@ export class VoiceRecorder implements OnDestroy {
           return;
         }
         const blob = new Blob(this.chunks, { type: this.recorder?.mimeType || 'audio/webm' });
+        this.duracionSeg.emit(Math.max(1, Math.round((Date.now() - this.startedAt) / 1000)));
         // 'toggle' — deja una vista previa reproducible; 'push' (chat) envía directo.
         if (this.mode() === 'toggle') {
           const old = this.previewUrl();
@@ -146,6 +154,9 @@ export class VoiceRecorder implements OnDestroy {
     this.segundos.set(0);
     this.tick = setInterval(() => {
       this.segundos.set(Math.floor((Date.now() - this.startedAt) / 1000));
+      // EL2 — tope de duración: detiene solo (onstop emite el blob completo hasta ese punto).
+      const max = this.maxSegundos();
+      if (max > 0 && this.segundos() >= max && this.recording()) this.recorder?.stop();
     }, 500);
 
     const Ctx =

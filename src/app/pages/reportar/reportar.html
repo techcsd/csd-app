@@ -2,7 +2,7 @@
   <app-big-confirm
     [title]="online ? '¡Gracias!' : 'Guardado'"
     [note]="online
-      ? 'Tu reporte llegó a administración.'
+      ? (vozEstado() === 'pendiente' ? 'Tu reporte llegó a administración. Tu nota se llenará sola.' : 'Tu reporte llegó a administración.')
       : 'Sin señal. Se enviará solo cuando haya conexión.'"
     [tone]="online ? 'done' : 'pending'"
     buttonLabel="Listo"
@@ -27,6 +27,33 @@
           (pressed)="tipo.set(t.value)"
         />
       }
+      </div>
+
+      <!-- Nota de voz (EL2) -->
+      <div class="reportar__voz">
+        <p class="reportar__hint">{{ 'Tu voz se convierte en texto con un servicio externo.' | t }} {{ 'Hasta 3 minutos.' | t }}</p>
+        <app-voice-recorder
+          [maxSegundos]="maxVoz"
+          [etiquetaGrabar]="'Toca y cuéntalo con tu voz' | t"
+          [etiquetaRepetir]="'Grabar de nuevo' | t"
+          (duracionSeg)="vozDur.set($event)"
+          (recorded)="onVoz($event)"
+        />
+        @if (vozProcesando()) {
+          <p class="reportar__voz-estado" role="status">{{ 'Entendiendo tu nota…' | t }}</p>
+        } @else if (vozAviso()) {
+          <p class="reportar__voz-estado">{{ vozAviso() }}</p>
+        }
+        @if (vozResumen().length) {
+          <div class="reportar__voz-resumen">
+            <b>{{ 'Esto entendimos' | t }}</b>
+            <ul>
+              @for (l of vozResumen(); track $index) {
+                <li>{{ l }}</li>
+              }
+            </ul>
+          </div>
+        }
       </div>
 
       <label class="field-label reportar__mt">{{ 'Título' | t }}</label>
