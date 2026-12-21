@@ -13,7 +13,6 @@ import { ConsentService } from '../../core/services/consent.service';
 import { ReporteVozService } from '../../core/services/reporte-voz.service';
 import {
   ASUNTO_VOZ_VACIO,
-  DESCRIPCION_VOZ_VACIA,
   descripcionDesdeVoz,
   llenarSinPisar,
   MAX_VOZ_SEG,
@@ -159,12 +158,10 @@ export class ReportarPage extends GuardedWizard {
       return;
     }
     const voz = this.vozBlob();
-    let asunto = this.asunto();
-    let descripcion = this.descripcion();
+    const asunto = this.asunto();
+    const descripcion = this.descripcion();
     if (voz) {
-      // Con nota de voz no hace falta escribir: el servidor (o quien lee) completa (EL2e).
-      if (!asunto.trim()) asunto = ASUNTO_VOZ_VACIO;
-      if (!descripcion.trim()) descripcion = DESCRIPCION_VOZ_VACIA;
+      // Con nota de voz no hace falta escribir: se manda VACÍO y SGC pone su propio texto y lo reemplaza al transcribir (EL2e).
     } else {
       if (!asunto.trim()) {
         this.toast.error(this.i18n.t('Escribe un título corto.'));
