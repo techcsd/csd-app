@@ -49,12 +49,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-21';
+const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'CSD Chat a un toque: Inicio y Perfil';
+const TITULO = 'CSD Chat ya recibe notificaciones';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'CSD Chat', d: 'Acceso directo a CSD Chat en Inicio y en Mi perfil: abre la app si la tienes o te lleva a instalarla (APK en Android; en iPhone, «Compartir › Agregar a inicio»).' },
-  { t: 'mejora', m: 'CSD Chat', d: 'El botón de CSD Chat en Mensajes y los nuevos accesos usan la misma página de instalación, con el APK descargable.' },
+  { t: 'nuevo', m: 'CSD Chat', d: 'CSD Chat ya recibe notificaciones push de tus mensajes y de Mi agente, también con la app cerrada.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
