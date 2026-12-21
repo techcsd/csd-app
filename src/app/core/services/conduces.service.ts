@@ -2409,15 +2409,14 @@ export class ConducesService {
    * obligatoria server-side, AH6/AH7). Offline-safe por outbox: sube foto+firma y
    * llama aceptar_transferencia_conduce (reasigna el conduce y su ruta al nuevo chofer).
    */
-  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob, vehiculoId: string | null = null): Promise<void> {
+  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob): Promise<void> {
     const id = crypto.randomUUID();
     const capturado_en = new Date().toISOString();
     await this.sync.enqueue({
       id,
       tipo_op: 'conduce_transf_aceptar',
       capturado_en,
-      // EL-H1 — vehículo elegido (solo si el chofer no tiene uno en uso): el servidor lo usa si el conduce no trae vehículo.
-      payload: { id, transferencia_id: transferenciaId, ...(vehiculoId ? { vehiculo_id: vehiculoId } : {}) },
+      payload: { id, transferencia_id: transferenciaId },
       fotos: [
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-foto.jpg`, slot: 'transf_foto', blob: foto },
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-firma.png`, slot: 'transf_firma', blob: firma },
@@ -3038,20 +3037,21 @@ export class ConducesService {
     // reasigna el conduce y su ruta al nuevo chofer; exige foto+firma (AH6/AH7).
     // Idempotente por transferencia (aceptar dos veces devuelve el mismo id).
     this.sync.register('conduce_transf_aceptar', async (payload, photoPaths) => {
-      const base = {
+      const { error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', {
         p_transferencia_id: payload['transferencia_id'],
         p_foto_path: photoPaths['transf_foto'],
         p_firma_path: photoPaths['transf_firma'],
-      };
-      const vehiculoId = (payload['vehiculo_id'] as string | undefined) ?? null;
-      // EL-H1 — con vehículo elegido se manda `p_vehiculo_id`; si el servidor aún no lo conoce (PGRST202) se reintenta sin él.
-      let { error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', vehiculoId ? { ...base, p_vehiculo_id: vehiculoId } : base);
-      if (error && vehiculoId && this.esFirmaNoEncontrada(error)) {
-        ({ error } = await this.supabase.client.rpc('aceptar_transferencia_conduce', base));
-      }
-      // EL-H1 — el servidor no encontró con qué vehículo llevarlo (`sin_vehiculo`): error claro y accionable, no un fallo de BD.
+      });
+      // EL-H1 — SGC (el4) responde `sin_vehiculo` si el conduce y el chofer no tienen vehículo asignado: mensaje claro y
+      // accionable (la asignación se hace en «Asignarme un vehículo»), no un fallo de base de datos.
       if (error && esSinVehiculo(error)) {
-        throw new PermanentSyncError('Elige el vehículo con el que vas a llevarlo.', 'validacion', 'vehiculo', 'sin_vehiculo', error.code);
+        throw new PermanentSyncError(
+          'Necesitas un vehículo para llevarlo. Asígnate uno en «Asignarme un vehículo» y vuelve a aceptar la transferencia.',
+          'validacion',
+          'vehiculo',
+          'sin_vehiculo',
+          error.code,
+        );
       }
       if (error) throwSyncError(error);
       // AM4 — el conduce y su ruta cambiaron de dueño → refrescar TODOS mis listados

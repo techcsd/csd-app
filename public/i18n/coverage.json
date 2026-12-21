@@ -1,8 +1,8 @@
 {
   "en": 99.94,
   "ht": 99.94,
-  "literales": 9194,
-  "conT": 9189,
+  "literales": 9191,
+  "conT": 9186,
   "sinT": 5,
   "pantallas": 311,
   "byScreen": {
@@ -1415,7 +1415,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-transferencias": {
-      "conT": 56,
+      "conT": 53,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
