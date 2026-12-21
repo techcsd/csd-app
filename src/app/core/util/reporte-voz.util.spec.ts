@@ -107,6 +107,18 @@ describe('escaleraCrearReporte (app vieja ↔ RPC nueva)', () => {
   });
 });
 
+describe('escaleraCrearReporte — voz sin texto', () => {
+  it('manda título y descripción VACÍOS al servidor actual y rellena solo el último escalón', () => {
+    const base = { p_id: 'id', p_tipo: 'error', p_asunto: '', p_descripcion: '', p_fotos: [] };
+    const e = escaleraCrearReporte(base, { blobPath: 'u/r/voz.webm', duracionSeg: 5, estado: 'pendiente', transcripcion: null, resumen: null });
+    expect(e[0]['p_asunto']).toBe('');
+    expect(e[0]['p_descripcion']).toBe('');
+    expect(e[1]['p_descripcion']).toBe('');
+    expect(String(e[2]['p_asunto'])).toContain('Reporte por voz');
+    expect(String(e[2]['p_descripcion']).length).toBeGreaterThan(5);
+  });
+});
+
 describe('esFirmaNoEncontrada', () => {
   it('reconoce PGRST202 y el mensaje de schema cache', () => {
     expect(esFirmaNoEncontrada({ code: 'PGRST202' })).toBe(true);

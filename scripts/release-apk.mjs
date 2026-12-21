@@ -51,12 +51,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'Reporta con tu voz';
+const TITULO = 'Reportes por voz sin señal, completos';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Reportar', d: 'Ahora puedes contar tu reporte con la voz (hasta 3 minutos): la app lo escribe por ti y tú solo revisas y envías. Sin señal, la nota se envía y el reporte se llena solo cuando llegue.' },
-  { t: 'nuevo', m: 'Mis reportes', d: 'En Mis reportes puedes escuchar tu nota de voz y ver el resumen de lo que entendimos.' },
-  { t: 'mejora', m: 'Transporte', d: 'Al aceptar una transferencia de conduce, si no tienes un vehículo en uso puedes elegir con cuál lo llevarás.' },
-  { t: 'arreglo', m: 'Sistema', d: 'Los reinicios de la pantalla de rescate al arrancar ahora llevan su causa, para que el sistema de alertas los distinga de errores reales.' },
+  { t: 'arreglo', m: 'Reportar', d: 'Cuando mandas un reporte por voz sin señal, ahora el título y la descripción se llenan solos al llegar (antes la descripción se quedaba con un texto de relleno).' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
