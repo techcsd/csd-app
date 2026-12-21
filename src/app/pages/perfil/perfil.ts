@@ -6,6 +6,8 @@ import { Capacitor } from '@capacitor/core';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { environment } from '../../../environments/environment';
 import { abrirUrlExterna } from '../../core/utils/abrir-url.util';
+import { abrirCsdChat } from '../../core/utils/abrir-csd-chat.util';
+import { esChat } from '../../core/producto';
 import { UserContextService } from '../../core/services/user-context.service';
 import { CompaFlotanteService } from '../../core/services/compa-flotante.service';
 import { CabeceraAnimadaService } from '../../core/services/cabecera-animada.service';
@@ -172,6 +174,11 @@ export class PerfilPage {
   // CI3/CI4/CI10 — Privacidad. Consentimiento de IA, ubicación en segundo plano y
   // solicitud de eliminación de cuenta.
   esNativo = Capacitor.isNativePlatform();
+  /** EK3 — dentro de CSD Chat no se ofrece «CSD Chat» (ya estás en ella). */
+  readonly enChat = esChat();
+  abrirChat(): void {
+    void abrirCsdChat();
+  }
   // CK1/F4 — "Mis vehículos autorizados" (solo chofer privado). Lista cacheada
   // (read-through), renderiza offline con la última autorización conocida.
   esChoferPrivado = computed(() => this.ctx.esChoferPrivado());

@@ -31,6 +31,8 @@ import { SupabaseService } from '../../core/services/supabase.service';
 import { formatFechaRelativa } from '../../core/util/fecha';
 import { PracticaService } from '../../core/practica/practica.service';
 import { DashboardSeccionesService } from '../../core/services/dashboard-secciones.service';
+import { abrirCsdChat } from '../../core/utils/abrir-csd-chat.util';
+import { esChat } from '../../core/producto';
 import { SaludoAnimado } from '../../shared/ui/saludo-animado/saludo-animado';
 
 // A6 — "Hoy": resumen del tablero en vivo (RPC `tablero_vivo_resumen`, sin params).
@@ -504,6 +506,12 @@ export class HomePage implements OnDestroy {
       const ob = order[b.modulo] ?? 1000 + (idx.get(b.modulo) ?? 0);
       return oa - ob;
     });
+  }
+
+  /** EK3 — enlace visible a CSD Chat (no se muestra dentro de CSD Chat). */
+  readonly enChat = esChat();
+  abrirChat(): void {
+    void abrirCsdChat();
   }
 
   constructor() {

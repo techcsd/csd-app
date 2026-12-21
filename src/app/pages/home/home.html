@@ -218,6 +218,12 @@
         />
       }
     </main>
+    @if (!enChat) {
+      <button type="button" class="home__chat" appTapScale (click)="abrirChat()">
+        <span class="home__chat-txt"><b>{{ 'CSD Chat' | t }}</b> {{ 'Mensajes y tu agente en una app aparte (también en iPhone)' | t }}</span>
+        <span aria-hidden="true">›</span>
+      </button>
+    }
     @if (puedeEditarLayout()) {
       <button type="button" class="home__ordenar" (click)="entrarEdicion()">
         ✥ {{ 'Ordenar y redimensionar módulos' | t }}

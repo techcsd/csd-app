@@ -13,7 +13,8 @@ import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../shared/motion';
 import { MiAgenteService } from '../../core/services/mi-agente.service';
-import { esChat, idAndroidChat, urlChat } from '../../core/producto';
+import { esChat } from '../../core/producto';
+import { abrirCsdChat } from '../../core/utils/abrir-csd-chat.util';
 import { Capacitor } from '@capacitor/core';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { abrirUrlExterna } from '../../core/utils/abrir-url.util';
@@ -103,17 +104,8 @@ export class MensajesPage implements OnDestroy {
   }
 
   /** EK3d/F5.3 — abre CSD Chat si está instalada; si no, su página de instalación. */
-  async abrirCsdChat(): Promise<void> {
-    const id = idAndroidChat(environment.entorno);
-    try {
-      if (Capacitor.isNativePlatform() && (await AppLauncher.canOpenUrl({ url: id })).value) {
-        await AppLauncher.openUrl({ url: id });
-        return;
-      }
-    } catch {
-      /* cae a la página de instalación */
-    }
-    await abrirUrlExterna(`${urlChat(environment.entorno)}/instalar`);
+  abrirCsdChat(): Promise<void> {
+    return abrirCsdChat();
   }
 
   abrirAgente(): void {
