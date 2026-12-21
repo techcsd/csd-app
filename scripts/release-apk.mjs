@@ -49,14 +49,12 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-19';
+const RELEASED_AT = '2026-12-21';
 
-const TITULO = 'Mi agente y Calendario ya hablan con el servidor';
+const TITULO = 'CSD Chat a un toque: Inicio y Perfil';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Mi agente', d: 'Mi agente: tus entregas, preguntas, ajustes y recordatorios ahora se leen y se guardan bien en el servidor (antes algunas pantallas salían vacías o no guardaban).' },
-  { t: 'arreglo', m: 'Mi agente', d: 'Al posponer un recordatorio o marcar «Ya lo entregué» ahora sí se guarda, también cuando lo haces sin señal.' },
-  { t: 'arreglo', m: 'Calendario', d: 'Calendario: los eventos de todo el día, los enlaces de reunión y el estado de tu cuenta de Google ahora se muestran correctamente.' },
-  { t: 'arreglo', m: 'CSD Chat', d: 'Los avisos de mensajes ahora saben a qué app pertenece tu teléfono (CSD Chat o CSD App). La pantalla de acceso de CSD Chat ya dice «CSD Chat».' },
+  { t: 'nuevo', m: 'CSD Chat', d: 'Acceso directo a CSD Chat en Inicio y en Mi perfil: abre la app si la tienes o te lleva a instalarla (APK en Android; en iPhone, «Compartir › Agregar a inicio»).' },
+  { t: 'mejora', m: 'CSD Chat', d: 'El botón de CSD Chat en Mensajes y los nuevos accesos usan la misma página de instalación, con el APK descargable.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

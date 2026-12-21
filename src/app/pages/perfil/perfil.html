@@ -195,6 +195,15 @@
       }
     </div>
 
+    @if (!enChat) {
+      <!-- EK3 — acceso visible a CSD Chat (Android: abre la app o la instala; iPhone/PC: PWA por «Compartir › Agregar a inicio»). -->
+      <div class="perfil__seccion">
+        <span class="perfil__seccion-label">{{ 'CSD Chat' | t }}</span>
+        <p class="perfil__seccion-note">{{ 'Tus mensajes y tu agente en una app aparte, más rápida. En iPhone se instala desde el navegador, sin tienda.' | t }}</p>
+        <button type="button" class="btn-cta perfil__btn" (click)="abrirChat()">{{ 'Abrir o instalar CSD Chat' | t }}</button>
+      </div>
+    }
+
     <button type="button" class="btn-ghost perfil__btn" [disabled]="checking()" (click)="buscarActualizacion()">
       {{ checking() ? ('Buscando…' | t) : ('🔄 ' + ('Buscar actualización' | t)) }}
     </button>
