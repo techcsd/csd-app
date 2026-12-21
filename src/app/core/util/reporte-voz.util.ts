@@ -103,6 +103,20 @@ export function rutaAudioReporte(usuarioId: string, reporteId: string, uuid: str
   return `${usuarioId}/${reporteId}/voz-${uuid}.${extensionAudio(mime)}`;
 }
 
+export type CausaFalloVoz = 'sin_consentimiento' | 'no_configurado' | 'sin_conexion' | 'servicio';
+
+/**
+ * Clasifica el fallo de `transcribe-now` / `reporte-desde-voz` por status HTTP y código del cuerpo. El servidor es la
+ * autoridad del consentimiento de IA (403 `sin_consentimiento_ia`): la copia local puede estar desfasada.
+ */
+export function causaDeFalloVoz(status: number | null | undefined, codigo: string | null | undefined): CausaFalloVoz {
+  if (codigo === 'sin_consentimiento_ia') return 'sin_consentimiento';
+  if (status === 503 || codigo === 'stt_not_configured') return 'no_configurado';
+  if (status == null || status === 0) return 'sin_conexion'; // functions.invoke no llegó a la edge
+  if (status === 403 && !codigo) return 'sin_consentimiento';
+  return 'servicio';
+}
+
 /** ¿El error de un RPC es «firma/función no encontrada» (PGRST202)? → el servidor aún no tiene ese parámetro. */
 export function esFirmaNoEncontrada(err: { message?: string; code?: string } | null | undefined): boolean {
   if (!err) return false;

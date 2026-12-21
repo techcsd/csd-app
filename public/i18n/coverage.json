@@ -1,8 +1,8 @@
 {
   "en": 99.94,
   "ht": 99.94,
-  "literales": 9191,
-  "conT": 9186,
+  "literales": 9192,
+  "conT": 9187,
   "sinT": 5,
   "pantallas": 311,
   "byScreen": {
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 282,
+      "conT": 283,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

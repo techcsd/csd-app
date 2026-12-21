@@ -3,6 +3,7 @@ import {
   escaleraCrearReporte,
   esFirmaNoEncontrada,
   extensionAudio,
+  causaDeFalloVoz,
   llenarSinPisar,
   resumenDeVoz,
   normalizarResultadoVoz,
@@ -116,6 +117,18 @@ describe('escaleraCrearReporte — voz sin texto', () => {
     expect(e[1]['p_descripcion']).toBe('');
     expect(String(e[2]['p_asunto'])).toContain('Reporte por voz');
     expect(String(e[2]['p_descripcion']).length).toBeGreaterThan(5);
+  });
+});
+
+describe('causaDeFalloVoz', () => {
+  it('403 sin_consentimiento_ia manda sobre el status', () => {
+    expect(causaDeFalloVoz(403, 'sin_consentimiento_ia')).toBe('sin_consentimiento');
+    expect(causaDeFalloVoz(403, null)).toBe('sin_consentimiento');
+  });
+  it('config, red y servicio', () => {
+    expect(causaDeFalloVoz(503, null)).toBe('no_configurado');
+    expect(causaDeFalloVoz(null, null)).toBe('sin_conexion');
+    expect(causaDeFalloVoz(502, 'stt_failed')).toBe('servicio');
   });
 });
 
