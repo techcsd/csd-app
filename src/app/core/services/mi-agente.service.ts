@@ -256,9 +256,9 @@ export class MiAgenteService {
   async compartirInformePdf(informeId: string, titulo: string): Promise<boolean> {
     try {
       const { data: res, error } = await this.supabase.client.functions.invoke('agente-personal', { body: { modo: 'pdf_url', informe_id: informeId } });
-      const url = (res as { url?: string } | null)?.url;
-      if (error || !url) return false;
-      const resp = await fetch(url);
+      const urlFirmada = (res as { url?: string } | null)?.url;
+      if (error || !urlFirmada) return false;
+      const resp = await fetch(urlFirmada);
       if (!resp.ok) return false;
       const data = await resp.blob();
       const filename = `${titulo.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'reporte'}.pdf`;
