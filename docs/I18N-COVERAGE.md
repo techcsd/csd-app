@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.94%** · **Kreyòl: 99.94%** (9194 textos medidos en 311 pantallas)
-- Textos con t(): 9189 · sin t(): 5
+- **English: 99.94%** · **Kreyòl: 99.94%** (9191 textos medidos en 311 pantallas)
+- Textos con t(): 9186 · sin t(): 5
 - Pantallas `enforce:true`: 252 de 311
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -177,7 +177,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/combustible-log | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-detalle | 115 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-externo | 104 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduce-transferencias | 56 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduce-transferencias | 53 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces | 97 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-historial | 46 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-hub | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |

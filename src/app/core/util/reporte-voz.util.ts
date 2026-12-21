@@ -23,6 +23,14 @@ export interface ResultadoVoz {
 
 const TIPOS: TipoReporteVoz[] = ['error', 'mejora', 'duda'];
 
+/** El servidor usa el vocabulario de la web (bug/sugerencia/comentario); la app usa error/mejora/duda. */
+function tipoDeServidor(t: unknown): TipoReporteVoz {
+  const v = typeof t === 'string' ? t.toLowerCase() : '';
+  if (v === 'mejora' || v === 'sugerencia') return 'mejora';
+  if (v === 'duda' || v === 'comentario' || v === 'pregunta') return 'duda';
+  return 'error'; // bug / error / desconocido
+}
+
 const texto = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const lista = (v: unknown, max: number, len: number): string[] =>
   Array.isArray(v) ? v.map((x) => texto(x, len)).filter(Boolean).slice(0, max) : [];
@@ -33,11 +41,13 @@ const lista = (v: unknown, max: number, len: number): string[] =>
  */
 export function normalizarResultadoVoz(raw: unknown): ResultadoVoz | null {
   if (!raw || typeof raw !== 'object') return null;
-  const r = raw as Record<string, unknown>;
+  // SGC responde `{ ok, reporte: {...} }`; se acepta también el objeto plano.
+  const top = raw as Record<string, unknown>;
+  const r = (top['reporte'] && typeof top['reporte'] === 'object' ? top['reporte'] : top) as Record<string, unknown>;
   const asunto = texto(r['asunto'], 80);
   const descripcion = texto(r['descripcion'], 4000);
   if (!asunto && !descripcion) return null;
-  const tipo = TIPOS.includes(r['tipo'] as TipoReporteVoz) ? (r['tipo'] as TipoReporteVoz) : 'error';
+  const tipo = tipoDeServidor(r['tipo']);
   return {
     tipo,
     asunto,
@@ -103,7 +113,7 @@ export interface VozEnvio {
 /**
  * Escalera de argumentos para `crear_reporte_app` (app vieja ↔ RPC nueva y al revés). De la más completa a la más
  * simple; cada paso se intenta solo si el anterior respondió «firma no encontrada»:
- *  1. contrato completo (audio + origen + estado + transcripción/resumen que la app ya obtuvo con señal),
+ *  1. contrato completo (audio + estado + transcripción/resumen que la app ya obtuvo con señal),
  *  2. contrato mínimo de SGC (solo `p_audio_path` / `p_audio_duracion`),
  *  3. sin audio (RPC anterior a EL2: el texto llega igual).
  * Sin voz devuelve un único paso (el de siempre).
@@ -116,7 +126,6 @@ export function escaleraCrearReporte(
   const minimo = { ...base, p_audio_path: voz.blobPath, p_audio_duracion: voz.duracionSeg };
   const completo = {
     ...minimo,
-    p_origen: 'voz',
     p_voz_estado: voz.estado,
     p_voz_transcripcion: voz.transcripcion,
     p_voz_resumen: voz.resumen,

@@ -36,6 +36,15 @@ describe('normalizarResultadoVoz', () => {
   });
 });
 
+describe('normalizarResultadoVoz — forma real de SGC', () => {
+  it('desenvuelve {ok, reporte} y traduce bug→error, sugerencia→mejora, comentario→duda', () => {
+    const base = { asunto: 'a', descripcion: 'd', pasos: [], resumen: [] };
+    expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'bug' } })?.tipo).toBe('error');
+    expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'sugerencia' } })?.tipo).toBe('mejora');
+    expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'comentario' } })?.tipo).toBe('duda');
+  });
+});
+
 describe('descripcionDesdeVoz', () => {
   it('arma descripción + pantalla + pasos + impide', () => {
     const t = descripcionDesdeVoz({
@@ -78,7 +87,7 @@ describe('escaleraCrearReporte (app vieja ↔ RPC nueva)', () => {
   it('con voz: completo → mínimo del contrato → sin audio; todos con el mismo p_id (idempotente)', () => {
     const e = escaleraCrearReporte(base, { blobPath: 'u/r/voz-1.webm', duracionSeg: 42, estado: 'pendiente', transcripcion: null, resumen: null });
     expect(e.length).toBe(3);
-    expect(e[0]['p_origen']).toBe('voz');
+    expect(e[0]['p_origen']).toBeUndefined(); // el servidor lo deduce del audio
     expect(e[0]['p_voz_estado']).toBe('pendiente');
     expect(e[1]['p_audio_path']).toBe('u/r/voz-1.webm');
     expect(e[1]['p_origen']).toBeUndefined();
