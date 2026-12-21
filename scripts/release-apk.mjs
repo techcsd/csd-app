@@ -215,6 +215,8 @@ if (!registerOnly) {
   };
   // chat usa version-chat.json: NUNCA pisa el version.json de csd.
   await upload(P.versionJson, JSON.stringify(versionJson, null, 2), 'application/json');
+  // Regla Y2 — /app-movil del SGC web lee app-releases/chat/version.json ({versionName,url}) para el botón de descarga de CSD Chat.
+  if (PRODUCTO === 'chat') await upload('chat/version.json', JSON.stringify({ versionName: VERSION, url: publicUrl, entorno: ENV, released_at: RELEASED_AT }, null, 2), 'application/json');
   console.log('\nAPK download URL:\n  ' + publicUrl);
   console.log(`${P.versionJson}:\n  ` + `${URL}/storage/v1/object/public/${bucket}/${P.versionJson}`);
 } else {

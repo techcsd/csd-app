@@ -239,7 +239,7 @@ export class MiAgentePage implements OnInit {
 
   async compartirPdf(i: AgenteInforme): Promise<void> {
     if (!i.pdf_path) return;
-    const ok = await this.svc.compartirInformePdf(i.pdf_path, this.tituloInforme(i));
+    const ok = await this.svc.compartirInformePdf(i.id, this.tituloInforme(i));
     if (!ok) this.toast.error(this.i18n.t('No pude abrir el PDF. Revisa tu conexión.'));
   }
 

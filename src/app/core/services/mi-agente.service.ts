@@ -252,19 +252,15 @@ export class MiAgenteService {
   }
 
   // ── Reportes (EK4) ──────────────────────────────────────────────────────────
-  /** Descarga el PDF del reporte (bucket `sgc-agente`) y lo comparte (hoja nativa / descarga en PWA). */
-  async compartirInformePdf(pdfPath: string, titulo: string): Promise<boolean> {
+  /** Pide a la edge `agente-personal` ({modo:'pdf_url', informe_id}) una URL firmada de 5 min del PDF y lo comparte (hoja nativa / descarga en PWA). */
+  async compartirInformePdf(informeId: string, titulo: string): Promise<boolean> {
     try {
-      // El bucket de los PDF del agente aún no está definido en el servidor: se prueban los candidatos.
-      let data: Blob | null = null;
-      for (const bucket of ['sgc-agente', 'reportes']) {
-        const r = await this.supabase.client.storage.from(bucket).download(pdfPath);
-        if (!r.error && r.data) {
-          data = r.data;
-          break;
-        }
-      }
-      if (!data) return false;
+      const { data: res, error } = await this.supabase.client.functions.invoke('agente-personal', { body: { modo: 'pdf_url', informe_id: informeId } });
+      const url = (res as { url?: string } | null)?.url;
+      if (error || !url) return false;
+      const resp = await fetch(url);
+      if (!resp.ok) return false;
+      const data = await resp.blob();
       const filename = `${titulo.replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'reporte'}.pdf`;
       if (Capacitor.isNativePlatform()) {
         const buf = new Uint8Array(await data.arrayBuffer());

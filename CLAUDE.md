@@ -96,6 +96,13 @@ El hijo (app) **ya no aplica DDL directo** (`apply-migration.mjs` está retirado
 - **Web**: el registro corre en cada deploy a `main` (hook de build/CI); el auto-registro al arrancar la app queda como red de seguridad (idempotente).
 - Publicar/forzar mínima al usuario es un paso aparte del admin en SGC (flags `publicada`/`minima`); registrar en el historial NO publica.
 
+## Regla Y2 — todo release deja los APK descargables y con acceso para todos (Xaviel, 21-dic-2026, no negociable)
+**Cada actualización que sale (dev y prod) DEBE terminar con los DOS APK compilados y publicados — CSD App (`npm run apk` + `apk:publish`) y CSD Chat (`--producto chat`) — y con la versión nueva accesible para descargar por TODOS los usuarios, no solo por la actualización in-app.**
+- Compilar ambos productos siempre, aunque el cambio parezca de uno solo; verificar que `csd-app-latest.apk` y `csd-chat-latest.apk` del bucket del entorno respondan HTTP 200 y que la versión publicada coincida.
+- Acceso visible al usuario: el módulo **CSD App** del SGC web (padre) debe mostrar la versión vigente de CSD App y de CSD Chat con su enlace de descarga APK y el enlace de la PWA (Android: APK; iPhone/PC: PWA `app.`/`chat.`, «Compartir › Agregar a inicio»). Dentro de la app: Inicio y Mi perfil enlazan a CSD Chat (`core/utils/abrir-csd-chat.util.ts`) y `/instalar` ofrece el APK.
+- Si el módulo del SGC aún no lista algo (p. ej. `movil_chat` sin el SQL `2026-12-18-ek3-app-versiones-producto.sql`), dejar el SQL/pedido fechado en `sql-para-sgc/` y avisar al padre; el cierre de la ronda NO se da por completo hasta que esté listado o quede registrado como pendiente del padre en HANDOFF.
+- El bloque «En dev / En prod» del HANDOFF debe decir que ambos APK están publicados y con qué enlace se descargan.
+
 ## Status
 M1 (Foundations) complete: scaffold, auth+PIN, offline engine, design system, Home gating, PWA. See HANDOFF.md.
 
