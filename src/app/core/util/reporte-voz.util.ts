@@ -59,6 +59,14 @@ export function normalizarResultadoVoz(raw: unknown): ResultadoVoz | null {
   };
 }
 
+/** `voz_resumen` llega como lista (app) o como objeto `{ resumen: [...] }` (servidor): siempre lista de textos. */
+export function resumenDeVoz(v: unknown): string[] | null {
+  const lista = Array.isArray(v) ? v : v && typeof v === 'object' ? (v as { resumen?: unknown }).resumen : null;
+  if (!Array.isArray(lista)) return null;
+  const out = lista.filter((x): x is string => typeof x === 'string' && !!x.trim()).slice(0, 5);
+  return out.length ? out : null;
+}
+
 /** Texto de «Cuéntanos» armado con lo que entendió la IA (el formulario solo tiene título y descripción). */
 export function descripcionDesdeVoz(r: ResultadoVoz): string {
   const partes: string[] = [];

@@ -2,8 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { throwSyncError, SyncService } from '../sync/sync.service';
 import { UserContextService } from './user-context.service';
-import { AudioNotasService } from './audio-notas.service';
-import { escaleraCrearReporte, esFirmaNoEncontrada, rutaAudioReporte, VozEstado } from '../util/reporte-voz.util';
+import { escaleraCrearReporte, esFirmaNoEncontrada, resumenDeVoz, rutaAudioReporte, VozEstado } from '../util/reporte-voz.util';
 
 /** Matches the crear_reporte_app RPC domain (tipo ∈ 'duda'|'error'|'mejora'). */
 export type ReporteTipo = 'error' | 'mejora' | 'duda';
@@ -41,6 +40,7 @@ export interface MiReporte {
   /** EL2 — 'voz' si nació de una nota de voz. */
   origen?: string | null;
   voz_estado?: VozEstado | null;
+  /** El servidor puede guardarlo como lista o como `{ resumen: [...] }`: se normaliza a lista al leerlo. */
   voz_resumen?: string[] | null;
   voz_transcripcion?: string | null;
 }
@@ -61,7 +61,6 @@ export class ReportesService {
   private supabase = inject(SupabaseService);
   private sync = inject(SyncService);
   private ctx = inject(UserContextService);
-  private audios = inject(AudioNotasService);
 
   constructor() {
     this.registerHandler();
@@ -129,7 +128,8 @@ export class ReportesService {
     if (r.error) r = await pedir(`${base}, editado_en, duplicado_de`);
     if (r.error) r = await pedir(base);
     if (r.error) throw new Error(r.error.message);
-    return (r.data as unknown as MiReporte[]) ?? [];
+    const filas = ((r.data as unknown as MiReporte[]) ?? []).map((x) => ({ ...x, voz_resumen: resumenDeVoz(x.voz_resumen) }));
+    return filas;
   }
 
   /** EH7a — edita asunto y descripción de un reporte propio (RPC `reporte_usuario_editar`; el servidor valida abierto + sin tomar). */
@@ -145,11 +145,13 @@ export class ReportesService {
   /** EL2 — la nota de voz de un reporte propio (URL firmada, 1 h) o null si no hay / no se pudo leer. Online. */
   async notaDeVoz(reporteId: string): Promise<{ url: string; duracionSeg: number | null } | null> {
     try {
-      const notas = await this.audios.list('reporte_usuario', reporteId);
-      const n = notas[0];
-      if (!n) return null;
-      const url = await this.audios.signedUrl(n.bucket || 'reportes', n.path);
-      return url ? { url, duracionSeg: n.duracion_seg } : null;
+      // SGC guarda la ruta en `reportes_usuario.voz_audio_path` (bucket `reportes`); RLS: solo el autor y admin.
+      const { data, error } = await this.supabase.client.from('reportes_usuario').select('voz_audio_path, voz_duracion_s').eq('id', reporteId).maybeSingle();
+      const path = (data as { voz_audio_path?: string | null } | null)?.voz_audio_path;
+      if (error || !path) return null;
+      const firmada = await this.supabase.client.storage.from('reportes').createSignedUrl(path, 3600);
+      const url = firmada.data?.signedUrl ?? null;
+      return url ? { url, duracionSeg: (data as { voz_duracion_s?: number | null }).voz_duracion_s ?? null } : null;
     } catch {
       return null;
     }

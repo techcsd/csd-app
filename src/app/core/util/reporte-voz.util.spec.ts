@@ -4,6 +4,7 @@ import {
   esFirmaNoEncontrada,
   extensionAudio,
   llenarSinPisar,
+  resumenDeVoz,
   normalizarResultadoVoz,
   rutaAudioReporte,
 } from './reporte-voz.util';
@@ -42,6 +43,16 @@ describe('normalizarResultadoVoz — forma real de SGC', () => {
     expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'bug' } })?.tipo).toBe('error');
     expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'sugerencia' } })?.tipo).toBe('mejora');
     expect(normalizarResultadoVoz({ ok: true, reporte: { ...base, tipo: 'comentario' } })?.tipo).toBe('duda');
+  });
+});
+
+describe('resumenDeVoz', () => {
+  it('acepta lista, objeto {resumen} y descarta lo demás', () => {
+    expect(resumenDeVoz(['a', 'b'])).toEqual(['a', 'b']);
+    expect(resumenDeVoz({ tipo: 'comentario', resumen: ['x'] })).toEqual(['x']);
+    expect(resumenDeVoz({ resumen: [] })).toBeNull();
+    expect(resumenDeVoz(null)).toBeNull();
+    expect(resumenDeVoz('texto')).toBeNull();
   });
 });
 
