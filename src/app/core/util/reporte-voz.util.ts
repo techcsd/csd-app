@@ -3,7 +3,7 @@
 /** Duración máxima de la nota (3 min, EL2b). */
 export const MAX_VOZ_SEG = 180;
 
-/** Textos que la app manda cuando la persona no escribió nada y el servidor llenará el reporte luego (EL2e). */
+/** Relleno SOLO para servidores anteriores a EL2 (el actual de SGC espera título y descripción vacíos y pone el suyo). */
 export const ASUNTO_VOZ_VACIO = 'Reporte por voz';
 export const DESCRIPCION_VOZ_VACIA = 'Nota de voz adjunta. Se transcribe y se llena sola.';
 
@@ -138,5 +138,11 @@ export function escaleraCrearReporte(
     p_voz_transcripcion: voz.transcripcion,
     p_voz_resumen: voz.resumen,
   };
-  return [completo, minimo, base];
+  // Último escalón (RPC anterior a EL2): ahí el texto no puede ir vacío, se le pone el relleno de siempre.
+  const sinAudio = {
+    ...base,
+    p_asunto: String(base['p_asunto'] ?? '').trim() ? base['p_asunto'] : ASUNTO_VOZ_VACIO,
+    p_descripcion: String(base['p_descripcion'] ?? '').trim() ? base['p_descripcion'] : DESCRIPCION_VOZ_VACIA,
+  };
+  return [completo, minimo, sinAudio];
 }
