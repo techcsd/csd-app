@@ -51,9 +51,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'CSD Chat ya recibe notificaciones';
+const TITULO = 'CSD Chat pide solo los permisos que usa';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'CSD Chat', d: 'CSD Chat ya recibe notificaciones push de tus mensajes y de Mi agente, también con la app cerrada.' },
+  { t: 'seguridad', m: 'CSD Chat', d: 'CSD Chat ya no incluye permisos de ubicación ni de grabación en segundo plano: solo pide cámara, micrófono (notas de voz) y notificaciones.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

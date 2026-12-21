@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- EK3 — Manifest del producto `chat` (CSD Chat, ambos entornos y canales). CSD Chat es SOLO mensajería +
+     Mi agente: no rastrea GPS ni graba reuniones. El manifest principal es el de CSD App, así que sin este
+     overlay el AAB/APK de chat heredaba ubicación (incl. en segundo plano), el servicio de micrófono y el de
+     ubicación, lo que (a) contradice su formulario de Seguridad de datos y (b) Play lo rechaza sin
+     justificación. Se ELIMINAN del manifest fusionado con tools:node="remove". Se conservan: INTERNET,
+     CAMERA y RECORD_AUDIO (fotos y notas de voz del chat), POST_NOTIFICATIONS, VIBRATE, SCHEDULE_EXACT_ALARM
+     y RECEIVE_BOOT_COMPLETED (recordatorios de Mi agente con la app cerrada). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+
+    <application>
+        <!-- Rastreo GPS en segundo plano (plugin background-geolocation): no aplica a chat. -->
+        <service
+            android:name="com.equimaps.capacitor_background_geolocation.BackgroundGeolocationService"
+            tools:node="remove" />
+        <!-- Grabadora de reuniones presenciales (EJ4): no aplica a chat. -->
+        <service
+            android:name=".MeetingRecorderService"
+            tools:node="remove" />
+    </application>
+
+</manifest>
