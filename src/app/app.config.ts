@@ -239,7 +239,7 @@ export const appConfig: ApplicationConfig = {
           if (previo) {
             const m = (previo.motivo ?? '').toLowerCase();
             const tipo = m.startsWith('timeout') ? 'timeout' : m.startsWith('script') ? 'script_no_cargo' : /chunk|module|mime/.test(m) ? 'chunk_perdido' : 'error';
-            void er.report('crash', `arranque: pantalla de rescate (${tipo})`, { ua: previo.ua ?? null, detalle: previo.motivo ?? null, ...ctxArranque });
+            void er.report('crash', `arranque: pantalla de rescate (${tipo})`, { causa: `rescate_${tipo}`, ua: previo.ua ?? null, detalle: previo.motivo ?? null, ...ctxArranque });
           }
           if (recarga) void er.report('info', `arranque: recarga por ${recarga.motivo ?? 'desconocido'}`, ctxArranque);
           else if (paintMs !== null && paintMs > 8000) void er.report('info', 'arranque: lento (más de 8 s hasta pintar)', ctxArranque);

@@ -1,6 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { throwSyncError, SyncService } from '../sync/sync.service';
+import { UserContextService } from './user-context.service';
+import { AudioNotasService } from './audio-notas.service';
+import { escaleraCrearReporte, esFirmaNoEncontrada, rutaAudioReporte, VozEstado } from '../util/reporte-voz.util';
 
 /** Matches the crear_reporte_app RPC domain (tipo ∈ 'duda'|'error'|'mejora'). */
 export type ReporteTipo = 'error' | 'mejora' | 'duda';
@@ -12,6 +15,15 @@ export interface ReporteCaptura {
   descripcion: string;
   /** Optional evidence photos (compressed blobs), uploaded to the `reportes` bucket. */
   fotos?: Blob[];
+  /** EL2 — nota de voz (máx. 3 min). Viaja por el outbox como un adjunto más; sin señal el servidor la transcribe después. */
+  voz?: {
+    blob: Blob;
+    duracionSeg: number;
+    estado: VozEstado;
+    /** Lo que la app ya obtuvo con señal (opcional; el servidor lo vuelve a hacer si falta). */
+    transcripcion?: string | null;
+    resumen?: string[] | null;
+  };
 }
 
 /** EH7a — un reporte propio, tal como lo ve su autor. */
@@ -26,6 +38,11 @@ export interface MiReporte {
   asignado_a: string | null;
   editado_en?: string | null;
   duplicado_de?: string | null;
+  /** EL2 — 'voz' si nació de una nota de voz. */
+  origen?: string | null;
+  voz_estado?: VozEstado | null;
+  voz_resumen?: string[] | null;
+  voz_transcripcion?: string | null;
 }
 
 /** EH7a — ¿el autor todavía puede editarlo? (abierto y nadie lo tomó; el servidor lo vuelve a validar). */
@@ -43,6 +60,8 @@ export function puedeEditarReporte(r: Pick<MiReporte, 'estado' | 'asignado_a'>):
 export class ReportesService {
   private supabase = inject(SupabaseService);
   private sync = inject(SyncService);
+  private ctx = inject(UserContextService);
+  private audios = inject(AudioNotasService);
 
   constructor() {
     this.registerHandler();
@@ -62,12 +81,37 @@ export class ReportesService {
       blob,
     }));
 
+    // EL2 — la nota de voz va como adjunto del mismo outbox (slot `voz`), con ruta fija desde ya → reintentos idempotentes.
+    const voz = input.voz;
+    if (voz) {
+      fotos.push({
+        id: crypto.randomUUID(),
+        bucket: 'reportes',
+        path: rutaAudioReporte(this.ctx.profile()?.id ?? 'sin-usuario', id, crypto.randomUUID(), voz.blob.type),
+        slot: 'voz',
+        blob: voz.blob,
+      });
+    }
+
     await this.sync.enqueue({
       id,
       tipo_op: 'reporte',
-      payload: { id, tipo: input.tipo, asunto, descripcion },
+      payload: {
+        id,
+        tipo: input.tipo,
+        asunto,
+        descripcion,
+        ...(voz
+          ? {
+              voz_estado: voz.estado,
+              voz_duracion: Math.round(voz.duracionSeg),
+              voz_transcripcion: voz.transcripcion ?? null,
+              voz_resumen: voz.resumen ?? null,
+            }
+          : {}),
+      },
       fotos,
-      resumen: { tipo: input.tipo, asunto },
+      resumen: { tipo: input.tipo, asunto, ...(voz ? { voz: true } : {}) },
     });
   }
 
@@ -77,9 +121,12 @@ export class ReportesService {
    */
   async misReportes(usuarioId: string): Promise<MiReporte[]> {
     const base = 'id, tipo, asunto, descripcion, estado, respuesta_admin, created_at, asignado_a';
+    const voz = 'origen, voz_estado, voz_resumen, voz_transcripcion';
     const pedir = (cols: string) =>
       this.supabase.client.from('reportes_usuario').select(cols).eq('usuario_id', usuarioId).order('created_at', { ascending: false }).limit(50);
-    let r = await pedir(`${base}, editado_en, duplicado_de`);
+    // Columnas nuevas tolerantes (de más completa a base): sin las de voz / sin editado_en el servidor aún no las tiene.
+    let r = await pedir(`${base}, editado_en, duplicado_de, ${voz}`);
+    if (r.error) r = await pedir(`${base}, editado_en, duplicado_de`);
     if (r.error) r = await pedir(base);
     if (r.error) throw new Error(r.error.message);
     return (r.data as unknown as MiReporte[]) ?? [];
@@ -95,16 +142,51 @@ export class ReportesService {
     if (error) throw new Error(error.message);
   }
 
+  /** EL2 — la nota de voz de un reporte propio (URL firmada, 1 h) o null si no hay / no se pudo leer. Online. */
+  async notaDeVoz(reporteId: string): Promise<{ url: string; duracionSeg: number | null } | null> {
+    try {
+      const notas = await this.audios.list('reporte_usuario', reporteId);
+      const n = notas[0];
+      if (!n) return null;
+      const url = await this.audios.signedUrl(n.bucket || 'reportes', n.path);
+      return url ? { url, duracionSeg: n.duracion_seg } : null;
+    } catch {
+      return null;
+    }
+  }
+
   private registerHandler(): void {
     this.sync.register('reporte', async (payload, photoPaths) => {
-      const fotos = Object.values(photoPaths).map((path) => ({ storage_path: path }));
-      const { error } = await this.supabase.client.rpc('crear_reporte_app', {
+      // La nota de voz (slot `voz`) NO es una foto: se manda como p_audio_path, no dentro de p_fotos.
+      const { voz: audioPath, ...soloFotos } = photoPaths;
+      const fotos = Object.values(soloFotos).map((path) => ({ storage_path: path }));
+      const base = {
         p_id: payload['id'],
         p_tipo: payload['tipo'],
         p_asunto: payload['asunto'],
         p_descripcion: payload['descripcion'],
         p_fotos: fotos,
-      });
+      };
+      const pasos = escaleraCrearReporte(
+        base,
+        audioPath
+          ? {
+              blobPath: audioPath,
+              duracionSeg: Number(payload['voz_duracion'] ?? 0),
+              estado: (payload['voz_estado'] as VozEstado) ?? 'pendiente',
+              transcripcion: (payload['voz_transcripcion'] as string | null) ?? null,
+              resumen: (payload['voz_resumen'] as string[] | null) ?? null,
+            }
+          : null,
+      );
+      // App vieja ↔ RPC nueva y al revés: si el servidor no conoce los parámetros de voz, se degrada un escalón (el texto
+      // SIEMPRE llega; mismo p_id en todos los pasos → idempotente).
+      let error: { message?: string; code?: string } | null = null;
+      for (const args of pasos) {
+        const r = await this.supabase.client.rpc('crear_reporte_app', args);
+        error = r.error;
+        if (!error || !esFirmaNoEncontrada(error)) break;
+      }
       // A returned error is a server rejection (validation) → don't retry forever.
       if (error) throwSyncError(error);
     });

@@ -106,3 +106,13 @@ Datos y permisos que esta versión añade y que **no estaban declarados**:
 5. **Preferencia «Avisos de mensajes en»** (CSD Chat / CSD App / ambas) y `producto` del token de notificaciones: no son datos nuevos de la persona.
 **Terceros nuevos: ninguno** (Google Calendar entra por el servidor del SGC; Groq/Anthropic ya declarados).
 **Para Xaviel (CI13):** revisar `DATOS-Y-TERCEROS.md` del padre (§ Ronda EK), la **política de privacidad** (recordatorios, hechos de actividad 180 días, calendario de Google) y crear la **ficha de CSD Chat en Play** con su propio formulario de Seguridad de datos; la PWA de iPhone no necesita ficha.
+
+---
+
+## Revisión contra la 2.85.0 (EL2, 18-dic-2026) — Reportar con nota de voz (regla CI13)
+Dato que esta versión añade y que **no estaba declarado como uso**:
+1. **Nota de voz en un reporte** (Reportar → «Toca y cuéntalo con tu voz», máx. 3 min). El audio (webm/m4a) se sube al bucket privado `reportes` (`<usuario>/<reporte>/voz-<uuid>.<ext>`) y se registra en `audio_notas` (`entidad_tipo='reporte_usuario'`). Con señal y **consentimiento de IA** (`ia`) se transcribe (`transcribe-now`, proveedor Groq) y el **texto** pasa a Anthropic (Haiku, edge `reporte-desde-voz`) para llenar tipo/asunto/descripción y un resumen. Sin consentimiento el audio se envía igual **sin transcribir**. Sin señal el audio entra al outbox y el servidor lo transcribe después (solo si hay consentimiento).
+   - **Retención:** el audio se borra a los **90 días** de resuelto/descartado el reporte (job de SGC por la Storage API); la transcripción y el resumen se quedan en el reporte.
+   - **Play — Seguridad de datos:** *Audio* (grabaciones de voz) → ya declarado; añadir finalidad «soporte/reportes». **Apple — Privacidad:** *Datos de audio* → ya declarado.
+**Terceros:** ninguno nuevo. **Groq** (voz→texto) y **Anthropic** (texto) ya estaban declarados para Compa y reuniones; esta función los usa también para reportes.
+**Para Xaviel (regla CI13):** reflejar este uso (audio de reportes, 90 días) en `DATOS-Y-TERCEROS.md` del padre, en la política pública y en los formularios de Play/Apple antes de publicar en tienda.
