@@ -125,7 +125,8 @@ export class ReportarPage extends GuardedWizard {
     if (turno !== this.vozTurno) return; // repitió o borró la nota mientras se procesaba
     this.vozProcesando.set(false);
     if (!r.ok) {
-      this.vozEstado.set(r.causa === 'vacio' ? 'fallo' : 'pendiente');
+      // El servidor manda en el consentimiento de IA: sin él el audio se envía igual, solo que sin transcribir (EL2g).
+      this.vozEstado.set(r.causa === 'vacio' ? 'fallo' : r.causa === 'sin_consentimiento' ? 'sin_consentimiento' : 'pendiente');
       this.vozAviso.set(this.i18n.t(r.mensaje));
       return;
     }
