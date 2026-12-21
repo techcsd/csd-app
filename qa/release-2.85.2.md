@@ -7,6 +7,8 @@
 
 OK: 2026-12-21 publicación a prod autorizada por Xaviel («prueba todo tú y en prod, y envía todo a prod ya si todo está bien»).
 
-## Pendiente (prod, con 2.85.2 instalado)
-- [ ] QA prod con la IA activada (Perfil › Asistente con IA): autollenado con voz.
-- [ ] QA prod sin IA: aviso «Enviaremos tu nota tal cual…» y el audio llega con `voz_estado='sin_consentimiento'`.
+## Probado en prod (Samsung, usuario QA «desarrollador», 2.85.2)
+- [x] Actualización in-app 2.73.4 → 2.85.1 y 2.85.1 → 2.85.2: banner → Actualizar ahora → Instalar (+ «Analizar app» de Play Protect la 2ª vez). Datos y sesión intactos. **No relanzar la app mientras Play Protect verifica** (rechaza la instalación).
+- [x] Sin IA activada: aviso «Enviaremos tu nota tal cual…», el reporte llega con  y el audio guardado (reporte de prueba «QA prueba voz sin IA»: **descartarlo a mano**, la conexión SGC pedía re-autenticarse).
+- [x] Con IA activada (Perfil › Asistente con IA): transcribe y llena título, descripción y «Esto entendimos». No se envió ese segundo reporte.
+- [ ] Sin probar: transferencia sin vehículo, combustible tras el hotfix el1, tope de 3:00, reporte sin señal en prod.
