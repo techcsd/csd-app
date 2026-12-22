@@ -39,7 +39,9 @@
 .chatshell__main {
   position: relative;
   overflow: hidden;
-  ::ng-deep > * {
+  // EM7 — solo la pantalla enrutada (hermana POSTERIOR del router-outlet). Con `> *` el propio
+  // <router-outlet> también medía 100% y empujaba la pantalla fuera de la vista: Chats salía vacío.
+  ::ng-deep > router-outlet + * {
     display: block;
     height: 100%;
   }
