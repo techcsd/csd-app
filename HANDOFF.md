@@ -1,5 +1,20 @@
 # HANDOFF — CSD App
 
+## 22-dic-2026 — Ronda EM (PROMPT-179): Alquiler, CSD Chat renovado, Mi agente, tickets — v2.87.0 **EN DEV, sin prod** (+ hotfix 2.86.2 chat vacío en dev)
+
+**En dev / En prod:** **En dev:** 2.86.2 (hotfix CSD Chat vacío) publicada de CSD App y CSD Chat (APK `csd-app-latest.apk` y `csd-chat-latest.apk` en 200); 2.87.0 en la rama `feature/em-ronda-21122026` (worktree `csd-app-em2`). **En prod:** sigue 2.86.1. **NADA probado en teléfono** (cable USB roto): casillas en `qa/release-2.86.2.md` y `qa/release-2.87.0.md`. Prod necesita OK nombrado de Xaviel + prueba in-app + `release-check`.
+
+- **Causa del chat vacío (2.86.2):** `chat-shell.scss` daba `height:100%` a todos los hijos de `<main>`, incluido el `<router-outlet>` (hermano ANTES de la pantalla): la empujaba fuera y la recortaba. Reproducido en Edge headless; fix `router-outlet + *` + spec. El crash de Dexie del 20-dic NO se verificó.
+- **F1 (EM7):** PIN opcional apagado en Chat (`pinOpcionalGuard`), íconos SVG (`app-icon` ampliado), lista/hilo estilo chat conocido, Responder/Copiar con toque largo. **No hecho (servidor no lo tiene):** filtro Obras, «en línea/visto», borrar/reenviar, doble check en la lista (pedido en `sql-para-sgc/2026-12-22-em7-listar-conversaciones-ultimo-autor.sql`); la respuesta viaja como cita `> ` en el texto (la web la verá cruda).
+- **F3 (EM10):** módulo Alquiler completo (lista, reporte del día por outbox con foto de talonario, historial, supervisor, combustible, usuario externo aislado). `alquiler_mis_contratos` solo da resumen por día: lectura completa pedida en `sql-para-sgc/2026-12-22-em10-app-lectura-reportes.sql` (la app degrada). Pendiente del padre: avisos 6 p. m. y >48 h.
+- **F2:** Mi agente con «Ir al pendiente» (mapa único `ruta-pendiente.util.ts`), entregas agrupadas por plantilla, vista Oficina SVG (`@defer`).
+- **F4/F8:** código RP, reintento ×3 de voz, transferencias (selector de vehículo con `p_vehiculo_id`, «Aceptaciones sin enviar», reintento al abrir), filtro por estado, cierre «en su momento», tarjeta de informe, notificaciones al elemento exacto, EM16 con `solo_articulos_odoo`, EM11.7.
+- **F5:** calendario. **F6:** entradas/salidas compartidas (`.mv-*`, `animate.enter/leave`) solo en hoja, diálogos, toast, vacío; **el barrido pantalla por pantalla NO se hizo**.
+- **No hecho:** EM11.5 (vincular conduce suelto en la aprobación; existe `requisicion_vincular_conduce` en dev), selector de requisiciones sin `app-articulo-picker` con la lógica Odoo, EM-H4 (la op atascada vive en el teléfono del chofer; 0 filas en telemetría), Mi agente «vista oficina» con equipo, prueba visual y en teléfono de todo.
+- **Gotchas:** (1) `git stash` es COMPARTIDO entre worktrees: dos agentes se pisaron; no usar stash entre worktrees. (2) `ConducesService` se sacó del bundle inicial (`bootLazy`): el inicial estaba 12 kB sobre 1,5 MB. (3) i18n ht de las claves nuevas es generada sin hablante nativo. (4) Docs CI13 actualizados (`TIENDAS-DATOS.md` externos, `TIENDAS-CHAT.md` PIN): avisar para política/formularios.
+- **Pasos de Xaviel:** probar en teléfono; crear un externo de prueba; revisar traducciones ht; decidir OK a prod (SGC 1.249.0 también está solo en dev: el servidor de Alquiler/RP no existe en prod todavía → **no subir la app a prod antes que SGC 1.249.0**).
+
+
 ## 22-dic-2026 — aviso del borrador en Salida de material — v2.86.1
 
 **En dev / En prod:** **En dev y prod:** 2.86.1 de CSD App y CSD Chat publicadas (`minima` sigue en 2.71.5); APK `csd-app-latest.apk` y `csd-chat-latest.apk` en el bucket del entorno. Salió por orden de Xaviel sin prueba en teléfono (cable roto); su lista está en `qa/release-2.86.1.md`.

@@ -1,6 +1,6 @@
 <div class="screen thread">
   <header class="thread__header">
-    <button type="button" class="thread__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <button type="button" class="thread__back" (click)="back()" [attr.aria-label]="'Atrás' | t"><app-icon name="atras" [size]="22" /></button>
     <button
       type="button"
       class="thread__id"
@@ -12,7 +12,7 @@
       @if (esGrupo() && avatarUrl()) {
         <img class="thread__avatar" [src]="avatarUrl()" alt="" (click)="verFotoGrande($event, avatarUrl())" />
       } @else {
-        <span class="thread__avatar thread__avatar--letra">{{ (titulo() || '?').charAt(0) }}</span>
+        <span [class]="'thread__avatar thread__avatar--letra av--' + tono(titulo())">{{ iniciales(titulo()) }}</span>
       }
       <span class="thread__id-main">
         <span class="thread__title">{{ titulo() }}</span>
@@ -46,7 +46,7 @@
           </button>
         }
         @default {
-          <span class="thread__tick" [attr.data-estado]="estadoRecibo(m)">{{ estadoRecibo(m) === 'enviado' ? '✓' : '✓✓' }}</span>
+          <span class="thread__tick" [attr.data-estado]="estadoRecibo(m)"><app-icon [name]="estadoRecibo(m) === 'enviado' ? 'check' : 'doble-check'" [size]="16" /></span>
         }
       }
     }
@@ -86,22 +86,24 @@
               } @else {
                 <span class="thread__audio-cargando">{{ 'Enviando nota de voz…' | t }}</span>
               }
+              <span class="thread__meta thread__meta--in">
+                <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
+                <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
+              </span>
             </div>
-            <span class="thread__meta">
-              <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
-              <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
-            </span>
           </div>
         } @else {
-          <div class="thread__msg" [class.thread__msg--mio]="esMio(m)">
-            @if (!esMio(m)) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
+          <div class="thread__msg" [class.thread__msg--mio]="esMio(m)"
+            (pointerdown)="largoIniciar(m)" (pointerup)="largoCancelar()" (pointermove)="largoCancelar()" (pointercancel)="largoCancelar()" (pointerleave)="largoCancelar()"
+            (contextmenu)="$event.preventDefault(); abrirMenuMsg(m)">
+            @if (!esMio(m) && esGrupo()) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
             @if (esImagen(m)) {
               @if (urlAdjunto(m); as u) {
                 <button type="button" class="thread__img-btn" (click)="verImagen(m)">
                   <img class="thread__img" [src]="u" [alt]="m.archivo_nombre || ('Imagen' | t)" loading="lazy" />
                 </button>
               } @else {
-                <span class="thread__img thread__img--cargando">📷 {{ 'Enviando…' | t }}</span>
+                <span class="thread__img thread__img--cargando"><app-icon name="camara" [size]="18" /> {{ 'Enviando…' | t }}</span>
               }
             } @else if (esArchivo(m)) {
               <!-- AS10 — card de documento: icono por tipo, nombre + peso, Ver/Descargar -->
@@ -128,14 +130,27 @@
                 }
               </div>
             }
-            @if (m.contenido) {
+            @if (m.contenido && esInforme(m.contenido)) {
+              <!-- EM13 — informe del agente (markdown) como tarjeta; los viejos con ## y tablas también se convierten -->
+              <app-informe-card [texto]="m.contenido" />
+            } @else if (m.contenido) {
               <!-- AX3 — texto con links http/https clickeables (linkify seguro) -->
-              <span class="thread__burbuja">@for (s of segmentos(m.contenido); track $index) {@if (s.link) {<a class="thread__link" [href]="s.v" target="_blank" rel="noopener noreferrer" (click)="$event.preventDefault(); abrirLink(s.v)">{{ s.v }}</a>} @else {{{ s.v }}}}</span>
+              <span class="thread__burbuja">
+                @if (partes(m.contenido); as p) {
+                  @if (p.cita) { <span class="thread__cita">{{ p.cita }}</span> }
+                  @for (s of segmentos(p.resto); track $index) {@if (s.link) {<a class="thread__link" [href]="s.v" target="_blank" rel="noopener noreferrer" (click)="$event.preventDefault(); abrirLink(s.v)">{{ s.v }}</a>} @else {{{ s.v }}}}
+                }
+                <span class="thread__meta thread__meta--in">
+                  <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
+                  <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
+                </span>
+              </span>
+            } @else {
+              <span class="thread__meta">
+                <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
+                <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
+              </span>
             }
-            <span class="thread__meta">
-              <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
-              <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
-            </span>
           </div>
         }
       }
@@ -146,13 +161,13 @@
     <div class="thread__adj-backdrop" (click)="toggleMenuAdjuntar()"></div>
     <div class="thread__adj-menu">
       <button type="button" class="thread__adj-op" appTapScale [disabled]="adjuntando()" (click)="adjuntarCamara()">
-        <span class="thread__adj-emoji">📷</span> {{ 'Cámara' | t }}
+        <app-icon name="camara" [size]="24" /> {{ 'Cámara' | t }}
       </button>
       <button type="button" class="thread__adj-op" appTapScale [disabled]="adjuntando()" (click)="adjuntarGaleria()">
-        <span class="thread__adj-emoji">🖼️</span> {{ 'Galería' | t }}
+        <app-icon name="imagen" [size]="24" /> {{ 'Galería' | t }}
       </button>
       <button type="button" class="thread__adj-op" appTapScale [disabled]="adjuntando()" (click)="adjuntarArchivo()">
-        <span class="thread__adj-emoji">📎</span> {{ 'Archivo' | t }}
+        <app-icon name="archivo" [size]="24" /> {{ 'Archivo' | t }}
       </button>
     </div>
   }
@@ -276,35 +291,45 @@
       <app-voice-recorder mode="push" (recorded)="onVozGrabada($event)" />
     </footer>
   } @else {
+    @if (respondiendoA(); as r) {
+      <div class="thread__reply">
+        <span class="thread__reply-txt">
+          <strong>{{ r.autor_nombre || ('Tú' | t) }}</strong>
+          <span>{{ resumen(r) }}</span>
+        </span>
+        <button type="button" class="thread__reply-x" (click)="respondiendoA.set(null)" [attr.aria-label]="'Cancelar respuesta' | t"><app-icon name="cerrar" [size]="18" /></button>
+      </div>
+    }
     <footer class="thread__compose">
-      <button type="button" class="thread__adj-btn" [disabled]="adjuntando()" (click)="toggleMenuAdjuntar()" [attr.aria-label]="'Adjuntar' | t">
-        {{ adjuntando() ? '…' : '＋' }}
-      </button>
-      <button
-        type="button"
-        class="thread__stk-btn"
-        [class.thread__stk-btn--active]="stickerPickerOpen()"
-        (click)="toggleStickerPicker()"
-        [attr.aria-label]="'Stickers' | t"
-      >☺</button>
-      <input
-        class="field thread__input"
-        type="text"
-        [ngModel]="texto()"
-        (ngModelChange)="onTextoInput($event)"
-        (keyup.enter)="enviar()"
-        [placeholder]="'Escribe un mensaje…' | t"
-      />
-      @if (texto().trim()) {
-        <button type="button" class="thread__send" [disabled]="enviando()" (click)="enviar()" [attr.aria-label]="'Enviar' | t">➤</button>
-      } @else {
-        <button type="button" class="thread__send thread__mic" (click)="abrirVoz()" [attr.aria-label]="'Grabar nota de voz' | t">
-          <!-- AW12 — icono de micrófono en SVG (estilo WhatsApp), no emoji -->
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-            <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
-            <path d="M19 12a7 7 0 0 1-6 6.92V22h-2v-3.08A7 7 0 0 1 5 12h2a5 5 0 0 0 10 0h2z"/>
-          </svg>
+      <div class="thread__caja">
+        <button
+          type="button"
+          class="thread__stk-btn"
+          [class.thread__stk-btn--active]="stickerPickerOpen()"
+          (click)="toggleStickerPicker()"
+          [attr.aria-label]="'Emojis y stickers' | t"
+        ><app-icon name="emoji" [size]="24" /></button>
+        <input
+          class="thread__input"
+          type="text"
+          [ngModel]="texto()"
+          (ngModelChange)="onTextoInput($event)"
+          (keyup.enter)="enviar()"
+          [placeholder]="'Escribe un mensaje…' | t"
+        />
+        <button type="button" class="thread__adj-btn" [disabled]="adjuntando()" (click)="toggleMenuAdjuntar()" [attr.aria-label]="'Adjuntar' | t">
+          <app-icon name="adjuntar" [size]="22" />
         </button>
+        @if (!texto().trim()) {
+          <button type="button" class="thread__adj-btn" [disabled]="adjuntando()" (click)="adjuntarCamara()" [attr.aria-label]="'Cámara' | t">
+            <app-icon name="camara" [size]="22" />
+          </button>
+        }
+      </div>
+      @if (texto().trim()) {
+        <button type="button" class="thread__send" [disabled]="enviando()" (click)="enviar()" [attr.aria-label]="'Enviar' | t"><app-icon name="enviar" [size]="22" /></button>
+      } @else {
+        <button type="button" class="thread__send thread__mic" (click)="abrirVoz()" [attr.aria-label]="'Grabar nota de voz' | t"><app-icon name="microfono" [size]="22" /></button>
       }
     </footer>
   }
@@ -312,7 +337,7 @@
 
   @if (lightboxUrl(); as lb) {
     <div class="thread__lightbox" (click)="cerrarLightbox()">
-      <button type="button" class="thread__lightbox-x" (click)="cerrarLightbox()" [attr.aria-label]="'Cerrar' | t">✕</button>
+      <button type="button" class="thread__lightbox-x" (click)="cerrarLightbox()" [attr.aria-label]="'Cerrar' | t"><app-icon name="cerrar" [size]="22" /></button>
       <img [src]="lb" [alt]="'Imagen' | t" />
     </div>
   }
@@ -325,6 +350,18 @@
   <!-- AV4 — editor de sticker antes de subir (recorte + esquinas → webp con alfa) -->
   @if (editorImagen(); as img) {
     <app-sticker-editor [imagen]="img" (confirmado)="onEditorConfirm($event)" (cancelado)="onEditorCancel()" />
+  }
+
+  <!-- EM7 — menú al mantener presionado un mensaje: Responder / Copiar -->
+  @if (menuMsg(); as mm) {
+    <div class="thread__adj-backdrop" (click)="menuMsg.set(null)"></div>
+    <div class="thread__ctx thread__ctx--msg" role="menu">
+      <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="responderA(mm)"><app-icon name="responder" [size]="20" /> {{ 'Responder' | t }}</button>
+      @if (mm.contenido) {
+        <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="copiarMsg(mm)"><app-icon name="copiar" [size]="20" /> {{ 'Copiar' | t }}</button>
+      }
+      <button type="button" class="thread__ctx-op thread__ctx-op--cancel" (click)="menuMsg.set(null)">{{ 'Cancelar' | t }}</button>
+    </div>
   }
 
   <!-- AV4 — menú "Guardar sticker" (long-press sobre un sticker recibido) -->

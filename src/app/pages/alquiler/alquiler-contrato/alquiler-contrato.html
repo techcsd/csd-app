@@ -1,0 +1,113 @@
+<div class="screen alqc">
+  <header class="alqc__header">
+    @if (soloEsta()) {
+      <span class="alqc__spacer"></span>
+    } @else {
+      <button type="button" class="alqc__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    }
+    <h1 class="alqc__title">{{ contrato()?.maquina?.placa || contrato()?.maquina?.tipo || ('Máquina alquilada' | t) }}</h1>
+    @if (soloEsta()) {
+      <button type="button" class="alqc__salir" (click)="confirmarSalir.set(true)">{{ 'Salir' | t }}</button>
+    }
+  </header>
+
+  <div class="screen__body">
+    @if (cargando() && !contrato()) {
+      <app-skeleton [rows]="4" />
+    } @else if (!contrato()) {
+      <app-empty-state
+        [icon]="''"
+        [title]="'No encontramos esta máquina' | t"
+        [message]="'Puede que el contrato ya se haya cerrado.' | t"
+      />
+    } @else {
+      @if (contrato(); as c) {
+        <section class="alqc__info">
+          <span class="alqc__linea"><b>{{ c.maquina.tipo }}</b> · {{ c.codigo }}</span>
+          <span class="alqc__linea">{{ c.cliente }}@if (c.obra_cliente) { · {{ c.obra_cliente }} }</span>
+          <span class="alqc__meta">{{ 'Desde' | t }} {{ fmtFecha(c.desde) }} · {{ 'Horómetro de entrega' | t }}: {{ fmtHoras(c.horometro_entrega) }}</span>
+        </section>
+
+        @if (puedeReportar()) {
+          <button type="button" class="btn-cta alqc__cta" appTapScale (click)="reportar(hoy)">
+            @if (hoyListo()) {
+              {{ 'Corregir el reporte de hoy' | t }}
+            } @else {
+              {{ 'Reportar el día de hoy' | t }}
+            }
+          </button>
+          <div class="alqc__acciones">
+            <button type="button" class="btn-ghost" (click)="reportar()">{{ 'Reportar otro día' | t }}</button>
+            <button type="button" class="btn-ghost" (click)="combustible()">{{ 'Registrar combustible' | t }}</button>
+          </div>
+        }
+
+        <h2 class="alqc__sub">{{ 'Días reportados' | t }}</h2>
+        @if (!completo()) {
+          <p class="alqc__aviso">{{ 'Se muestran los últimos días con su estado.' | t }}</p>
+        }
+        @if (!filas().length) {
+          <p class="alqc__vacio">{{ 'Todavía no hay días reportados.' | t }}</p>
+        }
+        <div appStagger style="display:contents">
+          @for (f of filas(); track f.dia.id) {
+            <article class="alqd" [attr.data-estado]="f.porEnviar ? 'cola' : f.dia.estado">
+              <div class="alqd__top">
+                <span class="alqd__fecha">{{ fmtFecha(f.dia.fecha) }}</span>
+                @if (f.porEnviar) {
+                  <span class="alqd__estado alqd__estado--cola">{{ 'Por enviar' | t }}</span>
+                } @else if (f.dia.estado === 'aprobado') {
+                  <span class="alqd__estado alqd__estado--ok">{{ 'Aprobado' | t }}</span>
+                } @else if (f.dia.estado === 'devuelto') {
+                  <span class="alqd__estado alqd__estado--error">{{ 'Devuelto' | t }}</span>
+                } @else {
+                  <span class="alqd__estado">{{ 'Por revisar' | t }}</span>
+                }
+              </div>
+              <span class="alqd__horas">
+                @if (f.dia.horas !== null) { {{ fmtHoras(f.dia.horas) }} {{ 'h de horómetro' | t }} } @else { {{ 'Se enviará cuando haya señal' | t }} }
+              </span>
+              @if (f.dia.estado === 'devuelto' && f.dia.nota_revision) {
+                <p class="alqd__nota"><b>{{ 'CSD te devolvió este día' | t }}:</b> {{ f.dia.nota_revision }}</p>
+              }
+              <div class="alqd__chips">
+                @if (f.falta) {
+                  <span class="alq-chip alq-chip--aviso">{{ 'Falta foto' | t }}</span>
+                }
+                @if (f.confirmado) {
+                  <span class="alq-chip">{{ 'Confirmado por el supervisor' | t }}</span>
+                }
+              </div>
+              <div class="alqd__acts">
+                @if (f.dia.talonario_foto_path && !f.porEnviar) {
+                  <button type="button" class="alqd__btn" (click)="verTalonario(f)">{{ 'Ver talonario' | t }}</button>
+                }
+                @if (puedeReportar() && !f.porEnviar && f.dia.estado !== 'aprobado') {
+                  <button type="button" class="alqd__btn" (click)="reportar(f.dia.fecha)">
+                    @if (f.dia.estado === 'devuelto') { {{ 'Corregir' | t }} } @else if (f.falta) { {{ 'Agregar foto' | t }} } @else { {{ 'Corregir' | t }} }
+                  </button>
+                }
+                @if (f.confirmable) {
+                  <button type="button" class="alqd__btn alqd__btn--primario" [disabled]="confirmando() === f.dia.id" (click)="confirmar(f)">
+                    {{ 'Confirmo lo reportado' | t }}
+                  </button>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmarSalir()"
+    [title]="'Cerrar sesión' | t"
+    [message]="'¿Seguro que quieres salir? Tendrás que volver a entrar con tu contraseña.' | t"
+    [confirmLabel]="'Sí, salir' | t"
+    [cancelLabel]="'Cancelar' | t"
+    tone="danger"
+    (confirmed)="salir()"
+    (cancelled)="confirmarSalir.set(false)"
+  />
+</div>

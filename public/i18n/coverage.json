@@ -1,10 +1,10 @@
 {
-  "en": 99.94,
-  "ht": 99.94,
-  "literales": 9229,
-  "conT": 9224,
+  "en": 99.81,
+  "ht": 99.81,
+  "literales": 9416,
+  "conT": 9411,
   "sinT": 5,
-  "pantallas": 312,
+  "pantallas": 319,
   "byScreen": {
     "": {
       "conT": 22,
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 285,
+      "conT": 290,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -103,7 +103,7 @@
       "ht": 100
     },
     "core/util": {
-      "conT": 169,
+      "conT": 186,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -167,7 +167,7 @@
       "ht": 100
     },
     "pages/admin/reportes": {
-      "conT": 13,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -238,6 +238,38 @@
       "en": 100,
       "ht": 100
     },
+    "pages/alquiler": {
+      "conT": 18,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/alquiler/alquiler-combustible": {
+      "conT": 17,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/alquiler/alquiler-contrato": {
+      "conT": 34,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/alquiler/alquiler-reporte": {
+      "conT": 38,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "pages/auth/login": {
       "conT": 28,
       "sinT": 0,
@@ -295,7 +327,7 @@
       "ht": 100
     },
     "pages/avisos": {
-      "conT": 24,
+      "conT": 25,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -415,20 +447,20 @@
       "ht": 100
     },
     "pages/calendario": {
-      "conT": 27,
+      "conT": 28,
       "sinT": 0,
-      "faltaEn": 0,
-      "faltaHt": 0,
-      "en": 100,
-      "ht": 100
+      "faltaEn": 3,
+      "faltaHt": 3,
+      "en": 89,
+      "ht": 89
     },
     "pages/chat/chat-ajustes": {
-      "conT": 10,
+      "conT": 13,
       "sinT": 1,
       "faltaEn": 0,
       "faltaHt": 0,
-      "en": 91,
-      "ht": 91
+      "en": 93,
+      "ht": 93
     },
     "pages/chat/chat-instalar": {
       "conT": 13,
@@ -575,7 +607,7 @@
       "ht": 100
     },
     "pages/home": {
-      "conT": 70,
+      "conT": 71,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -791,7 +823,7 @@
       "ht": 100
     },
     "pages/mensajes": {
-      "conT": 18,
+      "conT": 24,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -815,7 +847,7 @@
       "ht": 100
     },
     "pages/mensajes/thread": {
-      "conT": 72,
+      "conT": 78,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -823,12 +855,20 @@
       "ht": 100
     },
     "pages/mi-agente": {
-      "conT": 67,
+      "conT": 77,
       "sinT": 1,
-      "faltaEn": 0,
-      "faltaHt": 0,
-      "en": 99,
-      "ht": 99
+      "faltaEn": 8,
+      "faltaHt": 8,
+      "en": 88,
+      "ht": 88
+    },
+    "pages/mi-agente/oficina": {
+      "conT": 1,
+      "sinT": 0,
+      "faltaEn": 1,
+      "faltaHt": 1,
+      "en": 0,
+      "ht": 0
     },
     "pages/mi-rendimiento": {
       "conT": 39,
@@ -1071,7 +1111,7 @@
       "ht": 100
     },
     "pages/reportar": {
-      "conT": 23,
+      "conT": 25,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1079,7 +1119,7 @@
       "ht": 100
     },
     "pages/reportar/mis-reportes": {
-      "conT": 24,
+      "conT": 28,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1399,7 +1439,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-detalle": {
-      "conT": 115,
+      "conT": 119,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1415,7 +1455,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-transferencias": {
-      "conT": 53,
+      "conT": 61,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1431,7 +1471,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-historial": {
-      "conT": 46,
+      "conT": 45,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1447,7 +1487,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-pendientes": {
-      "conT": 36,
+      "conT": 38,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1455,7 +1495,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-por-cerrar": {
-      "conT": 31,
+      "conT": 35,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1959,7 +1999,7 @@
       "ht": 100
     },
     "shared/ui/articulo-picker": {
-      "conT": 13,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2102,6 +2142,14 @@
       "en": 100,
       "ht": 100
     },
+    "shared/ui/filtro-estado": {
+      "conT": 2,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "shared/ui/icon": {
       "conT": 0,
       "sinT": 0,
@@ -2120,6 +2168,14 @@
     },
     "shared/ui/in-app-camera": {
       "conT": 6,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/informe-card": {
+      "conT": 2,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

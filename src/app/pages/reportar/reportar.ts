@@ -73,6 +73,8 @@ export class ReportarPage extends GuardedWizard {
   vozProcesando = signal(false);
   vozAviso = signal('');
   vozResumen = signal<string[]>([]);
+  /** EM5 — true si la IA falló los 3 intentos: queda la transcripción sin resumen. */
+  vozResumenPendiente = signal(false);
   vozTranscripcion = signal<string | null>(null);
   /** Para ignorar el resultado de una nota que la persona ya repitió o borró mientras se procesaba. */
   private vozTurno = 0;
@@ -97,6 +99,7 @@ export class ReportarPage extends GuardedWizard {
   /** EL2 — la persona terminó (o borró) la nota de voz. Con señal + consentimiento de IA se convierte en campos del reporte. */
   async onVoz(blob: Blob | null): Promise<void> {
     const turno = ++this.vozTurno;
+    this.vozResumenPendiente.set(false);
     this.vozResumen.set([]);
     this.vozTranscripcion.set(null);
     this.vozAviso.set('');
@@ -148,6 +151,8 @@ export class ReportarPage extends GuardedWizard {
       );
       this.asunto.set(lleno.asunto);
       this.descripcion.set(lleno.descripcion);
+      // EM5 — 3 intentos y la IA no alcanzó a resumir: se dice «Resumen pendiente» (el servidor lo reintenta al llegar).
+      this.vozResumenPendiente.set(true);
     }
     this.vozAviso.set(this.i18n.t('Revisa lo que entendimos y corrígelo si hace falta.'));
   }

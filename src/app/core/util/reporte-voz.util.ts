@@ -160,3 +160,27 @@ export function escaleraCrearReporte(
   };
   return [completo, minimo, sinAudio];
 }
+
+/**
+ * EM5 — repite `intento` hasta `max` veces (default 3) mientras devuelva `null` (fallo transitorio de la IA).
+ * `espera` se inyecta para poder probarlo sin relojes. Un intento que lanza cuenta como `null`.
+ * Si `intento` devuelve `'parar'` no se insiste (p. ej. sin saldo: repetir no sirve).
+ */
+export async function conReintentos<T>(
+  intento: (n: number) => Promise<T | null | 'parar'>,
+  max = 3,
+  espera: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Promise<T | null> {
+  for (let n = 1; n <= max; n++) {
+    let r: T | null | 'parar' = null;
+    try {
+      r = await intento(n);
+    } catch {
+      r = null;
+    }
+    if (r === 'parar') return null;
+    if (r !== null) return r;
+    if (n < max) await espera(500 * n);
+  }
+  return null;
+}

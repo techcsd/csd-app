@@ -22,6 +22,7 @@ export const VARIANTE_POR_SEGMENTO: Record<string, VarianteCabecera> = {
   perfil: 'grua', soporte: 'grua', reportar: 'grua', demo: 'grua', practica: 'grua', buscador: 'grua', borrador: 'grua',
   d: 'grua', 'conduce-qr': 'grua', 'en-proceso': 'grua', pendientes: 'grua', avisos: 'grua',
   // Módulos
+  alquiler: 'flota', // EM10 — Alquiler de maquinaria: familia Flota (máquina)
   transporte: 'flota', 'resumen-dia': 'flota', incentivos: 'flota', 'mi-rendimiento': 'flota', solicitudes: 'flota',
   inventario: 'inventario', compras: 'compras', 'compras-proyecto': 'compras', bitacora: 'bitacora',
   rrhh: 'rrhh', proyectos: 'proyectos', obra: 'proyectos', documentos: 'documentos', legal: 'legal',

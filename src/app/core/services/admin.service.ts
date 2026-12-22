@@ -13,6 +13,8 @@ export interface Reporte {
   usuario?: { nombre: string } | null;
   /** EH7a — si el equipo lo marcó como duplicado, id del reporte original (columna nueva; ausente en servidores viejos). */
   duplicado_de?: string | null;
+  /** EM3 — código legible del ticket (RP-00064); ausente en servidores sin em3. */
+  codigo?: string | null;
 }
 
 /** DX10 — adjuntos de un reporte (fotos antiguas + documentos nuevos). */
@@ -408,7 +410,8 @@ export class AdminService {
     // EH7a — `duplicado_de` es columna nueva: si el servidor aún no la tiene, se vuelve a pedir sin ella.
     const pedir = (cols: string) =>
       this.supabase.client.from('reportes_usuario').select(cols).order('created_at', { ascending: false }).limit(100);
-    let r = await pedir(`${base}, duplicado_de`);
+    let r = await pedir(`${base}, duplicado_de, codigo`);
+    if (r.error) r = await pedir(`${base}, duplicado_de`);
     if (r.error) r = await pedir(base);
     if (r.error) throw new Error(r.error.message);
     return (r.data as unknown as Reporte[]) ?? [];

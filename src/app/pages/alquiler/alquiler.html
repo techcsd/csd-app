@@ -1,0 +1,80 @@
+<div class="screen alq">
+  <header class="alq__header">
+    @if (externo()) {
+      <span class="alq__spacer"></span>
+    } @else {
+      <button type="button" class="alq__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    }
+    <h1 class="alq__title">{{ 'Mis máquinas alquiladas' | t }}</h1>
+    @if (externo()) {
+      <button type="button" class="alq__salir" (click)="pedirSalir()">{{ 'Salir' | t }}</button>
+    }
+  </header>
+
+  <div class="screen__body">
+    @if (externo() && nombre()) {
+      <p class="alq__hola">{{ 'Hola' | t }}, {{ nombre() }}.</p>
+    }
+
+    @if (cargando() && !contratos().length) {
+      <app-skeleton [rows]="3" />
+    } @else if (fallo()) {
+      <app-empty-state
+        [icon]="''"
+        [title]="'No pudimos cargar tus máquinas' | t"
+        [message]="'Revisa tu señal e inténtalo de nuevo.' | t"
+        [ctaLabel]="'Reintentar' | t"
+        (action)="reintentar()"
+      />
+    } @else if (!contratos().length) {
+      <app-empty-state
+        [icon]="''"
+        [title]="'No tienes máquinas asignadas' | t"
+        [message]="'Cuando CSD te asigne una máquina alquilada, aparecerá aquí para que reportes sus horas.' | t"
+      />
+    } @else {
+      <div appStagger style="display:contents">
+        @for (c of contratos(); track c.id) {
+          <button type="button" class="alq-card" appTapScale (click)="abrir(c)">
+            <div class="alq-card__top">
+              <span class="alq-card__maquina">{{ c.maquina.placa || c.maquina.tipo }}</span>
+              <span class="alq-card__codigo">{{ c.codigo }}</span>
+            </div>
+            <span class="alq-card__linea">{{ c.maquina.tipo }} · {{ c.cliente }}</span>
+            @if (c.obra_cliente) {
+              <span class="alq-card__linea">{{ c.obra_cliente }}</span>
+            }
+            <div class="alq-card__chips">
+              @if (esOp(c)) {
+                <span class="alq-chip">{{ 'Operador' | t }}</span>
+              }
+              @if (esSup(c)) {
+                <span class="alq-chip">{{ 'Supervisor' | t }}</span>
+              }
+              @if (faltaHoy(c)) {
+                <span class="alq-chip alq-chip--aviso">{{ 'Falta el reporte de hoy' | t }}</span>
+              }
+              @if (devueltos(c) > 0) {
+                <span class="alq-chip alq-chip--error">{{ devueltos(c) }} {{ 'devuelto(s)' | t }}</span>
+              }
+            </div>
+            @if (c.ultimo_horometro !== null) {
+              <span class="alq-card__meta">{{ 'Último horómetro' | t }}: {{ fmtHoras(c.ultimo_horometro) }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <app-confirm-dialog
+    [open]="confirmarSalir()"
+    [title]="'Cerrar sesión' | t"
+    [message]="'¿Seguro que quieres salir? Tendrás que volver a entrar con tu contraseña.' | t"
+    [confirmLabel]="'Sí, salir' | t"
+    [cancelLabel]="'Cancelar' | t"
+    tone="danger"
+    (confirmed)="salir()"
+    (cancelled)="confirmarSalir.set(false)"
+  />
+</div>

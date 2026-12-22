@@ -3,7 +3,7 @@
   <nav class="chatshell__tabs" [attr.aria-label]="'Navegación de CSD Chat' | t">
     @for (t of tabs; track t.ruta) {
       <a class="chatshell__tab" [routerLink]="t.ruta" routerLinkActive="chatshell__tab--on">
-        <span class="chatshell__ico" aria-hidden="true">{{ t.icono }}</span>
+        <span class="chatshell__ico" aria-hidden="true"><app-icon [name]="t.icono" [size]="24" /></span>
         <span>{{ t.etiqueta | t }}</span>
       </a>
     }

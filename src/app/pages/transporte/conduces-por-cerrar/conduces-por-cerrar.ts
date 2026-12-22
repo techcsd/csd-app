@@ -11,7 +11,8 @@ import { NetworkService } from '../../../core/services/network.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { formatFecha } from '../../../core/util/fecha';
-import { motivoCierreValido, MAX_CIERRE_ADMIN, MIN_MOTIVO_CIERRE } from '../../../core/util/conduce-cierre.util';
+import { motivoCierreValido, MAX_CIERRE_ADMIN, MIN_MOTIVO_CIERRE, MAX_CIERRE_MOMENTO, MIN_MOTIVO_MOMENTO, fechaMomentoValida, motivoMomentoValido } from '../../../core/util/conduce-cierre.util';
+import { fechaLocalISO } from '../../../core/util/fecha';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 
@@ -53,6 +54,13 @@ export class ConducesPorCerrarPage {
   maxCierre = MAX_CIERRE_ADMIN;
 
   esAdmin = this.ctx.esAdmin;
+  /** EM11.4 — «en su momento» lo puede hacer admin o quien tenga el módulo inventario (igual que el servidor). */
+  puedeCerrar = computed(() => this.ctx.esAdmin() || this.ctx.hasModulo('inventario'));
+  /** EM11.4 — 'admin' = cierre administrativo de siempre; 'momento' = como entregados en su momento (con fecha real). */
+  modo = signal<'admin' | 'momento'>('admin');
+  readonly hoy = fechaLocalISO();
+  fechaReal = signal('');
+  minMotivoMomento = MIN_MOTIVO_MOMENTO;
   loading = signal(true);
   refrescando = signal(false);
   cerrando = signal(false);
@@ -64,7 +72,11 @@ export class ConducesPorCerrarPage {
   confirmando = signal(false);
 
   nSel = computed(() => this.seleccion().size);
-  motivoOk = computed(() => motivoCierreValido(this.motivo()));
+  motivoOk = computed(() =>
+    this.modo() === 'momento'
+      ? motivoMomentoValido(this.motivo()) && fechaMomentoValida(this.fechaReal(), this.hoy)
+      : motivoCierreValido(this.motivo()),
+  );
 
   constructor() {
     void this.load();
@@ -119,9 +131,14 @@ export class ConducesPorCerrarPage {
     });
   }
 
-  pedirMotivo(): void {
+  pedirMotivo(modo: 'admin' | 'momento' = 'admin'): void {
     if (!this.nSel()) return;
+    this.modo.set(modo);
     this.pidiendoMotivo.set(true);
+  }
+
+  alEscribirFecha(e: Event): void {
+    this.fechaReal.set((e.target as HTMLInputElement).value);
   }
 
   cancelarMotivo(): void {
@@ -147,8 +164,17 @@ export class ConducesPorCerrarPage {
     if (this.cerrando() || !this.motivoOk() || !this.nSel()) return;
     this.cerrando.set(true);
     try {
-      const n = await this.conduces.cerrarConducesAdministrativo([...this.seleccion()], this.motivo());
+      const ids = [...this.seleccion()];
+      if (this.modo() === 'momento' && ids.length > MAX_CIERRE_MOMENTO) {
+        this.toast.error(this.i18n.t('Máximo {n} conduces por cierre.').replace('{n}', String(MAX_CIERRE_MOMENTO)));
+        return;
+      }
+      const n =
+        this.modo() === 'momento'
+          ? await this.conduces.cerrarEnSuMomento(ids, this.fechaReal(), this.motivo())
+          : await this.conduces.cerrarConducesAdministrativo(ids, this.motivo());
       this.toast.success(this.i18n.t('Se cerraron {n} conduces.').replace('{n}', String(n)));
+      this.fechaReal.set('');
       this.seleccion.set(new Set());
       this.motivo.set('');
       this.pidiendoMotivo.set(false);

@@ -574,6 +574,20 @@ export class SyncService {
     return this.cancelPending(rootId);
   }
 
+  /** EM15 — ops de un tipo, en los estados pedidos (default: solo atascadas en `error`). FIFO. */
+  async opsDeTipo(tipo_op: string, estados: string[] = ['error']): Promise<OutboxOp[]> {
+    const ops = await db.outbox.orderBy('created_local').toArray();
+    return ops.filter((o) => o.tipo_op === tipo_op && estados.includes(o.estado));
+  }
+
+  /** EM15 — corrige datos de una op ya encolada (p. ej. el vehículo elegido) SIN perder sus fotos; luego se llama `retry`. */
+  async actualizarPayload(id: string, patch: Record<string, unknown>): Promise<boolean> {
+    const op = await db.outbox.get(id);
+    if (!op) return false;
+    await db.outbox.update(id, { payload: { ...op.payload, ...patch } });
+    return true;
+  }
+
   /** AO3 — una op puntual (para reconstruir/corregir un conduce atascado). */
   async getOp(id: string): Promise<OutboxOp | null> {
     return (await db.outbox.get(id)) ?? null;

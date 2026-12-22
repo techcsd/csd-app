@@ -73,3 +73,7 @@ La PWA (`chat.sgcconstructorasd.com`) **no necesita ficha** de tienda: se instal
 2. Subir el AAB (`dist-store/csd-chat-<ver>-play.aab`) a **Pruebas internas** primero; activar Play App Signing con la **misma llave de subida** de CSD App.
 3. Pegar la ficha, el formulario de Seguridad de datos, la clasificación de contenido, el público objetivo y el usuario de prueba de este documento.
 4. Revisar `DATOS-Y-TERCEROS.md` del padre y la política de privacidad pública (regla CI13), y enviar a revisión.
+
+## 2.87.0 — CSD Chat sin PIN por defecto (CI13)
+- El PIN local al abrir CSD Chat es **opcional y viene apagado** (Ajustes › Seguridad › «Pedir PIN al abrir»). No cambia qué datos se recogen; sí cambia la protección por defecto: revisar la respuesta de Seguridad de datos / política si mencionaba el PIN como obligatorio.
+- «Responder» en un mensaje viaja como cita dentro del texto (`> Autor: fragmento`); no hay dato ni tercero nuevo.

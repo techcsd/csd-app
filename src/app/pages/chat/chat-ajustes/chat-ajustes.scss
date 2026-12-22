@@ -68,3 +68,13 @@
     justify-content: center;
   }
 }
+
+.ca__fila-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.ca__ir {
+  transform: rotate(180deg);
+  color: var(--main-ultra-light);
+}

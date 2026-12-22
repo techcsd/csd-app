@@ -1,6 +1,6 @@
 @if (open()) {
-  <div class="cfd" role="alertdialog" aria-modal="true" (click)="cancelled.emit()">
-    <div class="cfd__card" (click)="$event.stopPropagation()">
+  <div class="cfd" role="alertdialog" aria-modal="true" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cancelled.emit()">
+    <div class="cfd__card" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
       <h2 class="cfd__title">{{ title() }}</h2>
       @if (message()) {
         <p class="cfd__msg">{{ message() }}</p>

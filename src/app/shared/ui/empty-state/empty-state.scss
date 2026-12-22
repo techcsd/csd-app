@@ -13,6 +13,10 @@
   margin-bottom: 4px;
 }
 
+.empty-state__icon--svg {
+  color: var(--main-ultra-light);
+}
+
 .empty-state__title {
   margin: 0;
   font-family: var(--font-display); // CB — Inter Tight

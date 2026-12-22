@@ -3,8 +3,10 @@ import { SupabaseService } from './supabase.service';
 import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
 import { LocalStore } from './local-store.service';
 import { PermanentSyncError, throwSyncError, SyncService } from '../sync/sync.service';
-import { esSinVehiculo } from '../util/transferencia.util';
-import { filaPorCerrar, motivoCierreValido, MAX_CIERRE_ADMIN } from '../util/conduce-cierre.util';
+import { esSinVehiculo, motivoTransferenciaAtascada, opEsperaVehiculo, transferenciaDeConduce, TransferenciaDeConduce } from '../util/transferencia.util';
+import { ToastService } from './toast.service';
+import { filaPorCerrar, motivoCierreValido, MAX_CIERRE_ADMIN, fechaMomentoValida, motivoMomentoValido, MAX_CIERRE_MOMENTO, MIN_MOTIVO_MOMENTO } from '../util/conduce-cierre.util';
+import { fechaLocalISO } from '../util/fecha';
 import { AudioNotasService, AudioNotaMeta, AUDIO_BUCKET_FLOTA } from './audio-notas.service';
 import { AyudanteService } from './ayudante.service';
 import { Conduce, RutaHoy } from '../models/transporte.model';
@@ -268,6 +270,16 @@ export interface ConduceTransferencia {
   conduce_bodega: string | null;
   conduce_estado: string | null;
   items_count: number;
+}
+
+/** EM15 — una aceptación de transferencia que no salió del teléfono. */
+export interface TransferenciaAtascada {
+  opId: string;
+  transferenciaId: string;
+  mensaje: string;
+  /** El servidor pidió elegir vehículo (`sin_vehiculo`). */
+  esperaVehiculo: boolean;
+  vehiculoId: string | null;
 }
 
 /** AH5 — una entrada del historial de transferencias de un conduce. */
@@ -785,6 +797,7 @@ export class ConducesService {
   private store = inject(LocalStore);
   private audioNotas = inject(AudioNotasService);
   private ayudantes = inject(AyudanteService); // AT4
+  private toast = inject(ToastService); // EM15 — la aceptación que no sale nunca queda muda
 
   constructor() {
     this.registerHandler();
@@ -1838,6 +1851,25 @@ export class ConducesService {
     return typeof data === 'number' ? data : ids.length;
   }
 
+  /**
+   * EM11.4 — «Cerrar como entregados en su momento»: el material se entregó hace tiempo y solo falta cerrar el papel.
+   * `conduces_cerrar_en_su_momento(p_ids, p_fecha, p_motivo)` (admin o módulo inventario; motivo ≥10; tope 100; no toca stock).
+   * Todo-o-nada, en línea. Devuelve cuántos cerró.
+   */
+  async cerrarEnSuMomento(ids: string[], fecha: string, motivo: string): Promise<number> {
+    if (!ids.length) return 0;
+    if (!motivoMomentoValido(motivo)) throw new Error(this.i18n.t('El motivo es obligatorio (mínimo {n} caracteres).').replace('{n}', String(MIN_MOTIVO_MOMENTO)));
+    if (!fechaMomentoValida(fecha, fechaLocalISO())) throw new Error(this.i18n.t('Pon la fecha real de entrega (no puede ser futura).'));
+    if (ids.length > MAX_CIERRE_MOMENTO) throw new Error(this.i18n.t('Máximo {n} conduces por cierre.').replace('{n}', String(MAX_CIERRE_MOMENTO)));
+    const { data, error } = await this.supabase.client.rpc('conduces_cerrar_en_su_momento', {
+      p_ids: ids,
+      p_fecha: fecha,
+      p_motivo: motivo.trim(),
+    });
+    if (error) throw new Error(error.message);
+    return typeof data === 'number' ? data : ids.length;
+  }
+
   /** AY13 — cuántos conduces están "por implementar" (badge del hub). */
   async conducesPorImplementarCount(): Promise<number> {
     const { data, error } = await this.supabase.client.rpc('conduces_por_implementar_count');
@@ -2443,14 +2475,14 @@ export class ConducesService {
    * obligatoria server-side, AH6/AH7). Offline-safe por outbox: sube foto+firma y
    * llama aceptar_transferencia_conduce (reasigna el conduce y su ruta al nuevo chofer).
    */
-  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob): Promise<void> {
+  async aceptarTransferencia(transferenciaId: string, foto: Blob, firma: Blob, vehiculoId?: string | null): Promise<void> {
     const id = crypto.randomUUID();
     const capturado_en = new Date().toISOString();
     await this.sync.enqueue({
       id,
       tipo_op: 'conduce_transf_aceptar',
       capturado_en,
-      payload: { id, transferencia_id: transferenciaId },
+      payload: { id, transferencia_id: transferenciaId, ...(vehiculoId ? { vehiculo_id: vehiculoId } : {}) },
       fotos: [
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-foto.jpg`, slot: 'transf_foto', blob: foto },
         { id: crypto.randomUUID(), bucket: 'conduces', path: `transferencias/${transferenciaId}/${id}-firma.png`, slot: 'transf_firma', blob: firma },
@@ -2458,6 +2490,57 @@ export class ConducesService {
       resumen: { tipo: 'conduce_transf_aceptar', transferencia_id: transferenciaId, capturado_en },
     });
     await this.catalog.invalidate('mis_transferencias').catch(() => {});
+  }
+
+  /**
+   * EM15 — aceptaciones de transferencia que NO salieron del teléfono (op `conduce_transf_aceptar` en `error`), con la
+   * causa en claro. `esperaVehiculo` = el servidor respondió `sin_vehiculo`: la persona debe elegir con cuál lo lleva.
+   */
+  async transferenciasAtascadas(): Promise<TransferenciaAtascada[]> {
+    const ops = await this.sync.opsDeTipo('conduce_transf_aceptar', ['error']);
+    return ops.map((o) => ({
+      opId: o.id,
+      transferenciaId: String(o.payload['transferencia_id'] ?? ''),
+      mensaje: motivoTransferenciaAtascada(o),
+      esperaVehiculo: opEsperaVehiculo(o),
+      vehiculoId: (o.payload['vehiculo_id'] as string | undefined) ?? null,
+    }));
+  }
+
+  /** EM15 — qué transferencia abierta tiene ESTE conduce para mí (ofrecida por mí / me la ofrecieron / ya la acepté sin enviar). Best-effort. */
+  async transferenciaDeConduce(salidaId: string): Promise<TransferenciaDeConduce> {
+    const [rec, ofr, ops] = await Promise.all([
+      this.misTransferenciasPendientes().catch(() => [] as ConduceTransferencia[]),
+      this.misTransferenciasOfrecidasDetailed().catch(() => ({ items: [] as ConduceTransferenciaOfrecida[] })),
+      this.sync.opsDeTipo('conduce_transf_aceptar', ['pending', 'syncing', 'error']).catch(() => []),
+    ]);
+    return transferenciaDeConduce(
+      salidaId,
+      rec,
+      ofr.items,
+      ops.map((o) => String(o.payload['transferencia_id'] ?? '')),
+    );
+  }
+
+  /** EM15 — reintenta una aceptación atascada, con el vehículo elegido si lo hay (conserva foto y firma). */
+  async reintentarTransferenciaAtascada(opId: string, vehiculoId?: string | null): Promise<void> {
+    if (vehiculoId) await this.sync.actualizarPayload(opId, { vehiculo_id: vehiculoId });
+    await this.sync.retry(opId);
+  }
+
+  /**
+   * EM15 — al abrir la app: reintenta las aceptaciones atascadas (las del 18-dic nacieron antes de que el servidor
+   * aceptara `p_vehiculo_id`). Las que sigan pidiendo vehículo avisan en el momento (ver el handler); nunca mudas.
+   * Devuelve cuántas se reintentaron.
+   */
+  async reintentarTransferenciasAtascadas(): Promise<number> {
+    try {
+      const atascadas = await this.transferenciasAtascadas();
+      for (const a of atascadas) await this.sync.retry(a.opId);
+      return atascadas.length;
+    } catch {
+      return 0;
+    }
   }
 
   /** AH5 — el receptor rechaza (o el emisor/flota cancela) la oferta. Online. */
@@ -3075,12 +3158,16 @@ export class ConducesService {
         p_transferencia_id: payload['transferencia_id'],
         p_foto_path: photoPaths['transf_foto'],
         p_firma_path: photoPaths['transf_firma'],
+        // EM-H12 — el servidor (em15) ya acepta el vehículo que elige quien acepta; sin él usa el del conduce o la asignación.
+        ...(payload['vehiculo_id'] ? { p_vehiculo_id: payload['vehiculo_id'] } : {}),
       });
       // EL-H1 — SGC (el4) responde `sin_vehiculo` si el conduce y el chofer no tienen vehículo asignado: mensaje claro y
       // accionable (la asignación se hace en «Asignarme un vehículo»), no un fallo de base de datos.
       if (error && esSinVehiculo(error)) {
+        // EM15 — aviso en el momento (el envío corre en segundo plano) + la op queda en Transferencias para elegir vehículo.
+        this.toast.show(this.i18n.t('Falta elegir con qué vehículo llevas el conduce. Abre Transferencias de conduce.'), 'info', 6000);
         throw new PermanentSyncError(
-          'Necesitas un vehículo para llevarlo. Asígnate uno en «Asignarme un vehículo» y vuelve a aceptar la transferencia.',
+          'Elige con qué vehículo lo vas a llevar (Transferencias de conduce › Elegir vehículo).',
           'validacion',
           'vehiculo',
           'sin_vehiculo',

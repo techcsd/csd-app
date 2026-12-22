@@ -301,3 +301,20 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+.agt__vista {
+  display: flex;
+  gap: 6px;
+  button {
+    flex: 1;
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    font-weight: var(--fw-semibold);
+  }
+  .agt__tab--on {
+    background: var(--color-primary-bg);
+    border-color: var(--color-primary);
+  }
+}

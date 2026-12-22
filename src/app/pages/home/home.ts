@@ -15,6 +15,7 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../shared/motion';
 import { UserContextService } from '../../core/services/user-context.service';
 import { BadgesService } from '../../core/services/badges.service';
+import { AlquilerService } from '../../core/services/alquiler.service';
 import { EnProcesoService, EnProcesoItem } from '../../core/services/en-proceso.service';
 import { AutosaveService } from '../../core/services/autosave.service';
 import { InventarioService } from '../../core/services/inventario.service';
@@ -96,6 +97,9 @@ export const TILES: HomeTile[] = [
   { modulo: 'obra', icon: '🦺', label: 'Mi obra', route: '/obra', tint: '#0f766e' },
   // AH16 — RRHH (jefe de RRHH): empleados + asignaciones AF33. Gating por hasModulo('rrhh').
   { modulo: 'rrhh', icon: '🧑‍💼', label: 'RRHH', route: '/rrhh/empleados', tint: '#7c3aed' },
+  // EM10 — Alquiler de maquinaria: el módulo `alquiler` (gestores) o ser operador/supervisor de un contrato (chofer
+  // asignado; lo marca AlquilerService en ctx.alquilerAsignado). El rol externo nunca llega a Inicio: va directo a /alquiler.
+  { modulo: 'alquiler', icon: '🚜', label: 'Alquiler', route: '/alquiler', tint: '#b45309' },
   { modulo: 'admin', icon: '⚙️', label: 'Administración', route: '/admin', tint: '#3f3f46' },
   // AL1/AL2 — Tecnología REAL = inventario tecnológico (activos de TI). Gating por
   // módulo `tecnologia` (admin + rol Tecnología). El módulo viejo (versiones/dudas/
@@ -171,7 +175,7 @@ const GROUPS: HomeGroup[] = [
   { key: 'ingenieria', label: 'Ingeniería y producción', icon: '📐', color: '#2563eb',
     modulos: ['compras', 'ingenieria', 'bitacora', 'proyectos', 'obra', 'personal_obra', 'pase_lista', 'compras_proyecto', 'solicitud_compra'] },
   { key: 'transporte', label: 'Transporte', icon: '🚚', color: '#f97316',
-    modulos: ['flota', 'por_confirmar'] },
+    modulos: ['flota', 'por_confirmar', 'alquiler'] },
   { key: 'inventario', label: 'Inventario', icon: '📦', color: '#16a34a',
     modulos: ['inventario'] },
   { key: 'general', label: 'General', icon: '💬', color: '#6d28d9',
@@ -212,6 +216,8 @@ function esTileVisible(t: HomeTile, ctx: UserContextService): boolean {
       return ctx.hasModulo('compras') || ctx.puedeVerSubmodulo('compras.solicitudes');
     case 'proyectos':
       return ctx.hasModulo('proyectos') || ctx.puedeVerSubmodulo('proyectos.obras');
+    case 'alquiler':
+      return ctx.hasModulo('alquiler') || ctx.alquilerAsignado();
     default:
       return ctx.hasModulo(t.modulo);
   }
@@ -225,6 +231,8 @@ function esTileVisible(t: HomeTile, ctx: UserContextService): boolean {
  * fuente de verdad, nunca una segunda lista que se desalinee (DG-08).
  */
 export function visibleHomeTiles(ctx: UserContextService): HomeTile[] {
+  // EM10 — la persona externa de alquiler solo ve Alquiler (ni los generales: agente, calendario, mensajes, Compa…).
+  if (ctx.esAlquilerExterno()) return TILES.filter((t) => t.modulo === 'alquiler');
   // Tiles de trabajo: gateados por el módulo SGC del usuario (igual que la web).
   // AD6 — el chofer NO ve Inventario: sus funciones de inventario viven ahora en
   // Transporte (Recibir mercancía / Compra en ferretería).
@@ -300,6 +308,7 @@ export class HomePage implements OnDestroy {
   private escaner = inject(EscanerService);
   private router = inject(Router);
   private badges = inject(BadgesService);
+  private alquiler = inject(AlquilerService);
   private enProceso = inject(EnProcesoService);
   private inventario = inject(InventarioService);
   private conduces = inject(ConducesService);
@@ -521,6 +530,8 @@ export class HomePage implements OnDestroy {
     // (deep-link explícito por push.service, que pasa por el nav-guard).
     // Q2 — badges de pendientes por módulo (best-effort, online).
     void this.badges.load();
+    // EM10 — ¿soy operador de una máquina alquilada? (chofer sin el módulo `alquiler`): pinta la tarjeta Alquiler.
+    void this.alquiler.refrescarTarjeta();
     // V1 — contador de documentación en proceso (local, offline).
     void this.enProceso.refresh();
     // BV5 — la captura a medias más reciente (borrador) para la tarjeta "Pendiente de terminar".

@@ -14,6 +14,7 @@ import {
   notifAppRoute,
 } from '../../core/services/notificaciones.service';
 import { ToastService } from '../../core/services/toast.service';
+import { RutaPendienteService } from '../../core/services/ruta-pendiente.service';
 import { formatFechaCortaHora } from '../../core/util/fecha';
 import { MOTION_DIRECTIVES } from '../../shared/motion';
 
@@ -57,6 +58,7 @@ export class AvisosPage {
   private i18n = inject(I18nService);
   private service = inject(NotificacionesService);
   private toast = inject(ToastService);
+  private rutaPendiente = inject(RutaPendienteService);
   private router = inject(Router);
   private location = inject(Location);
   private route = inject(ActivatedRoute);
@@ -127,7 +129,9 @@ export class AvisosPage {
     const dest = notifAppRoute(n);
     if (dest && dest !== '/home') {
       try {
-        await this.router.navigateByUrl(dest);
+        // EM17 — abre el elemento exacto; si ya no existe, avisa «Ese elemento ya no está» en vez de una pantalla vacía.
+        if (await this.rutaPendiente.existe(dest)) await this.router.navigateByUrl(dest);
+        else this.toast.show(this.i18n.t('Ese elemento ya no está'), 'info');
       } catch {
         /* ignore */
       }

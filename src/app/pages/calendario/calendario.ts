@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
-import { Location } from '@angular/common';
+import { Location, NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 import { Icon } from '../../shared/ui/icon/icon';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
@@ -19,6 +19,13 @@ type Vista = 'agenda' | 'semana';
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
+/** ≤ 45 min y con hora: cabe en una línea. */
+export function esEventoCorto(e: EventoCalendario): boolean {
+  if (e.todo_dia || !e.fin) return false;
+  const min = (new Date(e.fin).getTime() - new Date(e.inicio).getTime()) / 60000;
+  return min > 0 && min <= 45;
+}
+
 /**
  * EK2 — Calendario: Agenda (por defecto en teléfono) y Semana, con capas Google / SGC / Mi agente.
  * Google es un ESPEJO de solo lectura; aquí nada se escribe en Google. Se mantiene al día con
@@ -28,7 +35,7 @@ const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', '
   selector: 'app-calendario',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Skeleton, EmptyState, BottomSheet, Icon, TranslatePipe],
+  imports: [Skeleton, EmptyState, BottomSheet, Icon, TranslatePipe, NgTemplateOutlet],
   templateUrl: './calendario.html',
   styleUrl: './calendario.scss',
 })
@@ -77,9 +84,10 @@ export class CalendarioPage implements OnInit, OnDestroy {
   estadoGoogle = computed(() => {
     const c = this.cuenta();
     if (c.estado === 'conectado') return c.ultimo_sync ? `${this.i18n.t('Google conectado · sincronizado')} ${formatFechaRelativa(c.ultimo_sync)}` : this.i18n.t('Google conectado');
-    if (c.estado === 'no_empresa') return this.i18n.t('Google no conectado: tu usuario no tiene correo de la empresa.');
-    if (c.estado === 'sin_permiso') return this.i18n.t('Google no conectado: falta el permiso de la cuenta.');
-    if (c.estado === 'error') return this.i18n.t('Google: hubo un problema al sincronizar. Reintentando.');
+    // EM9 — mismas frases que la web.
+    if (c.estado === 'no_empresa') return this.i18n.t('Tu usuario no tiene correo @constructorasd.com: pide que te lo cambien para ver tu calendario. Mientras tanto ves lo del SGC y tu agente.');
+    if (c.estado === 'sin_permiso') return this.i18n.t('Tu cuenta de Google de la empresa no tiene calendario o falta permiso: avísale a Tecnología. Mientras tanto ves lo del SGC y tu agente.');
+    if (c.estado === 'error') return this.i18n.t('No pudimos sincronizar tu Google Calendar por ahora. Lo del SGC y tu agente se sigue mostrando.');
     return '';
   });
 
@@ -136,7 +144,38 @@ export class CalendarioPage implements OnInit, OnDestroy {
     return formatHora(e.inicio);
   }
 
+  /** EM8 — evento corto (≤ 45 min): una sola línea con la hora al final. */
+  esCorto(e: EventoCalendario): boolean {
+    return esEventoCorto(e);
+  }
+
+  /** EM8 — las entregas del agente muestran «Vence 4:00 p. m. · …» (no tienen duración). */
+  tituloDe(e: EventoCalendario): string {
+    const base = this.i18n.t(e.titulo);
+    return e.capa === 'agente' && !e.todo_dia && !e.fin ? `${this.i18n.t('Vence')} ${formatHora(e.inicio)} · ${base}` : base;
+  }
+
+  private pulsado: ReturnType<typeof setTimeout> | null = null;
+  private largo = false;
+  /** Toque largo → hoja con el texto completo (incluso en eventos del agente, que al tocar navegan). */
+  pulsar(e: EventoCalendario): void {
+    this.largo = false;
+    this.soltar();
+    this.pulsado = setTimeout(() => {
+      this.largo = true;
+      this.seleccionado.set(e);
+    }, 450);
+  }
+  soltar(): void {
+    if (this.pulsado) clearTimeout(this.pulsado);
+    this.pulsado = null;
+  }
+
   abrir(e: EventoCalendario): void {
+    if (this.largo) {
+      this.largo = false;
+      return;
+    }
     if (e.capa === 'google') {
       this.seleccionado.set(e);
       return;

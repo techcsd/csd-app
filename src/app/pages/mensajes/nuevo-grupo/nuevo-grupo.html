@@ -1,6 +1,6 @@
 <div class="screen ngrupo">
   <header class="ngrupo__header">
-    <button type="button" class="ngrupo__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <button type="button" class="ngrupo__back" (click)="back()" [attr.aria-label]="'Atrás' | t"><app-icon name="atras" [size]="22" /></button>
     <h1 class="ngrupo__title">{{ 'Nuevo grupo' | t }}</h1>
   </header>
 
@@ -10,9 +10,9 @@
       <div class="ngrupo__avatar">
         @if (avatarPreview(); as url) {
           <img [src]="url" [alt]="'Foto del grupo' | t" (click)="verFotoGrande($event, url)" />
-          <button type="button" class="ngrupo__avatar-x" (click)="quitarFoto()" [attr.aria-label]="'Quitar foto' | t">✕</button>
+          <button type="button" class="ngrupo__avatar-x" (click)="quitarFoto()" [attr.aria-label]="'Quitar foto' | t"><app-icon name="cerrar" [size]="16" /></button>
         } @else {
-          <span class="ngrupo__avatar-ph">👥</span>
+          <span class="ngrupo__avatar-ph"><app-icon name="grupos" [size]="40" /></span>
         }
       </div>
       <div class="ngrupo__foto-btns">
@@ -48,7 +48,7 @@
     @if (seleccionados().length) {
       <div class="ngrupo__chips">
         @for (u of seleccionados(); track u.id) {
-          <span class="ngrupo__chip">{{ u.nombre }} <button type="button" (click)="quitar(u)" [attr.aria-label]="'Quitar' | t">✕</button></span>
+          <span class="ngrupo__chip">{{ u.nombre }} <button type="button" (click)="quitar(u)" [attr.aria-label]="'Quitar' | t"><app-icon name="cerrar" [size]="14" /></button></span>
         }
       </div>
     }
@@ -67,7 +67,7 @@
     @for (u of resultados(); track u.id) {
       <button type="button" class="ngrupo__result" appTapScale (click)="toggle(u)">
         <span class="ngrupo__result-name">{{ u.nombre }}</span>
-        <span class="ngrupo__result-check">{{ estaSeleccionado(u) ? '✓' : '+' }}</span>
+        <span class="ngrupo__result-check"><app-icon [name]="estaSeleccionado(u) ? 'check' : 'mas'" [size]="20" /></span>
       </button>
     }
 

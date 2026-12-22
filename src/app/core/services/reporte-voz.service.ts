@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { leerErrorEdge } from '../util/error-edge.util';
-import { causaDeFalloVoz, extensionAudio, normalizarResultadoVoz, ResultadoVoz } from '../util/reporte-voz.util';
+import { causaDeFalloVoz, conReintentos, extensionAudio, normalizarResultadoVoz, ResultadoVoz } from '../util/reporte-voz.util';
 
 /** EL2 — resultado de convertir la nota de voz en texto + campos del reporte (con señal). */
 export type ProcesoVoz =
@@ -31,21 +31,26 @@ export class ReporteVozService {
       return { ok: false, causa: t.causa, mensaje: m[t.causa] ?? m['servicio'] };
     }
     // Con la transcripción en mano, pedimos que la IA llene los campos. Si falla, la transcripción igual sirve (EL2c).
-    try {
+    // EM5 — la IA a veces falla por un instante: hasta 3 intentos antes de dejar «Resumen pendiente».
+    const est: { sinSaldo: string | null } = { sinSaldo: null };
+    const resultado = await conReintentos<ResultadoVoz>(async () => {
       const { data, error } = await this.supabase.client.functions.invoke('reporte-desde-voz', { body: { texto: t.texto } });
       if (error) {
         const e = await leerErrorEdge(error);
-        if (e.codigo === 'stt_sin_saldo') return { ok: false, causa: 'sin_saldo', mensaje: e.mensaje };
-        return { ok: true, transcripcion: t.texto, resultado: null };
+        if (e.codigo === 'stt_sin_saldo') {
+          est.sinSaldo = e.mensaje;
+          return 'parar';
+        }
+        return null;
       }
-      return { ok: true, transcripcion: t.texto, resultado: normalizarResultadoVoz(data) };
-    } catch {
-      return { ok: true, transcripcion: t.texto, resultado: null };
-    }
+      return normalizarResultadoVoz(data);
+    });
+    if (est.sinSaldo) return { ok: false, causa: 'sin_saldo', mensaje: est.sinSaldo };
+    return { ok: true, transcripcion: t.texto, resultado };
   }
 
   /** `transcribe-now` con la causa real del fallo (el consentimiento de IA lo decide el servidor, 403). Nunca lanza. */
-  private async transcribir(blob: Blob): Promise<{ ok: true; texto: string } | { ok: false; causa: 'sin_consentimiento' | 'no_configurado' | 'sin_conexion' | 'servicio' | 'vacio' }> {
+  async transcribir(blob: Blob): Promise<{ ok: true; texto: string } | { ok: false; causa: 'sin_consentimiento' | 'no_configurado' | 'sin_conexion' | 'servicio' | 'vacio' }> {
     try {
       const fd = new FormData();
       fd.append('file', blob, `nota.${extensionAudio(blob.type)}`);
