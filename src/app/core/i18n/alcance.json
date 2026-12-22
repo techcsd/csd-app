@@ -520,6 +520,9 @@
     "pages/transporte/conduces-pendientes": {
       "enforce": true
     },
+    "pages/transporte/conduces-por-cerrar": {
+      "enforce": false
+    },
     "pages/transporte/conduces-por-firmar": {
       "enforce": true
     },

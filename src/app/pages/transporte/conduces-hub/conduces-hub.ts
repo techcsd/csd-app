@@ -55,6 +55,7 @@ export class ConducesHubPage {
   porConfirmar = signal(0); // AJ8
   porFirmarDespachante = signal(0); // AU1
   porImplementar = signal(0); // AY13
+  porCerrar = signal(0); // EL3.4
   porDespachar = signal(0); // BA/FASE2 — requisiciones por despachar
 
   // AU1/AY13 — las entradas condicionales solo aparecen cuando hay algo que hacer
@@ -79,6 +80,17 @@ export class ConducesHubPage {
         label: 'Por implementar',
         tint: '#6d28d9',
         route: '/transporte/conduces-por-implementar',
+      };
+      out = [...out, extra];
+    }
+    // EL3.4 — conduces despachados sin recibir (inventario/admin; el RPC devuelve [] al resto).
+    if (this.porCerrar() > 0) {
+      const extra: ConduceTile = {
+        key: 'porCerrar',
+        icon: '🔒',
+        label: 'Por cerrar',
+        tint: '#475569',
+        route: '/transporte/conduces-por-cerrar',
       };
       out = [...out, extra];
     }
@@ -123,6 +135,11 @@ export class ConducesHubPage {
       .conducesPorImplementarCount()
       .then((n) => this.porImplementar.set(n))
       .catch(() => {});
+    // EL3.4 — conduces por cerrar (muestra el tile + badge cuando hay).
+    void this.conduces
+      .conducesPorCerrarCount()
+      .then((n) => this.porCerrar.set(n))
+      .catch(() => {});
     // BA/FASE2 — requisiciones por despachar (muestra el tile + badge cuando hay).
     void this.conduces
       .requisicionesPorDespachar()
@@ -136,6 +153,7 @@ export class ConducesHubPage {
     if (key === 'porConfirmar') return this.porConfirmar() || null;
     if (key === 'porFirmar') return this.porFirmarDespachante() || null;
     if (key === 'porImplementar') return this.porImplementar() || null;
+    if (key === 'porCerrar') return this.porCerrar() || null;
     if (key === 'porDespachar') return this.porDespachar() || null;
     return null;
   }

@@ -4,6 +4,7 @@ import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
 import { LocalStore } from './local-store.service';
 import { PermanentSyncError, throwSyncError, SyncService } from '../sync/sync.service';
 import { esSinVehiculo } from '../util/transferencia.util';
+import { filaPorCerrar, motivoCierreValido, MAX_CIERRE_ADMIN } from '../util/conduce-cierre.util';
 import { AudioNotasService, AudioNotaMeta, AUDIO_BUCKET_FLOTA } from './audio-notas.service';
 import { AyudanteService } from './ayudante.service';
 import { Conduce, RutaHoy } from '../models/transporte.model';
@@ -736,6 +737,9 @@ export interface ConducePorImplementar {
   es_prueba: boolean;
   created_at: string;
 }
+
+/** EL3.4 — fila de `conduces_por_cerrar`. */
+export type ConducePorCerrar = ReturnType<typeof filaPorCerrar>;
 
 /** AL10 — almacén central elegible como destino de un conduce (almacenes_destino). */
 export interface AlmacenDestino {
@@ -1802,6 +1806,36 @@ export class ConducesService {
       es_prueba: (r['es_prueba'] as boolean) ?? false,
       created_at: r['created_at'] as string,
     }));
+  }
+
+  /** EL3.4 — conduces despachados que nadie ha recibido (≥ `diasMin` días). El servidor filtra por permiso. */
+  async conducesPorCerrar(diasMin = 0): Promise<ConducePorCerrar[]> {
+    const { data, error } = await this.supabase.client.rpc('conduces_por_cerrar', { p_dias_min: diasMin });
+    if (error) throw new Error(error.message);
+    return ((data as Array<Record<string, unknown>>) ?? []).map((r) => filaPorCerrar(r));
+  }
+
+  /** EL3.4 — cuántos conduces hay por cerrar (tile del hub). 0 si falla o no hay permiso. */
+  async conducesPorCerrarCount(): Promise<number> {
+    const { data, error } = await this.supabase.client.rpc('conduces_por_cerrar', { p_dias_min: 0 });
+    if (error) return 0;
+    return Array.isArray(data) ? data.length : 0;
+  }
+
+  /**
+   * EL3.4 — cierre administrativo (SOLO admin, todo-o-nada, máx. 200, motivo ≥5, sin tocar stock). En línea:
+   * el servidor responde cuál conduce ya no estaba pendiente. Devuelve cuántos cerró; lanza con el mensaje claro.
+   */
+  async cerrarConducesAdministrativo(ids: string[], motivo: string): Promise<number> {
+    if (!ids.length) return 0;
+    if (!motivoCierreValido(motivo)) throw new Error(this.i18n.t('El motivo es obligatorio (mínimo 5 caracteres).'));
+    if (ids.length > MAX_CIERRE_ADMIN) throw new Error(this.i18n.t('Máximo 200 conduces por cierre.'));
+    const { data, error } = await this.supabase.client.rpc('cerrar_conduces_administrativo', {
+      p_ids: ids,
+      p_motivo: motivo.trim(),
+    });
+    if (error) throw new Error(error.message);
+    return typeof data === 'number' ? data : ids.length;
   }
 
   /** AY13 — cuántos conduces están "por implementar" (badge del hub). */

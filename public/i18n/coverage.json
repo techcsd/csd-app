@@ -1,10 +1,10 @@
 {
   "en": 99.94,
   "ht": 99.94,
-  "literales": 9192,
-  "conT": 9187,
+  "literales": 9226,
+  "conT": 9221,
   "sinT": 5,
-  "pantallas": 311,
+  "pantallas": 312,
   "byScreen": {
     "": {
       "conT": 22,
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 283,
+      "conT": 285,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1439,7 +1439,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-hub": {
-      "conT": 13,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1448,6 +1448,14 @@
     },
     "pages/transporte/conduces-pendientes": {
       "conT": 36,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "pages/transporte/conduces-por-cerrar": {
+      "conT": 31,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

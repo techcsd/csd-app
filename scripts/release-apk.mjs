@@ -51,9 +51,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'Reporte por voz sin IA activada';
+const TITULO = 'Conduces por cerrar';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Reportar', d: 'Si no tienes activada la IA, tu nota de voz se envía igual y la escuchamos nosotros, con un aviso claro (antes decía que no se pudo entender y el reporte se quedaba esperando).' },
+  { t: 'nuevo', m: 'Transporte', d: 'Nueva lista «Conduces por cerrar»: los conduces despachados que nadie ha recibido, con filtro por días abiertos. El administrador puede marcar varios y cerrarlos con un motivo (no toca el inventario).' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
