@@ -368,3 +368,25 @@
   font-weight: 700;
   font-size: 14px;
 }
+
+.mov__borrador {
+  margin: 12px 16px 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.mov__borrador-msg {
+  margin: 0 0 10px;
+  font-size: 14px;
+  color: var(--color-text);
+}
+.mov__borrador-acc {
+  display: flex;
+  gap: 8px;
+}
+.mov__borrador-acc .btn-ghost,
+.mov__borrador-acc .btn-cta {
+  flex: 1;
+  width: auto;
+}
