@@ -1,4 +1,4 @@
-<div class="empty-state">
+<div class="empty-state" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
   @if (iconName(); as n) {
     <span class="empty-state__icon empty-state__icon--svg" aria-hidden="true"><app-icon [name]="n" [size]="52" /></span>
   } @else {

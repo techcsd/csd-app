@@ -3,17 +3,17 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.94%** · **Kreyòl: 99.94%** (9353 textos medidos en 316 pantallas)
-- Textos con t(): 9348 · sin t(): 5
-- Pantallas `enforce:true`: 256 de 316
+- **English: 99.81%** · **Kreyòl: 99.81%** (9416 textos medidos en 319 pantallas)
+- Textos con t(): 9411 · sin t(): 5
+- Pantallas `enforce:true`: 256 de 319
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 285 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/util | 185 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 290 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/util | 186 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -56,8 +56,8 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/bitacora/parte | 257 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/borrador | 46 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/buscador | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/calendario | 27 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/chat/chat-ajustes | 10 | 1 | 0 | 0 | 91% | 91% |  |
+| pages/calendario | 28 | 0 | 3 | 3 | 89% | 89% |  |
+| pages/chat/chat-ajustes | 13 | 1 | 0 | 0 | 93% | 93% |  |
 | pages/chat/chat-instalar | 13 | 2 | 0 | 0 | 87% | 87% |  |
 | pages/chat/chat-personas | 8 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/chat/chat-shell | 1 | 0 | 0 | 0 | 100% | 100% |  |
@@ -103,11 +103,12 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/legal | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/legal/contratos | 48 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/legal/expedientes | 55 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mensajes | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/mensajes | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/grupo-info | 36 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/nuevo-grupo | 16 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mensajes/thread | 72 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mi-agente | 67 | 1 | 0 | 0 | 99% | 99% |  |
+| pages/mensajes/thread | 78 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/mi-agente | 77 | 1 | 8 | 8 | 88% | 88% |  |
+| pages/mi-agente/oficina | 1 | 0 | 1 | 1 | 0% | 0% |  |
 | pages/mi-rendimiento | 39 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/notas | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/notas/editor | 40 | 0 | 0 | 0 | 100% | 100% | ✅ |

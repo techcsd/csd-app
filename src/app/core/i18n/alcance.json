@@ -298,6 +298,9 @@
     "pages/mi-agente": {
       "enforce": false
     },
+    "pages/mi-agente/oficina": {
+      "enforce": false
+    },
     "pages/mi-rendimiento": {
       "enforce": true
     },

@@ -17,6 +17,10 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { formatFechaHumana } from '../../core/util/fecha';
 import { esChat } from '../../core/producto';
+import { rutaPendienteDeWeb } from '../../core/util/ruta-pendiente.util';
+import { RutaPendienteService } from '../../core/services/ruta-pendiente.service';
+import { abrirUrlExterna } from '../../core/utils/abrir-url.util';
+import { environment } from '../../../environments/environment';
 import { OficinaAgente, BurbujaOficina } from './oficina/oficina-agente';
 import { BottomSheet } from '../../shared/ui/bottom-sheet/bottom-sheet';
 import { agruparEntregas, AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo } from '../../core/models/mi-agente.model';
@@ -46,6 +50,7 @@ export class MiAgentePage implements OnInit {
   private router = inject(Router);
   private location = inject(Location);
   private i18n = inject(I18nService);
+  private pendiente = inject(RutaPendienteService);
 
   fmt = formatFechaHumana;
   readonly enChat = esChat();
@@ -284,6 +289,16 @@ export class MiAgentePage implements OnInit {
     if (!ok) {
       this.panel.set({ ...p, ajustes: previo });
       this.toast.error(this.i18n.t('No pude guardar el ajuste. Intenta con señal.'));
+    }
+  }
+
+  /** EM11.6 — «Ir al pendiente»: la ruta del servidor es web; se traduce a la pantalla de la app (o se abre en la web con aviso). */
+  irPendiente(rutaWeb: string | null): void {
+    const r = rutaPendienteDeWeb(rutaWeb);
+    if (r.ruta) void this.pendiente.abrirApp(r.ruta);
+    else if (r.soloWeb && rutaWeb) {
+      this.toast.show(this.i18n.t('Esta pantalla solo está en la web: la abro allá.'), 'info');
+      void abrirUrlExterna(`${environment.webUrl}${rutaWeb}`);
     }
   }
 

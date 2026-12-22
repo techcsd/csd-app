@@ -1,6 +1,6 @@
 @if (open()) {
-  <div class="sheet__overlay" (click)="cerrar()">
-    <div class="sheet__panel" (click)="$event.stopPropagation()">
+  <div class="sheet__overlay" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrar()">
+    <div class="sheet__panel" animate.enter="mv-sheet-in" animate.leave="mv-sheet-out" (click)="$event.stopPropagation()">
       <header class="sheet__header">
         <span class="sheet__handle" aria-hidden="true"></span>
         @if (titulo()) {

@@ -170,7 +170,7 @@
               </span>
               @if (g.pendientes > 0) {
                 <div class="agt__acciones">
-                  @if (g.ruta) { <button type="button" class="btn-cta" (click)="irRuta(g.ruta)">{{ 'Ir al pendiente' | t }}</button> }
+                  @if (g.ruta) { <button type="button" class="btn-cta" (click)="irPendiente(g.ruta)">{{ 'Ir al pendiente' | t }}</button> }
                   @if (g.manualId) { <button type="button" class="btn-ghost" (click)="entregueSinArchivo(g.manualId)">{{ 'Ya lo entregué' | t }}</button> }
                   @if (g.manualId) {
                     <label class="btn-ghost agt__file">
@@ -282,7 +282,7 @@
     @for (d of detalleBurbuja(); track $index) {
       <div class="agt__row agt__row--col">
         <span class="agt__row-main">{{ d.texto }}</span>
-        @if (d.ruta) { <button type="button" class="btn-cta" (click)="burbujaAbierta.set(null); irRuta(d.ruta)">{{ 'Ir al pendiente' | t }}</button> }
+        @if (d.ruta) { <button type="button" class="btn-cta" (click)="burbujaAbierta.set(null); irPendiente(d.ruta)">{{ 'Ir al pendiente' | t }}</button> }
       </div>
     } @empty {
       <p class="agt__hint">{{ 'Nada pendiente aquí.' | t }}</p>

@@ -48,3 +48,13 @@
 ## Estado
 - ✅ CJ1 (tokens, View Transitions, ajuste de usuario), CJ4 (esta tabla), CJ2/CJ3 (`app-celebracion` + `celebrar()`, disparadores en generar-conduce/conduce-externo/crear-ruta) — 2.45.0.
 - ⏳ Los **medianos con check** (recepción/requisición/combustible/"todo enviado") usan hoy el toast; subirlos a la caja/gota con check es refinamiento futuro.
+
+## EM6 — entradas y salidas compartidas (2.87.0)
+Paridad con la web (mismas clases `.mv-*`, mismos tokens). `animate.enter` / `animate.leave` (Angular 21) en los componentes compartidos; solo `opacity`/`transform`; con «Reducir movimiento» (SO o ajuste) solo cambia la opacidad.
+| Patrón | Clases | Dónde (componente compartido) | Duración |
+|---|---|---|---|
+| Hoja inferior | `mv-fade-in/out` (velo) + `mv-sheet-in/out` (panel, desde abajo) | `shared/ui/bottom-sheet` | 320 ms / 220 ms |
+| Diálogo de confirmación | `mv-fade-in/out` + `mv-pop-in/out` | `shared/ui/confirm-dialog`, `shared/ui/big-confirm` | 220 ms / 150 ms |
+| Toast | `mv-toast-in` (sube) · `mv-fade-out` | `shared/components/toast-host` | 220 ms / 150 ms |
+| Estado vacío | `mv-fade-in` | `shared/ui/empty-state` | 220 ms |
+Guardia: `src/app/shared/motion/entrada-salida.spec.ts` falla si uno de estos componentes pierde `animate.enter` o `animate.leave`. **Pendiente:** el barrido pantalla por pantalla de los `@if` (menús, avisos, errores de formulario, barra de sincronización) queda para la siguiente ronda; no se hizo ni probó en teléfono de gama baja.
