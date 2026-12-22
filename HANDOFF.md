@@ -1,5 +1,15 @@
 # HANDOFF — CSD App
 
+## 22-dic-2026 — EL3.4 «Conduces por cerrar» — v2.86.0
+
+**En dev / En prod:** **En dev:** PR a `dev` y APK dev (CSD App + CSD Chat) de 2.86.0. **En prod:** sigue 2.85.2 (CSD App y CSD Chat); 2.86.0 NO sale hasta probar la actualización in-app en el teléfono (el cable falló) y el OK de Xaviel.
+
+- **Qué:** Transporte › Conduces › «Por cerrar» (`/transporte/conduces-por-cerrar`): lista de `conduces_por_cerrar(p_dias_min)` con filtro 7/15/30 días. Solo el **admin** ve casillas y cierra con `cerrar_conduces_administrativo(p_ids, p_motivo)` (motivo ≥5, máx. 200, todo-o-nada, sin tocar stock). El cierre va **en línea**, no por el outbox: el servidor responde cuál conduce ya no estaba pendiente y debe verse al momento. Tile condicional en el hub.
+- **Contrato** (verificado en dev y prod): ambas funciones existen; P0001 motivo corto / conduce no pendiente, 42501 no admin.
+- **Sigue sin hacerse:** EL3.5 (aprobar requisición vinculando conduces sueltos: falta SGC F2). Pruebas en teléfono pendientes: este release, conduce con firma + destino almacén, transferencia sin vehículo, tope de 3:00 de voz, voz sin señal en prod.
+- **Limpieza pendiente:** reporte QA de prod `2c7ba477-68b3-4d72-be19-9835b224b2ed` (descartarlo cuando el MCP de SGC se reautentique); en dev se cerró el conduce AA1C5276 en la prueba.
+- **Quirk conocido (no tocado):** el borrador de la salida anterior reaparece al reentrar a «Registrar salida».
+
 ## 21-dic-2026 — Ronda EL (PROMPT-177): reporte por voz + transferencia sin vehículo — v2.85.0 → 2.85.1 → **2.85.2 PUBLICADA EN PROD** (2.85.2: el 403 sin_consentimiento_ia del servidor se trata como sin consentimiento; probada en prod con teléfono real: actualización in-app 2.73.4→2.85.1→2.85.2, voz sin IA y con IA; ver qa/release-2.85.2.md; el usuario QA prod quedó con la IA activada y existe un reporte de prueba «QA prueba voz sin IA» por descartar; 7 funciones duplicadas de la app siguen en la deuda de SGC) (PRs #264–#271; dev→main #268 y #272)
 
 **En dev / En prod:** **En dev y prod:** 2.85.1 de CSD App (`movil`) y de CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima` intacta = 2.71.5); APK `csd-app-2.85.1.apk` y `csd-chat-2.85.1-prod.apk` en 200; `app.` y `chat.` en 200, Vercel success. (2.85.0 salió a prod y se reemplazó por 2.85.1 el mismo día.) **Probado en teléfono solo contra dev** (Samsung por adb, usuario QA «desarrollador»); **la actualización in-app 2.84.4→2.85.x NO se probó** y nada se probó aún con usuarios reales en prod: `qa/release-2.85.0.md` y `qa/release-2.85.1.md`. Worktree `C:\Users\xavie\Desktop\X Dev\dev2\csd-app-elr` (`feature/el-ronda-18122026`). Informe F0: `qa/el-f0-2026-12-18.md`.

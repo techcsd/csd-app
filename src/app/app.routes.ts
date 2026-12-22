@@ -518,6 +518,15 @@ export const routes: Routes = [
       ),
   },
   {
+    // EL3.4 — "Conduces por cerrar": inventario/admin la ven (el RPC filtra); solo admin cierra.
+    path: 'transporte/conduces-por-cerrar',
+    canActivate: [authGuard, pinGuard],
+    loadComponent: () =>
+      import('./pages/transporte/conduces-por-cerrar/conduces-por-cerrar').then(
+        (m) => m.ConducesPorCerrarPage,
+      ),
+  },
+  {
     // AY11 — hub del módulo Ingeniería (concentra Solicitud de movimiento, etc.).
     path: 'ingenieria',
     canActivate: [authGuard, pinGuard, moduleGuard('ingenieria')],
