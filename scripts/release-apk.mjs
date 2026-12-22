@@ -51,9 +51,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'Aviso del borrador en Salida de material';
+const TITULO = 'CSD Chat vuelve a mostrar tus chats'
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Inventario', d: 'En Salida de material, si quedó una salida sin enviar, ahora se avisa que se recuperó y puedes empezar de nuevo o seguir con ella (antes reaparecía en silencio y podía traer artículos que ya no querías).' },
+  { t: 'arreglo', m: 'CSD Chat', d: 'CSD Chat se abría con la lista de chats vacía (iPhone y Android): ya muestra tus conversaciones.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
