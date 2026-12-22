@@ -1,0 +1,79 @@
+<div class="porcer screen">
+  <header class="porcer__header">
+    <button type="button" class="porcer__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="porcer__title">{{ 'Conduces por cerrar' | t }}</h1>
+    <button type="button" class="porcer__refresh" (click)="refrescar()" [disabled]="refrescando()" [attr.aria-label]="'Actualizar' | t">{{ refrescando() ? '…' : '↻' }}</button>
+  </header>
+
+  <div class="screen__body" appLiveRefresh (appLiveRefresh)="refrescar($event)">
+    <!-- Filtro por antigüedad -->
+    <div class="porcer__filtros" role="tablist">
+      @for (f of filtros; track f.dias) {
+        <button type="button" class="porcer__chip" role="tab" [class.porcer__chip--on]="filtro() === f.dias" [attr.aria-selected]="filtro() === f.dias" (click)="elegirFiltro(f.dias)">{{ f.label | t }}</button>
+      }
+    </div>
+
+    @if (loading()) {
+      <app-skeleton [rows]="3" />
+    } @else if (!lista().length) {
+      <app-empty-state
+        [title]="'Nada por cerrar' | t"
+        [message]="'No hay conduces despachados esperando recepción.' | t"
+      />
+    } @else {
+      <p class="porcer__intro">
+        @if (esAdmin()) {
+          {{ 'Son conduces despachados que nadie ha recibido. Marca los que ya llegaron y ciérralos con un motivo; el stock no se toca.' | t }}
+        } @else {
+          {{ 'Son conduces despachados que nadie ha recibido. Un administrador puede cerrarlos.' | t }}
+        }
+      </p>
+      @for (c of lista(); track c.id) {
+        <div class="porcer__card" [class.porcer__card--sel]="estaSel(c.id)">
+          @if (esAdmin()) {
+            <button type="button" class="porcer__check" role="checkbox" [attr.aria-checked]="estaSel(c.id)" [attr.aria-label]="'Marcar conduce' | t" (click)="alternar(c.id)">{{ estaSel(c.id) ? '✓' : '' }}</button>
+          }
+          <button type="button" class="porcer__main" (click)="abrir(c)">
+            <span class="porcer__num">{{ numero(c) }}</span>
+            <span class="porcer__dest">{{ c.destino_texto || ('Conduce' | t) }}</span>
+            <span class="porcer__sub">{{ fmtFecha(c.created_at) }}@if (c.despachante) { · {{ c.despachante }} }</span>
+          </button>
+          <div class="porcer__side">
+            <span class="porcer__badge" [class.porcer__badge--viejo]="c.dias_abierto >= 15">{{ c.dias_abierto }} {{ 'días' | t }}</span>
+            @if (c.tiene_confirmaciones) { <span class="porcer__aviso">{{ 'Con confirmaciones' | t }}</span> }
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  @if (esAdmin() && nSel() > 0 && !pidiendoMotivo()) {
+    <div class="porcer__barra">
+      <button type="button" class="btn-cta porcer__cerrar" (click)="pedirMotivo()">{{ 'Cerrar' | t }} {{ nSel() }} {{ 'conduces' | t }}</button>
+    </div>
+  }
+
+  <!-- Motivo del cierre -->
+  @if (pidiendoMotivo()) {
+    <div class="porcer__sheet" role="dialog" aria-modal="true">
+      <div class="porcer__sheet-card">
+        <h2 class="porcer__sheet-title">{{ 'Cerrar' | t }} {{ nSel() }} {{ 'conduces' | t }}</h2>
+        <p class="porcer__sheet-msg">{{ 'Di por qué se cierran (mínimo 5 letras). Queda en el historial de cada conduce.' | t }}</p>
+        <textarea class="field porcer__motivo" rows="3" maxlength="400" [value]="motivo()" (input)="alEscribirMotivo($event)" [attr.placeholder]="'Ej.: ya fueron recibidos en obra' | t"></textarea>
+        <button type="button" class="btn-cta" [disabled]="!motivoOk() || cerrando()" (click)="pedirConfirmar()">{{ cerrando() ? ('Cerrando…' | t) : ('Continuar' | t) }}</button>
+        <button type="button" class="btn-ghost" [disabled]="cerrando()" (click)="cancelarMotivo()">{{ 'Cancelar' | t }}</button>
+      </div>
+    </div>
+  }
+
+  <app-confirm-dialog
+    [open]="confirmando()"
+    tone="danger"
+    [title]="'¿Cerrar estos conduces?' | t"
+    [message]="'Se darán por recibidos completos. Si alguno ya no está pendiente, no se cierra ninguno.' | t"
+    [confirmLabel]="'Sí, cerrarlos' | t"
+    [cancelLabel]="'Volver' | t"
+    (confirmed)="cerrar()"
+    (cancelled)="confirmando.set(false)"
+  />
+</div>
