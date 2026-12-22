@@ -1,0 +1,106 @@
+// EM10 — Mis máquinas alquiladas (lista) y piezas compartidas con el detalle.
+.alq {
+  background: var(--color-bg);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-secondary);
+    color: var(--color-text-on-secondary);
+  }
+  &__back,
+  &__salir {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    color: var(--color-text-on-secondary);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 0 12px;
+  }
+  &__salir {
+    font-size: 15px;
+  }
+  &__spacer {
+    width: 0;
+  }
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+  }
+  &__hola {
+    margin: 0 0 14px;
+    font-size: var(--fs-option);
+    color: var(--color-text-secondary);
+  }
+}
+
+.alq-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  min-height: var(--touch-min);
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  &__maquina {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text-primary);
+  }
+  &__codigo {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+  &__linea {
+    font-size: var(--fs-body);
+    color: var(--color-text-primary);
+  }
+  &__meta {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+}
+
+.alq-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 700;
+
+  &--aviso {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+  &--error {
+    background: var(--color-error-bg);
+    color: var(--color-error);
+  }
+}

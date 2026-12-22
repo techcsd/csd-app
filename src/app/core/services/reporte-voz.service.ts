@@ -45,7 +45,7 @@ export class ReporteVozService {
   }
 
   /** `transcribe-now` con la causa real del fallo (el consentimiento de IA lo decide el servidor, 403). Nunca lanza. */
-  private async transcribir(blob: Blob): Promise<{ ok: true; texto: string } | { ok: false; causa: 'sin_consentimiento' | 'no_configurado' | 'sin_conexion' | 'servicio' | 'vacio' }> {
+  async transcribir(blob: Blob): Promise<{ ok: true; texto: string } | { ok: false; causa: 'sin_consentimiento' | 'no_configurado' | 'sin_conexion' | 'servicio' | 'vacio' }> {
     try {
       const fd = new FormData();
       fd.append('file', blob, `nota.${extensionAudio(blob.type)}`);

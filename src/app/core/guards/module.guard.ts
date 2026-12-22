@@ -1,6 +1,8 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { UserContextService } from '../services/user-context.service';
+import { AlquilerService } from '../services/alquiler.service';
+import { pinGuard } from './pin.guard';
 
 /** Gates a route by an SGC module key (roles.modulos) — same as SGC web. */
 export const moduleGuard = (modulo: string): CanActivateFn => {
@@ -113,3 +115,22 @@ export const proyectosGestionGuard: CanActivateFn = () => {
   const router = inject(Router);
   return ctx.puedeGestionarProyectos() ? true : router.createUrlTree(['/403']);
 };
+
+/**
+ * EM10 — gate de /alquiler: el módulo `alquiler` (gestores, externos) O ser operador/supervisor de algún contrato
+ * (choferes nuestros asignados, que no tienen el módulo). Lo segundo se confirma por dato con `alquiler_mis_contratos`.
+ */
+export const alquilerGuard: CanActivateFn = async () => {
+  const ctx = inject(UserContextService);
+  const router = inject(Router);
+  if (ctx.hasModulo('alquiler') || ctx.esAdmin() || ctx.alquilerAsignado()) return true;
+  await inject(AlquilerService).refrescarTarjeta();
+  return ctx.alquilerAsignado() ? true : router.createUrlTree(['/403']);
+};
+
+/**
+ * EM10 — en las rutas de /alquiler: la persona EXTERNA entra sin PIN local (su rol es solo ese módulo); nuestro
+ * personal y choferes pasan por el PIN como en el resto de la app.
+ */
+export const alquilerPinGuard: CanActivateFn = (route, state) =>
+  inject(UserContextService).esAlquilerExterno() ? true : pinGuard(route, state);

@@ -243,6 +243,20 @@ export class UserContextService {
   // sgc.soy_usuario_prueba(); aquí lo leemos del propio perfil (self-read).
   esPrueba = computed(() => this._profile()?.es_prueba === true);
 
+  // EM10 — PERSONA EXTERNA de alquiler (rol `alquiler_externo`, alta por la edge `alquiler-crear-externo`).
+  // Espejo de `sgc.alquiler_es_externo()` (existe un usuarios_roles con ese código; POR ROL, no por módulo: nuestros
+  // choferes/gestores también tienen el módulo `alquiler` y NO son externos). Solo ve Alquiler: sin Inicio de obra,
+  // chat, Mi agente, calendario, Compa, tracking ni PIN obligatorio (guards + app.ts).
+  esAlquilerExterno = computed(() => this.roles().includes('alquiler_externo'));
+
+  // EM10 — un chofer nuestro asignado como operador no tiene el módulo `alquiler`: la tarjeta aparece si el servidor le
+  // devuelve algún contrato (lo marca AlquilerService). Mirroring: gating por DATO, no por una lista inventada.
+  private _alquilerAsignado = signal(false);
+  alquilerAsignado = this._alquilerAsignado.asReadonly();
+  marcarAlquilerAsignado(v: boolean): void {
+    if (this._alquilerAsignado() !== v) this._alquilerAsignado.set(v);
+  }
+
   hasModulo(modulo: string): boolean {
     return this.modulos().includes(modulo);
   }
@@ -392,6 +406,7 @@ export class UserContextService {
   clear(): void {
     this._profile.set(null);
     this._obraActiva.set(null);
+    this._alquilerAsignado.set(false);
     // Borra la caché del perfil en disco para que el próximo usuario no herede
     // los módulos del anterior (se limpia al cerrar sesión, online).
     void this.catalog.invalidatePrefix(PROFILE_CACHE_PREFIX);

@@ -187,6 +187,9 @@ export const appConfig: ApplicationConfig = {
           });
       };
       bootLazy(() => import('./core/services/personal-documentos.service').then((m) => m.PersonalDocumentosService)); // personal_doc_firmado / aseguramiento_responder
+      // EM10 — Alquiler de maquinaria: handlers de outbox alquiler_reporte / alquiler_combustible / alquiler_confirmar
+      // (S30-class: sin bootearlo, un reporte guardado sin señal quedaría «En cola» hasta abrir el módulo). tipo_op únicos.
+      bootLazy(() => import('./core/services/alquiler.service').then((m) => m.AlquilerService));
       bootLazy(() => import('./core/services/grabacion-reunion.service').then((m) => m.GrabacionReunionService)); // reunion_grabacion_subir + «acta lista»
 
       // BJ5 — al estrenar versión, suelta las cachés de proyectos que pudieron

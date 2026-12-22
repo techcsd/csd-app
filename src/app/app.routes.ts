@@ -1,7 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { pinGuard } from './core/guards/pin.guard';
-import { moduleGuard, moduleAnyGuard, roleAnyGuard, submoduleGuard, moduleOrSubmoduleGuard, obraGuard, proyectosGestionGuard, flotaElevadoGuard, noConducesPrivadoGuard, tecnologiaGuard } from './core/guards/module.guard';
+import { alquilerGuard, alquilerPinGuard, moduleGuard, moduleAnyGuard, roleAnyGuard, submoduleGuard, moduleOrSubmoduleGuard, obraGuard, proyectosGestionGuard, flotaElevadoGuard, noConducesPrivadoGuard, tecnologiaGuard } from './core/guards/module.guard';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'home' },
@@ -58,6 +58,28 @@ export const routes: Routes = [
     path: 'home',
     canActivate: [authGuard, pinGuard],
     loadComponent: () => import('./pages/home/home').then((m) => m.HomePage),
+  },
+  // EM10 — Alquiler de maquinaria: lista, máquina (historial), reporte del día y combustible. La persona EXTERNA
+  // (alquiler_externo) entra solo aquí y sin PIN (alquilerPinGuard); nuestros choferes asignados pasan por alquilerGuard.
+  {
+    path: 'alquiler',
+    canActivate: [authGuard, alquilerPinGuard, alquilerGuard],
+    loadComponent: () => import('./pages/alquiler/alquiler').then((m) => m.AlquilerPage),
+  },
+  {
+    path: 'alquiler/:id',
+    canActivate: [authGuard, alquilerPinGuard, alquilerGuard],
+    loadComponent: () => import('./pages/alquiler/alquiler-contrato/alquiler-contrato').then((m) => m.AlquilerContratoPage),
+  },
+  {
+    path: 'alquiler/:id/reporte',
+    canActivate: [authGuard, alquilerPinGuard, alquilerGuard],
+    loadComponent: () => import('./pages/alquiler/alquiler-reporte/alquiler-reporte').then((m) => m.AlquilerReportePage),
+  },
+  {
+    path: 'alquiler/:id/combustible',
+    canActivate: [authGuard, alquilerPinGuard, alquilerGuard],
+    loadComponent: () => import('./pages/alquiler/alquiler-combustible/alquiler-combustible').then((m) => m.AlquilerCombustiblePage),
   },
   {
     // DG2 — buscador compacto (lupa en la cabecera de Home → pantalla completa).

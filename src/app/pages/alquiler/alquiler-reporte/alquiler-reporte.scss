@@ -1,0 +1,92 @@
+// EM10 — reporte del día de una máquina alquilada.
+.alqr {
+  background: var(--color-bg);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-secondary);
+    color: var(--color-text-on-secondary);
+  }
+  &__back {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    color: var(--color-text-on-secondary);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  &__title {
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+  }
+  &__maquina {
+    margin: 0 0 14px;
+    font-size: var(--fs-body);
+    color: var(--color-text-secondary);
+  }
+  &__sec {
+    margin-bottom: 16px;
+  }
+  &__fila {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  &__area {
+    min-height: 100px;
+  }
+  &__error {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-error);
+  }
+  &__resumen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin: 10px 0 18px;
+    padding: 12px 14px;
+    border-radius: var(--radius);
+    background: var(--color-info-bg);
+    color: var(--color-info);
+    font-size: 17px;
+    font-weight: 800;
+  }
+  &__nav {
+    padding: 16px;
+    padding-bottom: calc(16px + var(--safe-bottom));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  &__vacio {
+    color: var(--color-text-secondary);
+  }
+  &__done {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 24px;
+  }
+  &__done-title {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 800;
+  }
+  &__done-msg,
+  &__done-aviso {
+    margin: 0;
+    font-size: var(--fs-body);
+    color: var(--color-text-secondary);
+  }
+  &__done-aviso {
+    color: var(--color-warning);
+    font-weight: 600;
+  }
+}

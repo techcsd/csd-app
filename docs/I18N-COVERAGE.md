@@ -3,9 +3,9 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.94%** · **Kreyòl: 99.94%** (9229 textos medidos en 312 pantallas)
-- Textos con t(): 9224 · sin t(): 5
-- Pantallas `enforce:true`: 252 de 312
+- **English: 99.94%** · **Kreyòl: 99.94%** (9353 textos medidos en 316 pantallas)
+- Textos con t(): 9348 · sin t(): 5
+- Pantallas `enforce:true`: 256 de 316
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
@@ -13,7 +13,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/services | 285 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/util | 169 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/util | 185 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -30,6 +30,10 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/admin/vault/vault-generador | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/versiones | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/agentes/resumen-dia | 20 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/alquiler | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-combustible | 17 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-contrato | 34 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-reporte | 38 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/login | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-acceso-change | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-change | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -72,7 +76,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/documentos/plantillas | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/en-proceso | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/forbidden | 1 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/home | 70 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/home | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/incentivos | 54 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/incentivos/participantes | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/ingenieria | 16 | 0 | 0 | 0 | 100% | 100% | ✅ |
