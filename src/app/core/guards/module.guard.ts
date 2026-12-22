@@ -1,7 +1,6 @@
-import { inject } from '@angular/core';
+import { inject, Injector } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { UserContextService } from '../services/user-context.service';
-import { AlquilerService } from '../services/alquiler.service';
 import { pinGuard } from './pin.guard';
 
 /** Gates a route by an SGC module key (roles.modulos) — same as SGC web. */
@@ -124,7 +123,10 @@ export const alquilerGuard: CanActivateFn = async () => {
   const ctx = inject(UserContextService);
   const router = inject(Router);
   if (ctx.hasModulo('alquiler') || ctx.esAdmin() || ctx.alquilerAsignado()) return true;
-  await inject(AlquilerService).refrescarTarjeta();
+  // import dinámico: el servicio (y sus handlers de outbox) no entra al bundle inicial.
+  const injector = inject(Injector);
+  const { AlquilerService } = await import('../services/alquiler.service');
+  await injector.get(AlquilerService).refrescarTarjeta();
   return ctx.alquilerAsignado() ? true : router.createUrlTree(['/403']);
 };
 
