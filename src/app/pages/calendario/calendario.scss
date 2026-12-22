@@ -137,6 +137,28 @@
 }
 .cal__ev-tit {
   font-weight: var(--fw-semibold);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.cal__ev-hora {
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  &--fin {
+    flex: none;
+    white-space: nowrap;
+  }
+}
+.cal__ev--corto {
+  min-height: 44px;
+  .cal__ev-tit {
+    -webkit-line-clamp: 1;
+  }
+}
+.cal__det-tit {
+  font-weight: var(--fw-bold);
 }
 .cal__ev-sub {
   font-size: var(--fs-sm);

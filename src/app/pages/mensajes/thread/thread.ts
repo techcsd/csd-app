@@ -10,7 +10,12 @@ import { NetworkService } from '../../../core/services/network.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { CameraService } from '../../../core/services/camera.service';
 import { StickerFavoritosService } from '../../../core/services/sticker-favoritos.service';
+import { Icon } from '../../../shared/ui/icon/icon';
+import { iniciales, tonoAvatar } from '../../../shared/util/avatar';
+import { citaYResto, armarRespuesta, resumenMensaje } from './respuesta';
 import { VoiceRecorder } from '../../../shared/ui/voice-recorder/voice-recorder';
+import { InformeCard } from '../../../shared/ui/informe-card/informe-card';
+import { pareceMarkdown } from '../../../core/util/informe-md.util';
 import { VoicePlayer } from '../../../shared/ui/voice-player/voice-player';
 import { PdfViewer } from '../../../shared/ui/pdf-viewer/pdf-viewer';
 import { StickerEditor } from '../../../shared/ui/sticker-editor/sticker-editor';
@@ -36,7 +41,7 @@ interface Segmento {
   selector: 'app-mensajes-thread',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, NgTemplateOutlet, Skeleton, VoiceRecorder, VoicePlayer, PdfViewer, StickerEditor, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, NgTemplateOutlet, Icon, Skeleton, VoiceRecorder, VoicePlayer, PdfViewer, StickerEditor, InformeCard, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './thread.html',
   styleUrl: './thread.scss',
 })
@@ -64,6 +69,8 @@ export class MensajesThreadPage implements OnDestroy {
   private recorder = viewChild(VoiceRecorder);
 
   fmtHora = formatHora;
+  iniciales = iniciales;
+  tono = tonoAvatar;
   private yo(): string | null {
     return this.ctx.profile()?.id ?? null;
   }
@@ -388,6 +395,7 @@ export class MensajesThreadPage implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.largoCancelar();
     this.unsub?.();
     // AY16 — libera los listeners de reconexión/resume.
     void this.resumeSub?.remove();
@@ -408,6 +416,11 @@ export class MensajesThreadPage implements OnDestroy {
   // ── AX3 — links clickeables en los mensajes de texto ────────────────────────
   /** Parte el texto en tramos: texto plano + URLs http/https clickeables. Solo
    *  reconoce esquemas seguros (http/https) → no ejecuta ni abre nada raro. */
+  /** EM13 — ¿este mensaje es un informe del agente en markdown? (se pinta como tarjeta, nunca con los signos crudos del markdown). */
+  esInforme(texto: string | null): boolean {
+    return pareceMarkdown(texto);
+  }
+
   segmentos(texto: string | null): Segmento[] {
     if (!texto) return [];
     const re = /(https?:\/\/[^\s<>"']+)/gi;
@@ -619,7 +632,9 @@ export class MensajesThreadPage implements OnDestroy {
     try {
       // AX1 — encola en el outbox; el pendiente se pinta desde la cola (durable),
       // no desde una lista optimista que un reload borraría.
-      await this.mensajes.enviarMensaje(this.conversacionId, t);
+      const r = this.respondiendoA();
+      this.respondiendoA.set(null);
+      await this.mensajes.enviarMensaje(this.conversacionId, r ? armarRespuesta(r, t, (k) => this.i18n.t(k)) : t);
       await this.refrescarPendientes();
       this.scrollAlFinal();
     } catch (e) {
@@ -921,6 +936,50 @@ export class MensajesThreadPage implements OnDestroy {
     if (!ctx) return;
     this.stickerCtx.set(null);
     await this.toggleFavorito(ctx.ref);
+  }
+
+  // ── EM7 — mantener presionado un mensaje: Responder / Copiar ────────────────
+  // El servidor aún no tiene «responder a» ni «borrar para mí» ni «reenviar» (listar_mensajes/enviar_mensaje no los
+  // traen): por eso solo se ofrecen Responder (cita en el propio texto, «> Autor: …») y Copiar.
+  menuMsg = signal<Mensaje | null>(null);
+  respondiendoA = signal<Mensaje | null>(null);
+  private largoTimer: ReturnType<typeof setTimeout> | null = null;
+
+  largoIniciar(m: Mensaje): void {
+    this.largoCancelar();
+    this.largoTimer = setTimeout(() => {
+      this.largoTimer = null;
+      this.abrirMenuMsg(m);
+    }, 450);
+  }
+  largoCancelar(): void {
+    if (this.largoTimer) clearTimeout(this.largoTimer);
+    this.largoTimer = null;
+  }
+  abrirMenuMsg(m: Mensaje): void {
+    this.largoCancelar();
+    this.menuMsg.set(m);
+  }
+  responderA(m: Mensaje): void {
+    this.menuMsg.set(null);
+    this.respondiendoA.set(m);
+  }
+  async copiarMsg(m: Mensaje): Promise<void> {
+    this.menuMsg.set(null);
+    const t = citaYResto(m.contenido ?? '').resto;
+    try {
+      await navigator.clipboard.writeText(t);
+      this.toast.success(this.i18n.t('Mensaje copiado.'));
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo copiar.'));
+    }
+  }
+  resumen(m: Mensaje): string {
+    return resumenMensaje(m, (k) => this.i18n.t(k));
+  }
+  /** Separa la cita («> Autor: …») del resto del texto para pintarla aparte dentro de la burbuja. */
+  partes(contenido: string | null): { cita: string | null; resto: string } {
+    return citaYResto(contenido ?? '');
   }
 
   back(): void {

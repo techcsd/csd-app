@@ -4,6 +4,7 @@ import {
   esFirmaNoEncontrada,
   extensionAudio,
   causaDeFalloVoz,
+  conReintentos,
   llenarSinPisar,
   resumenDeVoz,
   normalizarResultadoVoz,
@@ -138,5 +139,27 @@ describe('esFirmaNoEncontrada', () => {
     expect(esFirmaNoEncontrada({ message: 'Could not find the function sgc.crear_reporte_app(...) in the schema cache' })).toBe(true);
     expect(esFirmaNoEncontrada({ code: '23514', message: 'check' })).toBe(false);
     expect(esFirmaNoEncontrada(null)).toBe(false);
+  });
+});
+
+describe('conReintentos (EM5)', () => {
+  const sinEspera = () => Promise.resolve();
+  it('devuelve al primer éxito y no sigue', async () => {
+    let n = 0;
+    const r = await conReintentos(async () => (++n === 2 ? 'ok' : null), 3, sinEspera);
+    expect(r).toBe('ok');
+    expect(n).toBe(2);
+  });
+  it('se rinde tras 3 intentos si la IA sigue fallando (incluye lanzamientos)', async () => {
+    let n = 0;
+    const r = await conReintentos<string>(async () => { n++; if (n === 2) throw new Error('x'); return null; }, 3, sinEspera);
+    expect(r).toBeNull();
+    expect(n).toBe(3);
+  });
+  it('«parar» corta sin reintentar', async () => {
+    let n = 0;
+    const r = await conReintentos<string>(async () => { n++; return 'parar'; }, 3, sinEspera);
+    expect(r).toBeNull();
+    expect(n).toBe(1);
   });
 });

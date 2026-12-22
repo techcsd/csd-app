@@ -51,9 +51,18 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'Aviso del borrador en Salida de material';
+const TITULO = 'Alquiler de maquinaria, CSD Chat renovado y Mi agente con Oficina';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Inventario', d: 'En Salida de material, si quedó una salida sin enviar, ahora se avisa que se recuperó y puedes empezar de nuevo o seguir con ella (antes reaparecía en silencio y podía traer artículos que ya no querías).' },
+  { t: 'nuevo', m: 'Alquiler', d: 'Módulo Alquiler de maquinaria: reporte diario de horas con foto del talonario (funciona sin señal), historial con Devuelto + nota, confirmación del supervisor del cliente y combustible. La persona externa solo ve Alquiler.' },
+  { t: 'nuevo', m: 'CSD Chat', d: 'CSD Chat con aspecto de chat conocido: lista con búsqueda y filtros, burbujas, íconos propios en vez de emojis, responder y copiar con toque largo. El PIN al abrir ahora es opcional y viene apagado.' },
+  { t: 'nuevo', m: 'Mi agente', d: 'Mi agente: «Ir al pendiente» en cada entrega, entregas repetidas agrupadas en una fila y vista Oficina (Lista · Oficina).' },
+  { t: 'nuevo', m: 'Soporte', d: 'Cada reporte tiene su código RP-xxxxx con botón copiar; el reporte por voz reintenta 3 veces y avisa «Resumen pendiente».' },
+  { t: 'nuevo', m: 'Conduces', d: 'Filtrar conduces por estado; cerrar conduces viejos «como entregados en su momento»; aceptar una transferencia pide vehículo si falta y reintenta las atascadas al abrir la app.' },
+  { t: 'mejora', m: 'Mensajes', d: 'Los informes del agente se ven como tarjeta (números y «Lo que necesita tu atención»), no como texto crudo.' },
+  { t: 'mejora', m: 'Avisos', d: 'Al tocar una notificación se abre el elemento exacto; si ya no existe, te lo dice.' },
+  { t: 'mejora', m: 'Calendario', d: 'Las tarjetas muestran el título primero, los eventos cortos en una línea y las entregas como «Vence 4:00 p. m.»; toque largo para ver el texto completo.' },
+  { t: 'mejora', m: 'General', d: 'Hojas, diálogos y avisos entran y salen con movimiento suave (se reduce con «Reducir movimiento»).' },
+  { t: 'arreglo', m: 'Inventario', d: 'Cambiar artículo en una requisición ya no se bloquea si hay algo despachado a medias.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

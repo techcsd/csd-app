@@ -36,6 +36,9 @@ import { SelectOption } from '../../../shared/ui/select-list/select-list';
 import { Conduce, RutaHoy } from '../../../core/models/transporte.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { FiltroEstado } from '../../../shared/ui/filtro-estado/filtro-estado';
+import { filtrarPorEstado, opcionesDeEstados } from '../../../core/util/filtro-estado.util';
+import { traducir } from '../../../core/util/dominio-labels';
 
 const ESTADO_RUTA_LABEL: Record<string, string> = {
   planificada: 'Planificada',
@@ -56,7 +59,7 @@ const PARADA_ESTADO_LABEL: Record<ParadaEstado, string> = {
   selector: 'app-conduces',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, EmptyState, LiveRefreshDirective, SyncBar, DecimalPipe, SignaturePad, PhotoSlot, NgTemplateOutlet, GpsGateBanner, CollapsibleSelect, DestinoSelector, TranslatePipe],
+  imports: [FormsModule, Skeleton, EmptyState, LiveRefreshDirective, SyncBar, DecimalPipe, SignaturePad, PhotoSlot, NgTemplateOutlet, GpsGateBanner, CollapsibleSelect, DestinoSelector, FiltroEstado, TranslatePipe],
   templateUrl: './conduces.html',
   styleUrl: './conduces.scss',
 })
@@ -112,6 +115,10 @@ export class ConducesPage implements OnDestroy {
   }
 
   conduces = signal<Conduce[]>([]);
+  /** EM11.3 — «Filtrar por estado» de los conduces por entregar (vacío = todos; se recuerda por pantalla). */
+  estadosSel = signal<string[]>([]);
+  opcionesEstado = computed(() => opcionesDeEstados(this.conduces(), (c) => c.estado, (v) => this.i18n.t(traducir('conduce_fase', v))));
+  conducesVisibles = computed(() => filtrarPorEstado(this.conduces(), this.estadosSel(), (c) => c.estado));
   rutas = signal<RutaHoy[]>([]);
   loading = signal(true);
   refrescando = signal(false);

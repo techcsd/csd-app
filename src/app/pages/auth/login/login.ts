@@ -188,7 +188,12 @@ export class LoginPage {
     // navegación (fire-and-forget; el overlay global se monta sobre lo que venga).
     this.logoReveal.disparar();
     // Fresh login → set up the local PIN next (desbloqueo local, distinto del PIN de acceso).
-    await this.router.navigate(['/auth/pin-setup']);
+    // EM10 — la persona externa de alquiler no usa PIN local: va directo a sus máquinas.
+    if (this.ctx.esAlquilerExterno()) {
+      await this.router.navigate(['/alquiler']);
+      return;
+    }    // EM7 — CSD Chat no obliga a crear PIN (es opcional, en Ajustes › Seguridad).
+    await this.router.navigate([esChat() ? '/chats' : '/auth/pin-setup']);
   }
 
   /** CC2 — ¿el error de login es el candado de dev (403 del dev_token_hook)? */

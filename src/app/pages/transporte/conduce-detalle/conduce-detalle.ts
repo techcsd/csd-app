@@ -24,6 +24,7 @@ import { MOTION_DIRECTIVES } from '../../../shared/motion';
 import { SyncService } from '../../../core/sync/sync.service';
 import { OutboxOp } from '../../../core/db/app-db';
 import { tipoOpLabel } from '../../../core/util/outbox-labels';
+import { TransferenciaDeConduce } from '../../../core/util/transferencia.util';
 
 /**
  * AL9/AL13/AL4 — Detalle de un conduce (documento). Fuente única abierta desde
@@ -137,6 +138,18 @@ export class ConduceDetallePage {
     if (!m) return '';
     return CONDUCE_MOTIVO_LABELS[m] ?? humanizarEnum(m);
   });
+
+  /** EM15 — transferencias abiertas de ESTE conduce: «ofrecida a X — esperando» (quien ofrece) / «Te ofrecieron» (quien recibe). */
+  transf = signal<TransferenciaDeConduce>({ ofrecidaA: null, recibidaId: null, aceptadaLocal: false });
+  /** EM15 — «Transporta»: al aceptar en el teléfono cambia en el acto (aunque la op aún no haya salido). */
+  transporta = computed(() => {
+    if (this.transf().aceptadaLocal) return this.userCtx.profile()?.nombre || this.detalle()?.conductor || '—';
+    return this.detalle()?.conductor || '—';
+  });
+  /** EM15 — ir a aceptar con foto y firma (misma pantalla que la bandeja de transferencias). */
+  irAAceptar(): void {
+    void this.router.navigate(['/transporte/conduce-transferencias']);
+  }
 
   /** AS3 — "Entregado por" = despachante (quien entregó el material al chofer). */
   entregadoPor = computed(() => this.detalle()?.despachante || '—');
@@ -411,6 +424,7 @@ export class ConduceDetallePage {
     try {
       const d = await this.conduces.conduceDetalleApp(this.salidaId);
       this.detalle.set(d);
+      void this.conduces.transferenciaDeConduce(this.salidaId).then((t) => this.transf.set(t));
       this.syncEstado.set(null);
       if (this.userCtx.esFlotaElevado() || this.userCtx.esTecnologia()) {
         if (d.odoo_sync_estado) this.syncEstado.set(d.odoo_sync_estado);

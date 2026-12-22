@@ -175,7 +175,9 @@ export class RequisicionDetallePage {
     if (!r || !(this.puedeGestionarSig() || this.puedeGestionar())) return false;
     if (['pendiente', 'rechazada', 'cerrada', 'cancelada'].includes(r.estado)) return false; // pendiente: se edita/aprueba normal
     const d = this.despachadoPorItem()[it.id];
-    return d === undefined ? this.avance().length === 0 : d <= 0;
+    // EM11.7 — lo ya despachado SE CONSERVA y el cambio aplica a lo que falta (mismo arreglo que SGC em11b): solo se bloquea
+    // si el renglón ya está despachado completo.
+    return d === undefined ? this.avance().length === 0 : d < it.cantidad;
   }
   abrirCambiarArticulo(it: RequisicionDetalleItem): void {
     this.cambiandoItem.set(it);

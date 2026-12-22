@@ -27,19 +27,32 @@
   color: var(--main-ultra-light);
   text-decoration: none;
   &--on {
-    color: var(--color-primary);
+    color: var(--color-text-on-secondary);
     font-weight: var(--fw-bold);
   }
 }
+// EM7 — ícono SVG; en la pestaña activa se rodea de una píldora de la marca.
 .chatshell__ico {
-  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--motion-base) var(--ease-out);
+}
+.chatshell__tab--on .chatshell__ico {
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
 }
 
 // Las pantallas reusadas (`.screen` = 100dvh) deben caber sobre la barra de pestañas.
 .chatshell__main {
   position: relative;
   overflow: hidden;
-  ::ng-deep > * {
+  // EM7 — solo la pantalla enrutada (hermana POSTERIOR del router-outlet). Con `> *` el propio
+  // <router-outlet> también medía 100% y empujaba la pantalla fuera de la vista: Chats salía vacío.
+  ::ng-deep > router-outlet + * {
     display: block;
     height: 100%;
   }

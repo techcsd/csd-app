@@ -22,7 +22,7 @@
       />
     } @else {
       <p class="porcer__intro">
-        @if (esAdmin()) {
+        @if (puedeCerrar()) {
           {{ 'Son conduces despachados que nadie ha recibido. Marca los que ya llegaron y ciérralos con un motivo; el stock no se toca.' | t }}
         } @else {
           {{ 'Son conduces despachados que nadie ha recibido. Un administrador puede cerrarlos.' | t }}
@@ -30,7 +30,7 @@
       </p>
       @for (c of lista(); track c.id) {
         <div class="porcer__card" [class.porcer__card--sel]="estaSel(c.id)">
-          @if (esAdmin()) {
+          @if (puedeCerrar()) {
             <button type="button" class="porcer__check" role="checkbox" [attr.aria-checked]="estaSel(c.id)" [attr.aria-label]="'Marcar conduce' | t" (click)="alternar(c.id)">{{ estaSel(c.id) ? '✓' : '' }}</button>
           }
           <button type="button" class="porcer__main" (click)="abrir(c)">
@@ -47,9 +47,13 @@
     }
   </div>
 
-  @if (esAdmin() && nSel() > 0 && !pidiendoMotivo()) {
+  @if (puedeCerrar() && nSel() > 0 && !pidiendoMotivo()) {
     <div class="porcer__barra">
-      <button type="button" class="btn-cta porcer__cerrar" (click)="pedirMotivo()">{{ 'Cerrar' | t }} {{ nSel() }} {{ 'conduces' | t }}</button>
+      <!-- EM11.4 — material que se entregó hace tiempo: cerrar el papel con la fecha real -->
+      <button type="button" class="btn-cta porcer__cerrar" (click)="pedirMotivo('momento')">{{ 'Cerrar como entregados en su momento' | t }} ({{ nSel() }})</button>
+      @if (esAdmin()) {
+        <button type="button" class="btn-ghost porcer__cerrar" (click)="pedirMotivo('admin')">{{ 'Cerrar' | t }} {{ nSel() }} {{ 'conduces' | t }}</button>
+      }
     </div>
   }
 
@@ -57,8 +61,14 @@
   @if (pidiendoMotivo()) {
     <div class="porcer__sheet" role="dialog" aria-modal="true">
       <div class="porcer__sheet-card">
-        <h2 class="porcer__sheet-title">{{ 'Cerrar' | t }} {{ nSel() }} {{ 'conduces' | t }}</h2>
-        <p class="porcer__sheet-msg">{{ 'Di por qué se cierran (mínimo 5 letras). Queda en el historial de cada conduce.' | t }}</p>
+        <h2 class="porcer__sheet-title">{{ (modo() === 'momento' ? 'Cerrar como entregados en su momento' : 'Cerrar') | t }} {{ nSel() }} {{ 'conduces' | t }}</h2>
+        @if (modo() === 'momento') {
+          <p class="porcer__sheet-msg">{{ 'Pon la fecha en que de verdad se entregaron y por qué se cierran (mínimo 10 letras). Queda en el historial de cada conduce; el stock no se toca.' | t }}</p>
+          <label class="field-label" for="porcer-fecha">{{ 'Fecha real de entrega' | t }}</label>
+          <input id="porcer-fecha" class="field" type="date" [max]="hoy" [value]="fechaReal()" (input)="alEscribirFecha($event)" />
+        } @else {
+          <p class="porcer__sheet-msg">{{ 'Di por qué se cierran (mínimo 5 letras). Queda en el historial de cada conduce.' | t }}</p>
+        }
         <textarea class="field porcer__motivo" rows="3" maxlength="400" [value]="motivo()" (input)="alEscribirMotivo($event)" [attr.placeholder]="'Ej.: ya fueron recibidos en obra' | t"></textarea>
         <button type="button" class="btn-cta" [disabled]="!motivoOk() || cerrando()" (click)="pedirConfirmar()">{{ cerrando() ? ('Cerrando…' | t) : ('Continuar' | t) }}</button>
         <button type="button" class="btn-ghost" [disabled]="cerrando()" (click)="cancelarMotivo()">{{ 'Cancelar' | t }}</button>

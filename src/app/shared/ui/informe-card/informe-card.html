@@ -1,0 +1,74 @@
+<article class="inf">
+  <header class="inf__cab">
+    <h3 class="inf__titulo">{{ vista().titulo }}</h3>
+    @if (vista().intro) {
+      <p class="inf__intro">{{ vista().intro }}</p>
+    }
+  </header>
+
+  <!-- Números grandes -->
+  @if (vista().cifras.length) {
+    <div class="inf__cifras">
+      @for (c of vista().cifras; track $index) {
+        <div class="inf__cifra">
+          <span class="inf__valor">{{ c.valor }}</span>
+          <span class="inf__etiqueta">{{ c.etiqueta }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Lo que necesita tu atención -->
+  @if (vista().atencion.length) {
+    <h4 class="inf__sec">{{ 'Lo que necesita tu atención' | t }}</h4>
+    @for (s of vista().atencion; track $index) {
+      <section class="inf__atencion">
+        <div class="inf__atencion-cab">
+          <span class="inf__atencion-t">{{ s.titulo }}</span>
+          <button type="button" class="inf__ir" (click)="irA(s.ir)">
+            {{ 'Ir' | t }}
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        @for (b of s.bloques; track $index) {
+          @switch (b.t) {
+            @case ('ul') {
+              <ul class="inf__lista">@for (it of b.items; track $index) { <li>{{ it }}</li> }</ul>
+            }
+            @case ('p') { <p class="inf__p">{{ b.texto }}</p> }
+          }
+        }
+      </section>
+    }
+  }
+
+  <!-- Ver detalle -->
+  @if (hayDetalle()) {
+    <button type="button" class="inf__detalle-btn" [attr.aria-expanded]="detalleAbierto()" (click)="alternarDetalle()">
+      {{ (detalleAbierto() ? 'Ocultar detalle' : 'Ver detalle') | t }}
+    </button>
+    @if (detalleAbierto()) {
+      @for (s of vista().resto; track $index) {
+        <section class="inf__resto">
+          <h4 class="inf__sec">{{ s.titulo }}</h4>
+          @for (b of s.bloques; track $index) {
+            @switch (b.t) {
+              @case ('ul') {
+                <ul class="inf__lista">@for (it of b.items; track $index) { <li>{{ it }}</li> }</ul>
+              }
+              @case ('p') { <p class="inf__p">{{ b.texto }}</p> }
+              @case ('tabla') {
+                <div class="inf__tabla">
+                  <table>
+                    <thead><tr>@for (c of b.cabecera; track $index) { <th>{{ c }}</th> }</tr></thead>
+                    <tbody>@for (f of b.filas; track $index) { <tr>@for (c of f; track $index) { <td>{{ c }}</td> }</tr> }</tbody>
+                  </table>
+                </div>
+              }
+            }
+          }
+        </section>
+      }
+    }
+  }
+</article>

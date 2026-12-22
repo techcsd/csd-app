@@ -538,3 +538,91 @@ html.no-glass .glass {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* EM6 — patrones de entrada/salida compartidos (animate.enter / animate.leave). Solo opacity/transform,
+   con los tokens de movimiento (CJ1). Con «Reducir movimiento» (SO o ajuste) solo cambia la opacidad. */
+@keyframes mv-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mv-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mv-sheet-in {
+  from {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+}
+@keyframes mv-sheet-out {
+  to {
+    opacity: 0.6;
+    transform: translateY(100%);
+  }
+}
+@keyframes mv-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes mv-pop-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes mv-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.mv-fade-in {
+  animation: mv-fade-in var(--motion-base) var(--ease-out) both;
+}
+.mv-fade-out {
+  animation: mv-fade-out var(--motion-fast) var(--ease-in) both;
+}
+.mv-sheet-in {
+  animation: mv-sheet-in var(--motion-slow) var(--ease-out) both;
+}
+.mv-sheet-out {
+  animation: mv-sheet-out var(--motion-base) var(--ease-in) both;
+}
+.mv-pop-in {
+  animation: mv-pop-in var(--motion-base) var(--ease-out) both;
+}
+.mv-pop-out {
+  animation: mv-pop-out var(--motion-fast) var(--ease-in) both;
+}
+.mv-toast-in {
+  animation: mv-toast-in var(--motion-base) var(--ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-sheet-in,
+  .mv-sheet-out,
+  .mv-pop-in,
+  .mv-pop-out,
+  .mv-toast-in {
+    animation-name: mv-fade-in;
+  }
+  .mv-sheet-out,
+  .mv-pop-out {
+    animation-name: mv-fade-out;
+  }
+}
+html.motion-reduced {
+  .mv-sheet-in,
+  .mv-pop-in,
+  .mv-toast-in {
+    animation-name: mv-fade-in;
+  }
+  .mv-sheet-out,
+  .mv-pop-out {
+    animation-name: mv-fade-out;
+  }
+}

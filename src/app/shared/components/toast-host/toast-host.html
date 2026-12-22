@@ -1,6 +1,6 @@
 <div class="toast-host">
   @for (t of toasts(); track t.id) {
-    <div class="toast" [attr.data-tone]="t.tone">
+    <div class="toast" [attr.data-tone]="t.tone" animate.enter="mv-toast-in" animate.leave="mv-fade-out">
       <button type="button" class="toast__body" (click)="dismiss(t.id)">
         {{ t.text }}
       </button>

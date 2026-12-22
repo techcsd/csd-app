@@ -1,0 +1,26 @@
+<svg class="ofi" viewBox="0 0 320 320" role="group" [attr.aria-label]="'Oficina de tu agente' | t">
+  <!-- Piso isométrico -->
+  <polygon class="ofi__piso" points="160,40 300,160 160,280 20,160" />
+  <!-- Líneas hacia las burbujas urgentes -->
+  @for (p of puestos(); track p.clave) {
+    @if (p.urgente && p.cuantos > 0) {
+      <line class="ofi__linea" x1="160" y1="160" [attr.x2]="p.x + 30" [attr.y2]="p.y + 24" />
+    }
+  }
+  <!-- Escritorio central -->
+  <g class="ofi__mesa">
+    <polygon class="ofi__tapa" points="160,128 214,156 160,184 106,156" />
+    <polygon class="ofi__lado-i" points="106,156 160,184 160,198 106,170" />
+    <polygon class="ofi__lado-d" points="214,156 160,184 160,198 214,170" />
+    <circle class="ofi__persona" cx="160" cy="132" r="9" />
+  </g>
+  <text class="ofi__nombre" x="160" y="222" text-anchor="middle">{{ nombre() }}</text>
+  <!-- Burbujas -->
+  @for (p of puestos(); track p.clave) {
+    <g class="ofi__burbuja" [class.ofi__burbuja--urg]="p.urgente && p.cuantos > 0" [class.ofi__burbuja--vacia]="p.cuantos === 0" tabindex="0" role="button" (click)="elegida.emit(p.clave)" (keydown.enter)="elegida.emit(p.clave)">
+      <rect [attr.x]="p.x - 28" [attr.y]="p.y" width="116" height="48" rx="14" />
+      <text class="ofi__n" [attr.x]="p.x - 12" [attr.y]="p.y + 31">{{ p.cuantos }}</text>
+      <text class="ofi__t" [attr.x]="p.x + 16" [attr.y]="p.y + 29">{{ p.titulo | t }}</text>
+    </g>
+  }
+</svg>

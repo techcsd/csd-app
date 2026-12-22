@@ -13,7 +13,7 @@
         <div class="rep-card" [attr.data-estado]="r.estado">
           <button type="button" class="rep-card__row" appTapScale (click)="toggle(r)">
             <div class="rep-card__info">
-              <span class="rep-card__asunto">{{ r.asunto }}</span>
+              <span class="rep-card__asunto">@if (r.codigo) { <b>{{ r.codigo }}</b> · }{{ r.asunto }}</span>
               <span class="rep-card__meta">{{ tipoLabel(r.tipo) }} · {{ r.usuario?.nombre ?? '—' }} · {{ fmtFecha(r.created_at) }}</span>
               @if (r.duplicado_de) { <span class="rep-card__meta">{{ 'Duplicado de' | t }} «{{ asuntoDe(r.duplicado_de) }}»</span> }
             </div>

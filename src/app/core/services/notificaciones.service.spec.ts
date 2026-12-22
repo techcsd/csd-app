@@ -29,3 +29,14 @@ describe('notifAppRoute — ED15 (resumen de agentes de Raykler)', () => {
     expect(notifAppRoute({ tipo: 'agente_resumen', ruta: null })).toBe('/resumen-dia');
   });
 });
+
+describe('notifAppRoute — EM17 (elemento exacto)', () => {
+  const ID = '3f2c9b1e-5a4d-4e6f-8a7b-1c2d3e4f5a6b';
+  it('aviso de reporte nuevo abre ese reporte, no solo el módulo', () => {
+    expect(notifAppRoute({ tipo: 'reporte_nuevo', ruta: `/admin/reportes?id=${ID}` })).toBe(`/admin/reportes?id=${ID}`);
+  });
+  it('pendientes de cierre y conduce con id llegan a su pantalla de la app', () => {
+    expect(notifAppRoute({ tipo: 'alerta', ruta: '/inventario/pendientes-cierre' })).toBe('/transporte/conduces-por-cerrar');
+    expect(notifAppRoute({ tipo: 'alerta', ruta: `/inventario/conduces/${ID}` })).toBe(`/transporte/conduce-detalle/${ID}`);
+  });
+});

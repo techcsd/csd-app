@@ -1,4 +1,4 @@
-<div class="big-confirm" [attr.data-tone]="tone()" role="alertdialog" aria-live="assertive">
+<div class="big-confirm" [attr.data-tone]="tone()" role="alertdialog" aria-live="assertive" animate.enter="mv-pop-in" animate.leave="mv-pop-out">
   <div class="big-confirm__icon">
     {{ tone() === 'done' ? '✓' : '⏳' }}
   </div>

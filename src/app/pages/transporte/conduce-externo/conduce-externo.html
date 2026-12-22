@@ -167,7 +167,7 @@
               [categorias]="categorias()"
               [soloBuscador]="true"
               [exclude]="excludeIds()"
-              [stock]="stockParaPicker()"
+              [stock]="stockParaPicker()" [almacenNombre]="origen()?.tipo === 'almacen' ? (origen()?.nombre ?? '') : ''"
               [buscador]="buscarArticulosFuzzy"
               (picked)="agregar($event)"
             />

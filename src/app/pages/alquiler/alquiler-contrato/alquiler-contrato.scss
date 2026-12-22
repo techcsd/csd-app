@@ -1,0 +1,183 @@
+// EM10 — detalle de una máquina alquilada. Chips compartidos (.alq-chip) vienen de alquiler.scss.
+.alqc {
+  background: var(--color-bg);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-secondary);
+    color: var(--color-text-on-secondary);
+  }
+  &__back,
+  &__salir {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    color: var(--color-text-on-secondary);
+    font-size: 20px;
+    font-weight: 700;
+    padding: 0 12px;
+  }
+  &__salir {
+    font-size: 15px;
+  }
+  &__spacer {
+    width: 0;
+  }
+  &__title {
+    flex: 1;
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+  }
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+  }
+  &__linea {
+    font-size: var(--fs-body);
+  }
+  &__meta {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+  }
+  &__cta {
+    margin-bottom: 10px;
+  }
+  &__acciones {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  &__sub {
+    margin: 8px 0 10px;
+    font-size: var(--fs-option);
+    font-weight: 800;
+  }
+  &__aviso,
+  &__vacio {
+    margin: 0 0 12px;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+  }
+}
+
+.alqd {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+
+  &[data-estado='devuelto'] {
+    border-color: var(--color-error);
+  }
+  &[data-estado='aprobado'] {
+    border-color: var(--color-success);
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  &__fecha {
+    font-weight: 800;
+    font-size: 16px;
+  }
+  &__estado {
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-info-bg);
+    color: var(--color-info);
+    font-size: 12px;
+    font-weight: 800;
+
+    &--ok {
+      background: var(--color-success-bg);
+      color: var(--color-success);
+    }
+    &--error {
+      background: var(--color-error-bg);
+      color: var(--color-error);
+    }
+    &--cola {
+      background: var(--color-warning-bg);
+      color: var(--color-warning);
+    }
+  }
+  &__horas {
+    font-size: var(--fs-body);
+    color: var(--color-text-secondary);
+  }
+  &__nota {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--color-error-bg);
+    color: var(--color-text-primary);
+    font-size: 14px;
+  }
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    empty-cells: hide;
+  }
+  &__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  &__btn {
+    min-height: var(--touch-min);
+    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-size: 14px;
+    font-weight: 700;
+
+    &--primario {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-text-on-primary);
+    }
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+}
+
+// El chip compartido vive en la lista; aquí se repite porque cada componente encapsula su SCSS.
+.alq-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-2);
+  color: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 700;
+
+  &--aviso {
+    background: var(--color-warning-bg);
+    color: var(--color-warning);
+  }
+}

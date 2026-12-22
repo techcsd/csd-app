@@ -64,6 +64,18 @@
     "pages/agentes/resumen-dia": {
       "enforce": false
     },
+    "pages/alquiler": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-combustible": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-contrato": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-reporte": {
+      "enforce": true
+    },
     "pages/auth/login": {
       "enforce": true
     },
@@ -284,6 +296,9 @@
       "enforce": true
     },
     "pages/mi-agente": {
+      "enforce": false
+    },
+    "pages/mi-agente/oficina": {
       "enforce": false
     },
     "pages/mi-rendimiento": {
@@ -712,8 +727,14 @@
     "shared/ui/escaner": {
       "enforce": false
     },
+    "shared/ui/filtro-estado": {
+      "enforce": false
+    },
     "shared/ui/in-app-camera": {
       "enforce": true
+    },
+    "shared/ui/informe-card": {
+      "enforce": false
     },
     "shared/ui/km-input": {
       "enforce": true

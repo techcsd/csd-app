@@ -1,5 +1,9 @@
-<div class="empty-state">
-  <span class="empty-state__icon" aria-hidden="true">{{ icon() }}</span>
+<div class="empty-state" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
+  @if (iconName(); as n) {
+    <span class="empty-state__icon empty-state__icon--svg" aria-hidden="true"><app-icon [name]="n" [size]="52" /></span>
+  } @else {
+    <span class="empty-state__icon" aria-hidden="true">{{ icon() }}</span>
+  }
   <h3 class="empty-state__title">{{ title() }}</h3>
   @if (message()) {
     <p class="empty-state__message">{{ message() }}</p>

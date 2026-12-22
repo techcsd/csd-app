@@ -44,6 +44,9 @@
         } @else if (vozAviso()) {
           <p class="reportar__voz-estado">{{ vozAviso() }}</p>
         }
+        @if (vozResumenPendiente()) {
+          <p class="reportar__voz-estado" role="status"><b>{{ 'Resumen pendiente' | t }}</b> · {{ 'Lo intentamos 3 veces; tu nota va completa y se resume al llegar.' | t }}</p>
+        }
         @if (vozResumen().length) {
           <div class="reportar__voz-resumen">
             <b>{{ 'Esto entendimos' | t }}</b>

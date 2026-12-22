@@ -19,7 +19,6 @@ import { VehiculosService } from './core/services/vehiculos.service';
 import { MantenimientosService } from './core/services/mantenimientos.service';
 import { ChecklistPreusoService } from './core/services/checklist-preuso.service';
 import { ReporteSemanalService } from './core/services/reporte-semanal.service';
-import { ConducesService } from './core/services/conduces.service';
 import { CombustibleService } from './core/services/combustible.service';
 import { BitacoraService } from './core/services/bitacora.service';
 import { InventarioService } from './core/services/inventario.service';
@@ -126,7 +125,6 @@ export const appConfig: ApplicationConfig = {
       boot(MantenimientosService);
       boot(ChecklistPreusoService);
       boot(ReporteSemanalService);
-      boot(ConducesService);
       // S30 — faltaba: sin bootearlo, el handler 'combustible' no se registraba y
       // las echadas quedaban "En cola" para siempre (el caso real atascado 23h).
       boot(CombustibleService);
@@ -186,7 +184,12 @@ export const appConfig: ApplicationConfig = {
             console.error('[boot-lazy]', e);
           });
       };
+      // EM6/2.87.0 — ConducesService (muy grande) sale del bundle inicial: sus handlers de outbox se registran al arrancar, pero por import().
+      bootLazy(() => import('./core/services/conduces.service').then((m) => m.ConducesService));
       bootLazy(() => import('./core/services/personal-documentos.service').then((m) => m.PersonalDocumentosService)); // personal_doc_firmado / aseguramiento_responder
+      // EM10 — Alquiler de maquinaria: handlers de outbox alquiler_reporte / alquiler_combustible / alquiler_confirmar
+      // (S30-class: sin bootearlo, un reporte guardado sin señal quedaría «En cola» hasta abrir el módulo). tipo_op únicos.
+      bootLazy(() => import('./core/services/alquiler.service').then((m) => m.AlquilerService));
       bootLazy(() => import('./core/services/grabacion-reunion.service').then((m) => m.GrabacionReunionService)); // reunion_grabacion_subir + «acta lista»
 
       // BJ5 — al estrenar versión, suelta las cachés de proyectos que pudieron

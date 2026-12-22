@@ -1,0 +1,56 @@
+<div class="screen alqf">
+  <header class="alqf__header">
+    <button type="button" class="alqf__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="alqf__title">{{ 'Combustible de la máquina' | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    @if (hecho()) {
+      <div class="alqf__done" appFadeIn>
+        <h2 class="alqf__done-title">{{ 'Combustible guardado' | t }}</h2>
+        <p class="alqf__done-msg">
+          @if (online()) {
+            {{ 'Se está enviando a CSD.' | t }}
+          } @else {
+            {{ 'Se enviará solo cuando vuelva la señal.' | t }}
+          }
+        </p>
+        <button type="button" class="btn-cta" appTapScale (click)="volver()">{{ 'Volver a la máquina' | t }}</button>
+      </div>
+    } @else {
+      @if (contrato(); as c) {
+        <p class="alqf__maquina"><b>{{ c.maquina.placa || c.maquina.tipo }}</b> · {{ c.cliente }}</p>
+      }
+
+      <section class="alqf__sec">
+        <label class="field-label" for="alqf-fecha">{{ 'Día' | t }}</label>
+        <input id="alqf-fecha" class="field" type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" [min]="minFecha()" [max]="hoy" />
+      </section>
+
+      <section class="alqf__sec">
+        <label class="field-label" for="alqf-gal">{{ 'Galones' | t }}</label>
+        <input id="alqf-gal" class="field" type="text" inputmode="decimal" [ngModel]="galones()" (ngModelChange)="galones.set($event)" />
+        @if (error()) { <p class="alqf__error" role="alert">{{ error() }}</p> }
+      </section>
+
+      <section class="alqf__sec">
+        <span class="field-label">{{ '¿Quién pagó el combustible?' | t }}</span>
+        <div class="alqf__opts" role="radiogroup">
+          <button type="button" class="alqf__opt" role="radio" [attr.aria-checked]="pagadoPor() === 'cliente'" [class.alqf__opt--on]="pagadoPor() === 'cliente'" (click)="pagadoPor.set('cliente')">{{ 'El cliente' | t }}</button>
+          <button type="button" class="alqf__opt" role="radio" [attr.aria-checked]="pagadoPor() === 'csd'" [class.alqf__opt--on]="pagadoPor() === 'csd'" (click)="pagadoPor.set('csd')">{{ 'CSD' | t }}</button>
+        </div>
+      </section>
+
+      <section class="alqf__sec">
+        <label class="field-label" for="alqf-nota">{{ 'Nota (opcional)' | t }}</label>
+        <input id="alqf-nota" class="field" type="text" [ngModel]="nota()" (ngModelChange)="nota.set($event)" />
+      </section>
+    }
+  </div>
+
+  @if (!hecho()) {
+    <footer class="alqf__nav">
+      <button type="button" class="btn-cta" appTapScale [disabled]="enviando()" (click)="enviar()">{{ 'Guardar combustible' | t }}</button>
+    </footer>
+  }
+</div>

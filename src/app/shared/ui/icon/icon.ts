@@ -1,6 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type IconName = 'calendar' | 'refresh' | 'pin' | 'video' | 'users' | 'compass' | 'chat' | 'clip' | 'share';
+export type IconName = 'calendar' | 'refresh' | 'pin' | 'video' | 'users' | 'compass' | 'chat' | 'clip' | 'share'
+  | 'chats' | 'grupos' | 'persona' | 'ajustes' | 'camara' | 'adjuntar' | 'microfono' | 'enviar' | 'mas' | 'buscar'
+  | 'doble-check' | 'check' | 'cerrar' | 'refrescar' | 'atras' | 'menu' | 'emoji' | 'copiar' | 'responder' | 'externo'
+  | 'obras' | 'imagen' | 'archivo' | 'nuevo-chat';
 
 /**
  * Icono de trazo (SVG en línea, hereda `currentColor`). Regla AW12: nada de emoji como icono en

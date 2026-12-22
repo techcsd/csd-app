@@ -10,7 +10,9 @@ import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog'
 import { BigConfirm } from '../../../shared/ui/big-confirm/big-confirm';
 import { LiveRefreshDirective } from '../../../shared/ui/live-refresh/live-refresh.directive';
 import { CapturedPhoto } from '../../../core/services/camera.service';
-import { ConducesService, ConduceTransferencia, ConduceTransferenciaOfrecida } from '../../../core/services/conduces.service';
+import { ConducesService, ConduceTransferencia, ConduceTransferenciaOfrecida, TransferenciaAtascada } from '../../../core/services/conduces.service';
+import { VehiculosService } from '../../../core/services/vehiculos.service';
+import { vehiculoIdentidad } from '../../../core/models/transporte.model';
 import { ToastService } from '../../../core/services/toast.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { NetworkService } from '../../../core/services/network.service';
@@ -58,6 +60,7 @@ export class ConduceTransferenciasPage {
   private i18n = inject(I18nService);
   private ctx = inject(UserContextService);
   private network = inject(NetworkService);
+  private vehiculosSvc = inject(VehiculosService);
 
   private sig = viewChild<SignaturePad>('firmaPad');
 
@@ -89,8 +92,60 @@ export class ConduceTransferenciasPage {
   confirmCancelar = signal<ConduceTransferenciaOfrecida | null>(null);
   cancelando = signal(false);
 
+  /** EM15 — aceptaciones que no salieron del teléfono (con su causa) y vehículos para elegir. */
+  atascadas = signal<TransferenciaAtascada[]>([]);
+  vehiculos = signal<Array<{ id: string; etiqueta: string }>>([]);
+  /** Vehículo elegido por aceptación atascada (opId → vehiculo_id) y, opcional, al aceptar una nueva. */
+  vehiculoPorOp = signal<Record<string, string>>({});
+  vehiculoNuevo = signal<string>('');
+  reintentandoOp = signal<string | null>(null);
+
   constructor() {
     void this.cargar();
+    void this.cargarAtascadas();
+    void this.cargarVehiculos();
+  }
+
+  async cargarAtascadas(): Promise<void> {
+    try {
+      this.atascadas.set(await this.service.transferenciasAtascadas());
+    } catch {
+      this.atascadas.set([]);
+    }
+  }
+
+  private async cargarVehiculos(): Promise<void> {
+    try {
+      const lista = await this.vehiculosSvc.getVehiculosDisponibles();
+      this.vehiculos.set(lista.map((v) => ({ id: v.vehiculo_id, etiqueta: vehiculoIdentidad(v) || v.placa })));
+    } catch {
+      this.vehiculos.set([]);
+    }
+  }
+
+  elegirVehiculoOp(opId: string, vehiculoId: string): void {
+    this.vehiculoPorOp.update((m) => ({ ...m, [opId]: vehiculoId }));
+  }
+
+  /** EM15 — reintenta una aceptación atascada (con el vehículo elegido cuando el servidor lo pidió). */
+  async reintentarAtascada(a: TransferenciaAtascada): Promise<void> {
+    const veh = this.vehiculoPorOp()[a.opId] ?? a.vehiculoId ?? null;
+    if (a.esperaVehiculo && !veh) {
+      this.toast.error(this.i18n.t('Elige primero el vehículo.'));
+      return;
+    }
+    this.reintentandoOp.set(a.opId);
+    try {
+      await this.service.reintentarTransferenciaAtascada(a.opId, veh);
+      this.toast.success(this.i18n.t('Reintentando el envío…'));
+      // El envío corre en segundo plano: se vuelve a leer en unos segundos para mostrar el resultado real (nunca mudo).
+      setTimeout(() => void this.cargarAtascadas(), 4000);
+      this.atascadas.update((l) => l.filter((x) => x.opId !== a.opId));
+    } catch (e) {
+      this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo reintentar.'));
+    } finally {
+      this.reintentandoOp.set(null);
+    }
   }
 
   irA(t: Tab): void {
@@ -107,6 +162,7 @@ export class ConduceTransferenciasPage {
   async cargar(silent = false): Promise<void> {
     if (!silent) this.loading.set(true);
     this.refrescando.set(true);
+    void this.cargarAtascadas();
     try {
       const r = await this.service.misTransferenciasPendientesDetailed();
       this.ofertas.set(r.items);
@@ -161,6 +217,7 @@ export class ConduceTransferenciasPage {
 
   abrir(t: ConduceTransferencia): void {
     this.seleccion.set(t);
+    this.vehiculoNuevo.set('');
     this.foto.set(null);
     this.firma.set(null);
   }
@@ -187,7 +244,7 @@ export class ConduceTransferenciasPage {
     }
     this.enviando.set(true);
     try {
-      await this.service.aceptarTransferencia(t.id, foto, firma);
+      await this.service.aceptarTransferencia(t.id, foto, firma, this.vehiculoNuevo() || null);
       this.ofertas.update((l) => l.filter((o) => o.id !== t.id));
       this.seleccion.set(null);
       this.hecho.set(true);

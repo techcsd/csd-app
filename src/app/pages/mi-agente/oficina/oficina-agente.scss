@@ -1,0 +1,74 @@
+//EM2 — oficina 2,5D (solo transform/opacity en la interacción)
+.ofi {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+  &__piso {
+    fill: var(--color-surface);
+    stroke: var(--color-border);
+    stroke-width: 2;
+  }
+  &__linea {
+    stroke: var(--color-primary);
+    stroke-width: 2;
+    stroke-dasharray: 5 5;
+  }
+  &__tapa {
+    fill: var(--color-primary-bg);
+    stroke: var(--color-primary);
+    stroke-width: 1.5;
+  }
+  &__lado-i {
+    fill: var(--color-border);
+  }
+  &__lado-d {
+    fill: var(--color-text-secondary);
+    opacity: 0.5;
+  }
+  &__persona {
+    fill: var(--color-primary);
+  }
+  &__nombre {
+    font-size: 13px;
+    font-weight: var(--fw-semibold);
+    fill: var(--color-text-primary);
+  }
+  &__burbuja {
+    cursor: pointer;
+    outline: none;
+    transition: transform 0.15s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+    rect {
+      fill: var(--color-surface);
+      stroke: var(--color-border);
+      stroke-width: 1.5;
+    }
+    &:active,
+    &:focus-visible {
+      transform: scale(0.96);
+    }
+    &--urg rect {
+      stroke: var(--color-primary);
+      fill: var(--color-primary-bg);
+    }
+    &--vacia {
+      opacity: 0.55;
+    }
+  }
+  &__n {
+    font-size: 20px;
+    font-weight: var(--fw-bold);
+    fill: var(--color-text-primary);
+  }
+  &__t {
+    font-size: 11px;
+    fill: var(--color-text-secondary);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ofi__burbuja {
+    transition: none;
+  }
+}

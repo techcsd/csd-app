@@ -27,6 +27,28 @@
 
     <div class="screen__body" appLiveRefresh (appLiveRefresh)="refrescar($event)">
       @if (tab() === 'aceptar') {
+        <!-- EM15 — aceptaciones que no salieron: causa clara y salida (nunca mudo) -->
+        @if (atascadas().length) {
+          <section class="tr-atascadas" role="alert">
+            <h2 class="tr-atascadas__t">{{ 'Aceptaciones sin enviar' | t }}</h2>
+            @for (a of atascadas(); track a.opId) {
+              <div class="tr-atascadas__item">
+                <p class="tr-atascadas__msg">{{ a.mensaje | t }}</p>
+                @if (a.esperaVehiculo) {
+                  <select class="field tr-veh" [ngModel]="vehiculoPorOp()[a.opId] ?? ''" (ngModelChange)="elegirVehiculoOp(a.opId, $event)" [attr.aria-label]="'Vehículo' | t">
+                    <option value="">{{ 'Elige el vehículo…' | t }}</option>
+                    @for (v of vehiculos(); track v.id) {
+                      <option [value]="v.id">{{ v.etiqueta }}</option>
+                    }
+                  </select>
+                }
+                <button type="button" class="btn-cta" [disabled]="reintentandoOp() === a.opId" (click)="reintentarAtascada(a)">
+                  {{ (a.esperaVehiculo ? 'Reintentar con este vehículo' : 'Reintentar') | t }}
+                </button>
+              </div>
+            }
+          </section>
+        }
         @if (loading()) {
           <app-skeleton [rows]="4" />
         } @else if (fallo()) {
@@ -123,6 +145,15 @@
       <p class="tr-sheet__sub">
         {{ t.conduce_bodega || ('Almacén' | t) }} → {{ t.conduce_obra || ('Destino' | t) }} · {{ t.items_count }} {{ 'artículo(s)' | t }}
       </p>
+
+      <!-- EM15 — vehículo (opcional): si no tienes uno asignado, el servidor lo pediría después -->
+      <label class="field-label tr-mt">{{ '¿Con qué vehículo lo llevas? (opcional)' | t }}</label>
+      <select class="field tr-veh" [ngModel]="vehiculoNuevo()" (ngModelChange)="vehiculoNuevo.set($event)">
+        <option value="">{{ 'El que ya tengo asignado' | t }}</option>
+        @for (v of vehiculos(); track v.id) {
+          <option [value]="v.id">{{ v.etiqueta }}</option>
+        }
+      </select>
 
       <label class="field-label tr-mt">{{ 'Foto de evidencia' | t }} <span class="tr-req">*</span></label>
       <app-photo-slot [label]="'Foto' | t" hint="📷" [gallery]="false" [foto]="foto()" (captured)="foto.set($event)" (cleared)="foto.set(null)" />

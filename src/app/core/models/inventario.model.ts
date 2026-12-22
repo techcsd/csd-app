@@ -63,6 +63,8 @@ export interface ArticuloCat {
   factor_paquete: number | null;
   /** BM5 — código/etiqueta del empaque ('atado' | 'paquete' | …); null = sin empaque. */
   unidad_paquete: string | null;
+  /** EM16 — id del producto en Odoo (fuente de verdad); null = artículo solo-SGC. undefined = el dato no vino. */
+  odoo_product_id?: number | null;
 }
 
 /** AU12 — resultado de `buscar_articulos` (alias-aware): además del artículo, dice POR
