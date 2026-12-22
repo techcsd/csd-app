@@ -247,7 +247,10 @@ export class UserContextService {
   // Espejo de `sgc.alquiler_es_externo()` (existe un usuarios_roles con ese código; POR ROL, no por módulo: nuestros
   // choferes/gestores también tienen el módulo `alquiler` y NO son externos). Solo ve Alquiler: sin Inicio de obra,
   // chat, Mi agente, calendario, Compa, tracking ni PIN obligatorio (guards + app.ts).
-  esAlquilerExterno = computed(() => this.roles().includes('alquiler_externo'));
+  // 2.87.2 — externo = su ÚNICO rol es alquiler_externo (espeja sgc.alquiler_es_externo, hf2). Un chofer/empleado de la empresa
+  // al que se le añade ese rol para operar una máquina sigue siendo personal: conserva su Inicio, chat y demás.
+  tieneRolAlquilerExterno = computed(() => this.roles().includes('alquiler_externo'));
+  esAlquilerExterno = computed(() => this.roles().includes('alquiler_externo') && this.roles().every((r) => r === 'alquiler_externo'));
 
   // EM10 — un chofer nuestro asignado como operador no tiene el módulo `alquiler`: la tarjeta aparece si el servidor le
   // devuelve algún contrato (lo marca AlquilerService). Mirroring: gating por DATO, no por una lista inventada.
