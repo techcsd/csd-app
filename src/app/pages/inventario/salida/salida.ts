@@ -65,6 +65,8 @@ export class SalidaPage implements OnDestroy {
 
   private readonly clave = 'inventario:salida';
   private hydrated = false;
+  /** Hay un borrador anterior sin enviar cargado en el carrito (se avisa para que no sorprenda). */
+  borradorRecuperado = signal(false);
 
   hoja = signal<'seleccion' | 'resumen' | 'exito'>('seleccion');
 
@@ -172,8 +174,22 @@ export class SalidaPage implements OnDestroy {
       this.notas.set(d.notas ?? '');
       this.cart.set(d.cart ?? []);
       this.destinoId.set(d.destinoId ?? '');
+      if ((d.cart ?? []).length) this.borradorRecuperado.set(true);
     }
     this.hydrated = true;
+  }
+
+  /** El borrador recuperado no era lo que se quería: vaciar carrito, notas y destino, y borrarlo. */
+  empezarDeNuevo(): void {
+    this.cart.set([]);
+    this.notas.set('');
+    this.destinoId.set('');
+    this.borradorRecuperado.set(false);
+    void this.autosave.discard(this.clave);
+  }
+
+  seguirConBorrador(): void {
+    this.borradorRecuperado.set(false);
   }
 
   // ── W8 — stock en vivo ──

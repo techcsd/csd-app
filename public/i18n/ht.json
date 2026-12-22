@@ -6569,5 +6569,8 @@
   "Se darán por recibidos completos. Si alguno ya no está pendiente, no se cierra ninguno.": "Yo pral make kòm resevwa nèt. Si gen yon sèl ki pa annatant ankò, okenn pa fèmen.",
   "Sí, cerrarlos": "Wi, fèmen yo",
   "Por cerrar": "Pou fèmen",
-  "El motivo es obligatorio (mínimo 5 caracteres).": "Rezon an obligatwa (omwen 5 karaktè)."
+  "El motivo es obligatorio (mínimo 5 caracteres).": "Rezon an obligatwa (omwen 5 karaktè).",
+  "Recuperamos una salida que dejaste sin enviar. Revísala antes de continuar.": "Nou rekipere yon sòti ou te kite san voye. Verifye li anvan ou kontinye.",
+  "Empezar de nuevo": "Rekòmanse",
+  "Seguir con esta": "Kontinye ak sa a"
 }

@@ -1,5 +1,10 @@
 # HANDOFF — CSD App
 
+## 22-dic-2026 — aviso del borrador en Salida de material — v2.86.1
+
+**En dev / En prod:** **En dev y prod:** 2.86.1 de CSD App y CSD Chat publicadas (`minima` sigue en 2.71.5); APK `csd-app-latest.apk` y `csd-chat-latest.apk` en el bucket del entorno. Salió por orden de Xaviel sin prueba en teléfono (cable roto); su lista está en `qa/release-2.86.1.md`.
+- Salida de material: al reentrar con una salida sin enviar, banner «Recuperamos una salida que dejaste sin enviar» con «Empezar de nuevo» / «Seguir con esta». Cierra el quirk visto en la prueba real (reaparecía un PINO que Odoo no tiene).
+
 ## 22-dic-2026 — EL3.4 «Conduces por cerrar» — v2.86.0
 
 **En dev / En prod:** **En dev y prod:** 2.86.0 de CSD App (`movil`) y CSD Chat (`movil_chat`), ambas publicadas; `minima` sigue en 2.71.5. Descarga: `csd-app-latest.apk` y `csd-chat-latest.apk` del bucket `app-releases` (HTTP 200 en dev y prod), PWA `app.`/`chat.`. Salió a prod por orden de Xaviel **sin prueba en teléfono** (cable roto): la prueba in-app 2.85.2 → 2.86.0 y la pantalla Por cerrar las hace él (lista en `qa/release-2.86.0.md`).

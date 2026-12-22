@@ -7,6 +7,17 @@
     </header>
   }
 
+  <!-- Borrador de una salida anterior sin enviar -->
+  @if (borradorRecuperado() && hoja() !== 'exito') {
+    <div class="mov__borrador" role="status">
+      <p class="mov__borrador-msg">{{ 'Recuperamos una salida que dejaste sin enviar. Revísala antes de continuar.' | t }}</p>
+      <div class="mov__borrador-acc">
+        <button type="button" class="btn-ghost" (click)="empezarDeNuevo()">{{ 'Empezar de nuevo' | t }}</button>
+        <button type="button" class="btn-cta" (click)="seguirConBorrador()">{{ 'Seguir con esta' | t }}</button>
+      </div>
+    </div>
+  }
+
   <!-- Hoja 1+2: selección por categorías -->
   @if (hoja() === 'seleccion') {
     <div class="screen__body mov__sheet">
