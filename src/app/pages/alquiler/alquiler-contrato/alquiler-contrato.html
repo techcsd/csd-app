@@ -29,15 +29,28 @@
         </section>
 
         @if (puedeReportar()) {
-          <button type="button" class="btn-cta alqc__cta" appTapScale (click)="reportar(hoy)">
-            @if (hoyListo()) {
-              {{ 'Corregir el reporte de hoy' | t }}
-            } @else {
-              {{ 'Reportar el día de hoy' | t }}
+          <section class="alqc__hoy">
+            <div class="alqc__hoy-top">
+              <span class="alqc__hoy-etq">{{ 'Hoy' | t }}</span>
+              <strong class="alqc__hoy-horas">{{ horasHoy() === null ? '—' : fmtHoras(horasHoy()) }} h</strong>
+            </div>
+            @for (l of lecturas(); track l.id) {
+              <div class="alqc__lect">
+                <span>{{ etiquetaMomento(l.momento) | t }}</span>
+                <span>{{ fmtHoras(l.horometro) }} · {{ fmtHora(l.capturado_at) }}@if (l.porEnviar) { · {{ 'Por enviar' | t }} }</span>
+              </div>
             }
-          </button>
+          </section>
+          <p class="alqc__pregunta">{{ '¿Qué vas a registrar? Solo toma la foto del horómetro.' | t }}</p>
+          <div class="alqc__momentos">
+            @for (m of momentos; track m.id) {
+              <button type="button" class="alqc__momento" [class.alqc__momento--sug]="sugerido() === m.id" appTapScale (click)="registrar(m.id)">
+                <b>{{ m.etiqueta | t }}</b>
+                <small>{{ m.ayuda | t }}</small>
+              </button>
+            }
+          </div>
           <div class="alqc__acciones">
-            <button type="button" class="btn-ghost" (click)="reportar()">{{ 'Reportar otro día' | t }}</button>
             <button type="button" class="btn-ghost" (click)="combustible()">{{ 'Registrar combustible' | t }}</button>
           </div>
         }
@@ -81,11 +94,6 @@
               <div class="alqd__acts">
                 @if (f.dia.talonario_foto_path && !f.porEnviar) {
                   <button type="button" class="alqd__btn" (click)="verTalonario(f)">{{ 'Ver talonario' | t }}</button>
-                }
-                @if (puedeReportar() && !f.porEnviar && f.dia.estado !== 'aprobado') {
-                  <button type="button" class="alqd__btn" (click)="reportar(f.dia.fecha)">
-                    @if (f.dia.estado === 'devuelto') { {{ 'Corregir' | t }} } @else if (f.falta) { {{ 'Agregar foto' | t }} } @else { {{ 'Corregir' | t }} }
-                  </button>
                 }
                 @if (f.confirmable) {
                   <button type="button" class="alqd__btn alqd__btn--primario" [disabled]="confirmando() === f.dia.id" (click)="confirmar(f)">

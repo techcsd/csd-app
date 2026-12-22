@@ -32,7 +32,7 @@ const form: AlquilerReporteForm = {
 describe('AlquilerService (EM10)', () => {
   it('registra tipo_op únicos al construirse', () => {
     const { handlers } = montar();
-    expect([...handlers.keys()].sort()).toEqual(['alquiler_combustible', 'alquiler_confirmar', 'alquiler_reporte']);
+    expect([...handlers.keys()].sort()).toEqual(['alquiler_combustible', 'alquiler_confirmar', 'alquiler_lectura', 'alquiler_reporte']);
   });
 
   it('el reporte se encola con client UUID y la foto en la ruta del bucket alquiler', async () => {

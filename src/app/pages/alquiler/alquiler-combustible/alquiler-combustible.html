@@ -23,8 +23,18 @@
       }
 
       <section class="alqf__sec">
-        <label class="field-label" for="alqf-fecha">{{ 'Día' | t }}</label>
-        <input id="alqf-fecha" class="field" type="date" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" [min]="minFecha()" [max]="hoy" />
+        <span class="field-label">{{ 'Foto del horómetro' | t }}</span>
+        <app-photo-slot [label]="'Foto del horómetro' | t" [foto]="fotoHorometro()" [gallery]="false" (captured)="onFotoHorometro($event)" (cleared)="fotoHorometro.set(null)" />
+        @if (leyendo()) { <p class="alqf__hint">{{ 'Leyendo la foto…' | t }}</p> }
+        @if (fotoHorometro() && !leyendo()) {
+          <label class="field-label" for="alqf-hor">{{ 'Horas del horómetro' | t }}</label>
+          <input id="alqf-hor" class="field" type="text" inputmode="decimal" [ngModel]="horometro()" (ngModelChange)="horometro.set($event)" />
+        }
+      </section>
+
+      <section class="alqf__sec">
+        <span class="field-label">{{ 'Foto del conduce (opcional)' | t }}</span>
+        <app-photo-slot [label]="'Foto del conduce' | t" [foto]="fotoConduce()" [gallery]="true" (captured)="fotoConduce.set($event)" (cleared)="fotoConduce.set(null)" />
       </section>
 
       <section class="alqf__sec">

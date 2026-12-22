@@ -5,7 +5,7 @@ import { CatalogService } from '../sync/catalog.service';
 import { SyncService, throwSyncError } from '../sync/sync.service';
 import { outboxPorTipo } from '../db/app-db';
 import { AlquilerContratoApp, AlquilerDia, AlquilerDiaResumen, AlquilerReporteForm } from '../models/alquiler.model';
-import { rutaTalonario } from '../util/alquiler.util';
+import { MomentoLectura, rutaFotoAlquiler, rutaTalonario } from '../util/alquiler.util';
 
 const BUCKET = 'alquiler';
 
@@ -14,7 +14,21 @@ export interface AlquilerPendiente {
   opId: string;
   contratoId: string;
   fecha: string;
-  tipo: 'reporte' | 'combustible' | 'confirmar';
+  tipo: 'reporte' | 'combustible' | 'confirmar' | 'lectura';
+}
+
+/** Una lectura de horómetro del día (de este teléfono o del servidor). */
+export interface AlquilerLectura {
+  id: string;
+  momento: string;
+  horometro: number;
+  capturado_at: string;
+  porEnviar: boolean;
+}
+
+export interface LecturaIA {
+  horometro: number | null;
+  confianza: number;
 }
 
 /**
@@ -145,22 +159,112 @@ export class AlquilerService {
     return id;
   }
 
-  /** Combustible del día (registro aparte del reporte; no entra al combustible de Flota). */
-  async enviarCombustible(input: { contratoId: string; fecha: string; galones: number; pagadoPor: 'cliente' | 'csd'; nota: string }): Promise<string> {
+  /**
+   * Foto del horómetro → la IA la lee (edge `alquiler-leer-horometro`). Devuelve null sin señal o si falla: la pantalla deja
+   * escribir el número a mano. La IA nunca envía sola: la persona confirma lo leído.
+   */
+  async leerHorometro(foto: Blob): Promise<LecturaIA | null> {
+    try {
+      const data = await blobABase64(foto);
+      const { data: r, error } = await this.supabase.client.functions.invoke('alquiler-leer-horometro', {
+        body: { imagen: { data, mime: foto.type || 'image/jpeg' } },
+      });
+      if (error || !r || r.ok === false) return null;
+      const h = r.horometro === null || r.horometro === undefined ? null : Number(r.horometro);
+      return { horometro: h !== null && Number.isFinite(h) ? h : null, confianza: Number(r.confianza ?? 0) };
+    } catch {
+      return null;
+    }
+  }
+
+  /** Lectura del horómetro (foto + motivo) por el outbox; el servidor calcula las horas y actualiza la máquina en Flota. */
+  async enviarLectura(i: { contratoId: string; fecha: string; momento: MomentoLectura; horometro: number; ia: LecturaIA | null; foto: Blob }): Promise<string> {
     const id = crypto.randomUUID();
     const capturado_en = new Date().toISOString();
+    const path = rutaFotoAlquiler(i.contratoId, i.fecha, 'lectura', crypto.randomUUID());
+    await this.sync.enqueue({
+      id,
+      tipo_op: 'alquiler_lectura',
+      capturado_en,
+      payload: {
+        client_uuid: id,
+        contrato_id: i.contratoId,
+        fecha: i.fecha,
+        momento: i.momento,
+        horometro: i.horometro,
+        horometro_ia: i.ia?.horometro ?? null,
+        confianza: i.ia?.confianza ?? null,
+        capturado_at: capturado_en,
+      },
+      fotos: [{ id: `${id}:lectura`, bucket: BUCKET, path, slot: 'lectura', blob: i.foto }],
+      resumen: { tipo: 'alquiler_lectura', capturado_en, fecha: i.fecha },
+    });
+    return id;
+  }
+
+  /** Lecturas de hoy: las del servidor (`alquiler_mis_lecturas`) más las que siguen en cola en este teléfono. */
+  async lecturasDeHoy(contratoId: string, fecha: string): Promise<AlquilerLectura[]> {
+    let srv: AlquilerLectura[] = [];
+    try {
+      const { data, error } = await this.supabase.client.rpc('alquiler_lecturas_de', { p_contrato: contratoId, p_dias: 2 });
+      if (!error && Array.isArray(data)) {
+        srv = (data as Record<string, unknown>[])
+          .filter((l) => String(l['fecha']) === fecha)
+          .map((l) => ({
+            id: String(l['id']),
+            momento: String(l['motivo']),
+            horometro: Number(l['horometro']),
+            capturado_at: String(l['momento']),
+            porEnviar: false,
+          }));
+      }
+    } catch {
+      /* sin señal / sin la RPC: solo lo local */
+    }
+    const ops = await outboxPorTipo('alquiler_lectura');
+    const cola: AlquilerLectura[] = ops
+      .filter((o) => o.payload['contrato_id'] === contratoId && o.payload['fecha'] === fecha)
+      .map((o) => ({ id: o.id, momento: String(o.payload['momento']), horometro: Number(o.payload['horometro']), capturado_at: String(o.payload['capturado_at']), porEnviar: true }));
+    const ids = new Set(srv.map((s) => s.id));
+    return [...srv, ...cola.filter((c) => !ids.has(c.id))].sort((a, b) => (a.capturado_at < b.capturado_at ? -1 : 1));
+  }
+
+  /**
+   * Combustible: foto del horómetro (opcional, se lee con IA) + foto del conduce (opcional) + galones (dato que escribe la
+   * persona). Si trae horómetro, el servidor también lo registra como una lectura y actualiza las horas de la máquina.
+   */
+  async enviarCombustible(input: {
+    contratoId: string;
+    fecha: string;
+    galones: number;
+    pagadoPor: 'cliente' | 'csd';
+    nota: string;
+    horometro?: number | null;
+    fotoHorometro?: Blob | null;
+    fotoConduce?: Blob | null;
+    ia?: LecturaIA | null;
+  }): Promise<string> {
+    const id = crypto.randomUUID();
+    const capturado_en = new Date().toISOString();
+    const fotos: { id: string; bucket: string; path: string; slot: string; blob: Blob }[] = [];
+    if (input.fotoHorometro) fotos.push({ id: `${id}:horometro`, bucket: BUCKET, path: rutaFotoAlquiler(input.contratoId, input.fecha, 'horometro', crypto.randomUUID()), slot: 'horometro', blob: input.fotoHorometro });
+    if (input.fotoConduce) fotos.push({ id: `${id}:conduce`, bucket: BUCKET, path: rutaFotoAlquiler(input.contratoId, input.fecha, 'conduce', crypto.randomUUID()), slot: 'conduce', blob: input.fotoConduce });
     await this.sync.enqueue({
       id,
       tipo_op: 'alquiler_combustible',
       capturado_en,
       payload: {
+        client_uuid: id,
         contrato_id: input.contratoId,
         fecha: input.fecha,
         galones: input.galones,
         pagado_por: input.pagadoPor,
         nota: input.nota.trim() || null,
+        horometro: input.horometro ?? null,
+        horometro_ia: input.ia?.horometro ?? null,
+        confianza_ia: input.ia?.confianza ?? null,
       },
-      fotos: [],
+      fotos,
       resumen: { tipo: 'alquiler_combustible', capturado_en, fecha: input.fecha },
     });
     return id;
@@ -183,14 +287,14 @@ export class AlquilerService {
   /** Lo que sigue en cola en este teléfono (para marcar «Por enviar» en el historial). */
   async pendientes(contratoId: string): Promise<AlquilerPendiente[]> {
     // tipo_op no está indexado en Dexie: outboxPorTipo filtra por tipo (regla del repo).
-    const ops = (await Promise.all(['alquiler_reporte', 'alquiler_combustible', 'alquiler_confirmar'].map((t) => outboxPorTipo(t)))).flat();
+    const ops = (await Promise.all(['alquiler_reporte', 'alquiler_combustible', 'alquiler_confirmar', 'alquiler_lectura'].map((t) => outboxPorTipo(t)))).flat();
     return ops
       .filter((o) => o.payload['contrato_id'] === contratoId)
       .map((o) => ({
         opId: o.id,
         contratoId,
         fecha: String(o.payload['fecha'] ?? ''),
-        tipo: o.tipo_op === 'alquiler_reporte' ? 'reporte' : o.tipo_op === 'alquiler_combustible' ? 'combustible' : 'confirmar',
+        tipo: o.tipo_op === 'alquiler_reporte' ? 'reporte' : o.tipo_op === 'alquiler_combustible' ? 'combustible' : o.tipo_op === 'alquiler_lectura' ? 'lectura' : 'confirmar',
       }));
   }
 
@@ -219,16 +323,37 @@ export class AlquilerService {
       void this.invalidarCache();
     });
 
-    this.sync.register('alquiler_combustible', async (p) => {
+    this.sync.register('alquiler_combustible', async (p, fotos) => {
       const { error } = await this.supabase.client.rpc('alquiler_combustible_registrar', {
         p_contrato: p['contrato_id'],
         p_fecha: p['fecha'],
         p_galones: p['galones'],
         p_pagado_por: p['pagado_por'] ?? 'cliente',
-        p_foto_path: null,
+        p_foto_path: fotos['conduce'] ?? null,
         p_nota: p['nota'] ?? null,
+        p_foto_horometro_path: fotos['horometro'] ?? null,
+        p_horometro: p['horometro'] ?? null,
+        p_client_uuid: p['client_uuid'] ?? null,
+        p_horometro_ia: p['horometro_ia'] ?? null,
+        p_confianza_ia: p['confianza_ia'] ?? null,
       });
       if (error) throwSyncError(error);
+      void this.invalidarCache();
+    });
+
+    this.sync.register('alquiler_lectura', async (p, fotos) => {
+      const { error } = await this.supabase.client.rpc('alquiler_lectura_registrar', {
+        p_client_uuid: p['client_uuid'],
+        p_contrato: p['contrato_id'],
+        p_motivo: p['momento'],
+        p_horometro: p['horometro'],
+        p_foto_path: fotos['lectura'] ?? null,
+        p_horometro_ia: p['horometro_ia'] ?? null,
+        p_confianza_ia: p['confianza'] ?? null,
+        p_momento: p['capturado_at'] ?? null,
+      });
+      if (error) throwSyncError(error);
+      void this.invalidarCache();
     });
 
     this.sync.register('alquiler_confirmar', async (p) => {
@@ -248,4 +373,14 @@ function normalizarContrato(c: AlquilerContratoApp): AlquilerContratoApp {
     ultimo_horometro: n(c.ultimo_horometro),
     reportes: (c.reportes ?? []).map((r): AlquilerDiaResumen => ({ ...r, horas: n(r.horas) })),
   };
+}
+
+/** Blob → base64 sin prefijo data:. */
+function blobABase64(b: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] ?? '');
+    r.onerror = () => reject(r.error);
+    r.readAsDataURL(b);
+  });
 }

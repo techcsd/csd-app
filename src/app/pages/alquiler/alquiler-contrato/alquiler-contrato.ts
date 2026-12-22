@@ -9,10 +9,10 @@ import { SessionService } from '../../../core/services/session.service';
 import { PhotoViewerService } from '../../../shared/ui/photo-viewer/photo-viewer.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
-import { AlquilerPendiente, AlquilerService } from '../../../core/services/alquiler.service';
+import { AlquilerLectura, AlquilerPendiente, AlquilerService } from '../../../core/services/alquiler.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AlquilerContratoApp, AlquilerDia } from '../../../core/models/alquiler.model';
-import { esOperador, esSupervisor, faltaFoto, fechaLocalISO, fmtHoras } from '../../../core/util/alquiler.util';
+import { esOperador, esSupervisor, etiquetaMomento, faltaFoto, fechaLocalISO, fmtHoras, horasDelDia, momentoSugerido, MOMENTOS_LECTURA } from '../../../core/util/alquiler.util';
 import { formatFecha } from '../../../core/util/fecha';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
 
@@ -58,6 +58,12 @@ export class AlquilerContratoPage {
   fmtFecha = formatFecha;
   fmtHoras = fmtHoras;
   hoy = fechaLocalISO();
+  momentos = MOMENTOS_LECTURA;
+  etiquetaMomento = etiquetaMomento;
+  lecturas = signal<AlquilerLectura[]>([]);
+  horasHoy = computed(() => horasDelDia(this.lecturas()));
+  sugerido = computed(() => momentoSugerido(this.lecturas().length ? this.lecturas()[this.lecturas().length - 1].momento : null));
+  fmtHora = (iso: string): string => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
   /** La persona externa con UNA sola máquina entra directo aquí: no hay lista a la que volver, hay «Salir». */
   soloEsta = computed(() => this.ctx.esAlquilerExterno() && this.svc.contratos().length <= 1);
@@ -116,6 +122,7 @@ export class AlquilerContratoPage {
         this.dias.set(r.dias);
         this.completo.set(r.completo);
         this.pendientes.set(await this.svc.pendientes(c.id));
+        this.lecturas.set(await this.svc.lecturasDeHoy(c.id, this.hoy));
       }
     } finally {
       this.cargando.set(false);
@@ -132,8 +139,9 @@ export class AlquilerContratoPage {
     await this.router.navigate(['/auth/login']);
   }
 
-  reportar(fecha?: string): void {
-    void this.router.navigate(['/alquiler', this.id, 'reporte'], { queryParams: fecha ? { fecha } : {} });
+  /** EM10f — un motivo = una foto del horómetro. */
+  registrar(momento: string): void {
+    void this.router.navigate(['/alquiler', this.id, 'lectura'], { queryParams: { m: momento } });
   }
 
   combustible(): void {

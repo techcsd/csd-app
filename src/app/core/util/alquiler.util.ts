@@ -131,3 +131,48 @@ export function rutaPermitidaExterno(url: string): boolean {
   const p = url.split(/[?#]/)[0];
   return /^\/(alquiler|auth|actualizar|403)(\/|$)/.test(p);
 }
+
+/** EM10f — el operador solo toma una foto del horómetro y elige el motivo; el sistema calcula las horas. */
+export type MomentoLectura = 'inicio_dia' | 'pausa_comida' | 'pausa' | 'reanudar' | 'fin_jornada';
+
+export const MOMENTOS_LECTURA: { id: MomentoLectura; etiqueta: string; ayuda: string }[] = [
+  { id: 'inicio_dia', etiqueta: 'Inicio del día', ayuda: 'Cuando arrancas a trabajar' },
+  { id: 'pausa_comida', etiqueta: 'Pausa de comida', ayuda: 'Cuando paras a comer' },
+  { id: 'pausa', etiqueta: 'Pausa', ayuda: 'Otra parada (clima, espera…)' },
+  { id: 'reanudar', etiqueta: 'Volví al trabajo', ayuda: 'Cuando retomas después de una pausa' },
+  { id: 'fin_jornada', etiqueta: 'Fin de jornada', ayuda: 'Cuando terminas el día' },
+];
+
+/** Etiqueta (clave i18n) de un motivo guardado, incluido el de combustible. */
+export function etiquetaMomento(id: string): string {
+  if (id === 'combustible') return 'Combustible';
+  return MOMENTOS_LECTURA.find((m) => m.id === id)?.etiqueta ?? id;
+}
+
+/** Qué sigue lógicamente según la última lectura del día (solo sugiere; la persona elige). */
+export function momentoSugerido(ultimo: string | null): MomentoLectura {
+  if (!ultimo || ultimo === 'combustible') return ultimo ? 'fin_jornada' : 'inicio_dia';
+  if (ultimo === 'pausa_comida' || ultimo === 'pausa') return 'reanudar';
+  if (ultimo === 'fin_jornada') return 'inicio_dia';
+  return 'fin_jornada';
+}
+
+/** Horas del día = mayor lectura − menor lectura (lo mismo que calcula el servidor). */
+export function horasDelDia(lecturas: { horometro: number }[]): number | null {
+  if (lecturas.length < 2) return lecturas.length ? 0 : null;
+  const v = lecturas.map((l) => l.horometro);
+  return Math.round((Math.max(...v) - Math.min(...v)) * 10) / 10;
+}
+
+/** Ruta de una foto de lectura / combustible en el bucket privado `alquiler`. */
+export function rutaFotoAlquiler(contratoId: string, fecha: string, tipo: 'lectura' | 'horometro' | 'conduce', uuid: string): string {
+  return `${contratoId}/${fecha}/${tipo}-${uuid}.jpg`;
+}
+
+/** ¿El número leído por la IA es creíble para ofrecerlo ya llenado? (si no, se pide escribirlo). */
+export function lecturaCreible(h: number | null, confianza: number | null, minimoConocido: number | null): boolean {
+  if (h === null || !Number.isFinite(h) || h < 0) return false;
+  if ((confianza ?? 0) < 0.5) return false;
+  if (minimoConocido !== null && h < minimoConocido - 0.5) return false;
+  return true;
+}
