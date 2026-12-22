@@ -30,15 +30,7 @@
       @for (g of agenda(); track g.dia) {
         <h2 class="cal__dia">{{ etiquetaDia(g.dia) }}</h2>
         @for (e of g.eventos; track e.id) {
-          <button type="button" class="cal__ev" (click)="abrir(e)">
-            <span class="cal__bar" [class]="'cal__bar cal__bar--' + e.capa"></span>
-            <span class="cal__hora">{{ hora(e) }}</span>
-            <span class="cal__ev-main">
-              <span class="cal__ev-tit">{{ e.titulo | t }}</span>
-              @if (e.lugar) { <span class="cal__ev-sub"><app-icon name="pin" [size]="14" /> {{ e.lugar }}</span> }
-            </span>
-            @if (e.meet_url) { <span class="cal__meet"><app-icon name="video" [size]="16" /></span> }
-          </button>
+          <ng-container *ngTemplateOutlet="fila; context: { e: e }" />
         }
       } @empty {
         <app-empty-state [icon]="iconoVacio" [title]="'Sin eventos' | t" [message]="'No tienes nada agendado en este periodo.' | t" />
@@ -54,21 +46,31 @@
       </div>
       <h2 class="cal__dia">{{ etiquetaDia(diaSemana()) }}</h2>
       @for (e of delDia(); track e.id) {
-        <button type="button" class="cal__ev" (click)="abrir(e)">
-          <span class="cal__bar" [class]="'cal__bar cal__bar--' + e.capa"></span>
-          <span class="cal__hora">{{ hora(e) }}</span>
-          <span class="cal__ev-main"><span class="cal__ev-tit">{{ e.titulo | t }}</span>@if (e.lugar) { <span class="cal__ev-sub"><app-icon name="pin" [size]="14" /> {{ e.lugar }}</span> }</span>
-          @if (e.meet_url) { <span class="cal__meet"><app-icon name="video" [size]="16" /></span> }
-        </button>
+        <ng-container *ngTemplateOutlet="fila; context: { e: e }" />
       } @empty {
         <p class="cal__vacio">{{ 'Nada este día.' | t }}</p>
       }
     }
   </div>
 
+  <!-- Fila de evento: título primero (2 líneas), hora debajo; eventos cortos en una línea con la hora al final; toque largo = texto completo -->
+  <ng-template #fila let-e="e">
+    <button type="button" class="cal__ev" [class.cal__ev--corto]="esCorto(e)" (click)="abrir(e)" (pointerdown)="pulsar(e)" (pointerup)="soltar()" (pointerleave)="soltar()" (pointercancel)="soltar()" (contextmenu)="$event.preventDefault()">
+      <span class="cal__bar" [class]="'cal__bar cal__bar--' + e.capa"></span>
+      <span class="cal__ev-main">
+        <span class="cal__ev-tit">{{ tituloDe(e) }}</span>
+        @if (!esCorto(e)) { <span class="cal__ev-hora">{{ hora(e) }}</span> }
+        @if (e.lugar) { <span class="cal__ev-sub"><app-icon name="pin" [size]="14" /> {{ e.lugar }}</span> }
+      </span>
+      @if (esCorto(e)) { <span class="cal__ev-hora cal__ev-hora--fin">{{ hora(e) }}</span> }
+      @if (e.meet_url) { <span class="cal__meet"><app-icon name="video" [size]="16" /></span> }
+    </button>
+  </ng-template>
+
   <app-bottom-sheet [open]="!!seleccionado()" [titulo]="seleccionado()?.titulo ?? ''" (closed)="cerrarDetalle()">
     @if (seleccionado(); as e) {
       <div class="cal__det">
+        <p class="cal__det-tit">{{ tituloDe(e) }}</p>
         <p><b>{{ hora(e) }}</b></p>
         @if (e.lugar) { <p><app-icon name="pin" [size]="14" /> {{ e.lugar }}</p> }
         @if (e.organizador) { <p>{{ 'Organiza' | t }}: {{ e.organizador }}</p> }
