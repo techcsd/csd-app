@@ -20,6 +20,9 @@ import { VehiculoDisponible } from '../../../core/models/transporte.model';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
+import { FiltroEstado } from '../../../shared/ui/filtro-estado/filtro-estado';
+import { filtrarPorEstado, opcionesDeEstados } from '../../../core/util/filtro-estado.util';
+import { traducir } from '../../../core/util/dominio-labels';
 
 /**
  * AI2 — "Pendiente entrega": conduces emitidos que faltan por entregar al receptor.
@@ -35,7 +38,7 @@ import { MOTION_DIRECTIVES } from '../../../shared/motion';
   selector: 'app-conduces-pendientes',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, EmptyState, CollapsibleSelect, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, Skeleton, EmptyState, CollapsibleSelect, FiltroEstado, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './conduces-pendientes.html',
   styleUrl: './conduces-pendientes.scss',
 })
@@ -59,6 +62,10 @@ export class ConducesPendientesPage implements OnDestroy {
   loading = signal(true);
   refrescando = signal(false);
   pendientes = signal<ConducePendienteEntrega[]>([]);
+  /** EM11.3 — filtro por estado (fase; si el servidor no la trae, el estado). Vacío = todos. */
+  estadosSel = signal<string[]>([]);
+  opcionesEstado = computed(() => opcionesDeEstados(this.pendientes(), (c) => c.fase ?? c.estado, (v) => this.i18n.t(traducir('conduce_fase', v))));
+  visibles = computed(() => filtrarPorEstado(this.pendientes(), this.estadosSel(), (c) => c.fase ?? c.estado));
 
   // AL13 — pull-to-refresh (indicador visual).
   pullY = signal(0);

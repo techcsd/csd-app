@@ -1,10 +1,10 @@
 {
   "en": 99.94,
   "ht": 99.94,
-  "literales": 9229,
-  "conT": 9224,
+  "literales": 9265,
+  "conT": 9260,
   "sinT": 5,
-  "pantallas": 312,
+  "pantallas": 314,
   "byScreen": {
     "": {
       "conT": 22,
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 285,
+      "conT": 290,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -103,7 +103,7 @@
       "ht": 100
     },
     "core/util": {
-      "conT": 169,
+      "conT": 170,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -167,7 +167,7 @@
       "ht": 100
     },
     "pages/admin/reportes": {
-      "conT": 13,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -295,7 +295,7 @@
       "ht": 100
     },
     "pages/avisos": {
-      "conT": 24,
+      "conT": 25,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1071,7 +1071,7 @@
       "ht": 100
     },
     "pages/reportar": {
-      "conT": 23,
+      "conT": 25,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1079,7 +1079,7 @@
       "ht": 100
     },
     "pages/reportar/mis-reportes": {
-      "conT": 24,
+      "conT": 28,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1399,7 +1399,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-detalle": {
-      "conT": 115,
+      "conT": 119,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1415,7 +1415,7 @@
       "ht": 100
     },
     "pages/transporte/conduce-transferencias": {
-      "conT": 53,
+      "conT": 61,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1431,7 +1431,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-historial": {
-      "conT": 46,
+      "conT": 45,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1447,7 +1447,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-pendientes": {
-      "conT": 36,
+      "conT": 38,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1455,7 +1455,7 @@
       "ht": 100
     },
     "pages/transporte/conduces-por-cerrar": {
-      "conT": 31,
+      "conT": 35,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1959,7 +1959,7 @@
       "ht": 100
     },
     "shared/ui/articulo-picker": {
-      "conT": 13,
+      "conT": 14,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2102,6 +2102,14 @@
       "en": 100,
       "ht": 100
     },
+    "shared/ui/filtro-estado": {
+      "conT": 2,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
     "shared/ui/icon": {
       "conT": 0,
       "sinT": 0,
@@ -2120,6 +2128,14 @@
     },
     "shared/ui/in-app-camera": {
       "conT": 6,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/informe-card": {
+      "conT": 2,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

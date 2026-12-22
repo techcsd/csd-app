@@ -30,7 +30,17 @@
               <h2 class="mis-reportes__asunto">{{ r.asunto }}</h2>
               <span class="mis-reportes__estado" [class.mis-reportes__estado--ok]="r.estado === 'resuelto'">{{ etiquetaEstado(r) }}</span>
             </header>
-            <p class="mis-reportes__meta">{{ fmtFecha(r.created_at) }}@if (r.editado_en) { · {{ 'editado' | t }} }</p>
+            <p class="mis-reportes__meta">
+              @if (r.codigo) {
+                <!-- EM3 — código del ticket + copiar -->
+                <button type="button" class="mis-reportes__codigo" (click)="copiarCodigo(r)" [attr.aria-label]="('Copiar código' | t) + ' ' + r.codigo">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+                  {{ r.codigo }}
+                </button>
+                ·
+              }
+              {{ fmtFecha(r.created_at) }}@if (r.editado_en) { · {{ 'editado' | t }} }
+            </p>
             @if (r.origen === 'voz') {
               <!-- EL2 — reporte con nota de voz -->
               <p class="mis-reportes__voz"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 12a7 7 0 0 1-6 6.92V22h-2v-3.08A7 7 0 0 1 5 12h2a5 5 0 0 0 10 0h2z"/></svg> {{ 'Nota de voz' | t }}</p>

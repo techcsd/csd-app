@@ -23,7 +23,7 @@
             }
           </span>
           <span class="picker__meta">
-            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
+            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else if (almacenNombre()) { · {{ 'En {almacen}:' | t: { almacen: almacenNombre() } }} {{ stockDe(a.id) | number: '1.0-2' }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
           </span>
           <span class="picker__add">+</span>
         </button>
@@ -46,7 +46,7 @@
             @if (hayEnOtro(a); as otro) { <span class="picker__apodo">{{ 'hay {n} en {codigo}' | t: { n: otro.cantidad, codigo: otro.codigo } }}</span> }
           </span>
           <span class="picker__meta">
-            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
+            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else if (almacenNombre()) { · {{ 'En {almacen}:' | t: { almacen: almacenNombre() } }} {{ stockDe(a.id) | number: '1.0-2' }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
           </span>
           <span class="picker__add">+</span>
         </button>
@@ -84,7 +84,7 @@
             @if (hayEnOtro(a); as otro) { <span class="picker__apodo">{{ 'hay {n} en {codigo}' | t: { n: otro.cantidad, codigo: otro.codigo } }}</span> }
           </span>
           <span class="picker__meta">
-            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
+            {{ a.unidad }}@if (stockDe(a.id) !== null) {<span class="picker__stock" [class.picker__stock--off]="sinStock(a)">@if (sinStock(a)) { · {{ 'Sin existencia aquí' | t }} } @else if (almacenNombre()) { · {{ 'En {almacen}:' | t: { almacen: almacenNombre() } }} {{ stockDe(a.id) | number: '1.0-2' }} } @else { · {{ stockDe(a.id) | number: '1.0-2' }} {{ 'disp.' | t }} }</span>}
           </span>
           <span class="picker__add">+</span>
         </button>

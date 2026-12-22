@@ -2,6 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { SupabaseService } from './supabase.service';
 import { throwSyncError, SyncService } from '../sync/sync.service';
 import { UserContextService } from './user-context.service';
+import { ToastService } from './toast.service';
+import { I18nService } from '../i18n/i18n.service';
 import { escaleraCrearReporte, esFirmaNoEncontrada, resumenDeVoz, rutaAudioReporte, VozEstado } from '../util/reporte-voz.util';
 
 /** Matches the crear_reporte_app RPC domain (tipo ∈ 'duda'|'error'|'mejora'). */
@@ -34,6 +36,8 @@ export interface MiReporte {
   estado: string;
   respuesta_admin: string | null;
   created_at: string;
+  /** EM3 — código legible del ticket (RP-00064); lo pone el servidor al crear. */
+  codigo?: string | null;
   asignado_a: string | null;
   editado_en?: string | null;
   duplicado_de?: string | null;
@@ -61,6 +65,8 @@ export class ReportesService {
   private supabase = inject(SupabaseService);
   private sync = inject(SyncService);
   private ctx = inject(UserContextService);
+  private toast = inject(ToastService);
+  private i18n = inject(I18nService);
 
   constructor() {
     this.registerHandler();
@@ -124,7 +130,9 @@ export class ReportesService {
     const pedir = (cols: string) =>
       this.supabase.client.from('reportes_usuario').select(cols).eq('usuario_id', usuarioId).order('created_at', { ascending: false }).limit(50);
     // Columnas nuevas tolerantes (de más completa a base): sin las de voz / sin editado_en el servidor aún no las tiene.
-    let r = await pedir(`${base}, editado_en, duplicado_de, ${voz}`);
+    // EM3 — `codigo` (RP-00064) existe en el servidor desde em3; si falta, se vuelve a pedir sin él.
+    let r = await pedir(`${base}, codigo, editado_en, duplicado_de, ${voz}`);
+    if (r.error) r = await pedir(`${base}, editado_en, duplicado_de, ${voz}`);
     if (r.error) r = await pedir(`${base}, editado_en, duplicado_de`);
     if (r.error) r = await pedir(base);
     if (r.error) throw new Error(r.error.message);
@@ -191,6 +199,26 @@ export class ReportesService {
       }
       // A returned error is a server rejection (validation) → don't retry forever.
       if (error) throwSyncError(error);
+      // EM3 — el servidor ya le puso su código: se avisa «Recibimos tu reporte RP-00064» (best-effort, nunca falla el envío).
+      void this.avisarCodigo(String(payload['id'] ?? ''));
     });
+  }
+
+  /** EM3 — lee el código que el servidor asignó al reporte recién creado y lo muestra. */
+  private async avisarCodigo(id: string): Promise<void> {
+    const codigo = await this.codigoDe(id);
+    if (codigo) this.toast.success(this.i18n.t('Recibimos tu reporte') + ' ' + codigo);
+  }
+
+  /** EM3 — código legible (RP-00064) de un reporte propio, o null si el servidor aún no lo tiene / sin permiso. */
+  async codigoDe(id: string): Promise<string | null> {
+    if (!id) return null;
+    try {
+      const { data, error } = await this.supabase.client.from('reportes_usuario').select('codigo').eq('id', id).maybeSingle();
+      const c = (data as { codigo?: string | null } | null)?.codigo;
+      return !error && typeof c === 'string' && c ? c : null;
+    } catch {
+      return null;
+    }
   }
 }

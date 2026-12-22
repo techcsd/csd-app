@@ -385,3 +385,22 @@
   margin: 12px 0 6px;
   font-weight: 600;
 }
+
+// EM15 — transferencia abierta del conduce
+.cdet__transf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+
+  &--recibida {
+    border-color: var(--accent);
+  }
+}

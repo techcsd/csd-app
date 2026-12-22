@@ -511,7 +511,7 @@ export class InventarioService {
       return leerTodo<ArticuloCat>((d, h) =>
         this.supabase.client
           .from('articulos')
-          .select('id, nombre, codigo, unidad, categoria_id, requiere_talla, nota, propiedad, imagen_url, factor_paquete, unidad_paquete')
+          .select('id, nombre, codigo, unidad, categoria_id, requiere_talla, nota, propiedad, imagen_url, factor_paquete, unidad_paquete, odoo_product_id')
           .eq('activo', true)
           .order('nombre')
           .order('id')

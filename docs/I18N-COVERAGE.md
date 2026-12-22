@@ -3,17 +3,17 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.94%** · **Kreyòl: 99.94%** (9229 textos medidos en 312 pantallas)
-- Textos con t(): 9224 · sin t(): 5
-- Pantallas `enforce:true`: 252 de 312
+- **English: 99.94%** · **Kreyòl: 99.94%** (9265 textos medidos en 314 pantallas)
+- Textos con t(): 9260 · sin t(): 5
+- Pantallas `enforce:true`: 252 de 314
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 285 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/util | 169 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 290 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/util | 170 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -21,7 +21,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/admin/catalogos | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/conteos | 4 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/parametros | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/admin/reportes | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/admin/reportes | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/roles | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/unidades | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin/usuarios | 73 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -37,7 +37,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/auth/pin-unlock | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/reset | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/set-password | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/avisos | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/avisos | 25 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/bitacora | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/bitacora/cl-detalle | 35 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/bitacora/cl-firmas | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -134,8 +134,8 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos/form | 71 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/personal | 275 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/proyectos/personal/personal-legal | 41 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/reportar | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/reportar/mis-reportes | 24 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/reportar | 25 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/reportar/mis-reportes | 28 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/acta-ia | 55 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/grabar | 37 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -175,14 +175,14 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/checklists-historial | 15 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/combustible | 185 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/combustible-log | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduce-detalle | 115 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduce-detalle | 119 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduce-externo | 104 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduce-transferencias | 53 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduce-transferencias | 61 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces | 97 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduces-historial | 46 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduces-historial | 45 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-hub | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduces-pendientes | 36 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/conduces-por-cerrar | 31 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/transporte/conduces-pendientes | 38 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/conduces-por-cerrar | 35 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/transporte/conduces-por-firmar | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces-por-implementar | 11 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/conduces/entrega | 52 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -237,7 +237,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/components/onboarding | 19 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/components/permisos-onboarding | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/components/tienda-aviso | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| shared/ui/articulo-picker | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/articulo-picker | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/avatar-editor | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/ayudante-picker | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/celebracion | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -246,7 +246,9 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/ui/doc-slot | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/draft-banner | 4 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/escaner | 2 | 1 | 0 | 0 | 67% | 67% |  |
+| shared/ui/filtro-estado | 2 | 0 | 0 | 0 | 100% | 100% |  |
 | shared/ui/in-app-camera | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/informe-card | 2 | 0 | 0 | 0 | 100% | 100% |  |
 | shared/ui/km-input | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/language-onboarding | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/language-selector | 2 | 0 | 0 | 0 | 100% | 100% | ✅ |

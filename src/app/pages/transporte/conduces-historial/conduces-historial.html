@@ -49,26 +49,8 @@
         </div>
       }
 
-      <div class="hist-chips">
-        <button
-          type="button"
-          class="hist-chip"
-          [class.hist-chip--on]="faseFiltro() === ''"
-          (click)="faseFiltro.set('')"
-        >
-          {{ 'Todas' | t }}
-        </button>
-        @for (f of fases; track f) {
-          <button
-            type="button"
-            class="hist-chip"
-            [class.hist-chip--on]="faseFiltro() === f"
-            (click)="faseFiltro.set(f)"
-          >
-            {{ faseLabel(f) }}
-          </button>
-        }
-      </div>
+      <!-- EM11.3 — Filtrar por estado -->
+      <app-filtro-estado pantalla="conduces-historial" [opciones]="opcionesFase()" [(seleccion)]="fasesSel" />
     </div>
 
     @if (loading()) {

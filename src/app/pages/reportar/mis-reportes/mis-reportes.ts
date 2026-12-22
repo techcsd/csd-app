@@ -117,8 +117,21 @@ export class MisReportesPage {
 
   textoVoz(r: MiReporte): string {
     if (r.voz_estado === 'pendiente') return this.i18n.t('Tu nota ya llegó. El reporte se llenará solo en unos minutos.');
+    // EM5 — la nota ya se transcribió pero la IA no alcanzó a resumirla: se dice en claro.
+    if (r.voz_estado === 'listo' && !r.voz_resumen?.length) return this.i18n.t('Resumen pendiente');
     if (r.voz_estado === 'fallo') return this.i18n.t('No se pudo entender tu nota; la escuchamos nosotros.');
     return '';
+  }
+
+  /** EM3 — copia «RP-00064» para pegarlo en un mensaje (si el portapapeles no está disponible, avisa el código en el toast). */
+  async copiarCodigo(r: MiReporte): Promise<void> {
+    if (!r.codigo) return;
+    try {
+      await navigator.clipboard.writeText(r.codigo);
+      this.toast.success(this.i18n.t('Código copiado') + ': ' + r.codigo);
+    } catch {
+      this.toast.show(this.i18n.t('Tu código es') + ' ' + r.codigo);
+    }
   }
 
   nuevo(): void {

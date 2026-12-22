@@ -712,8 +712,14 @@
     "shared/ui/escaner": {
       "enforce": false
     },
+    "shared/ui/filtro-estado": {
+      "enforce": false
+    },
     "shared/ui/in-app-camera": {
       "enforce": true
+    },
+    "shared/ui/informe-card": {
+      "enforce": false
     },
     "shared/ui/km-input": {
       "enforce": true

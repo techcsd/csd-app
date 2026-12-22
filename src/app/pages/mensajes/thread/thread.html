@@ -128,7 +128,10 @@
                 }
               </div>
             }
-            @if (m.contenido) {
+            @if (m.contenido && esInforme(m.contenido)) {
+              <!-- EM13 — informe del agente (markdown) como tarjeta; los viejos con ## y tablas también se convierten -->
+              <app-informe-card [texto]="m.contenido" />
+            } @else if (m.contenido) {
               <!-- AX3 — texto con links http/https clickeables (linkify seguro) -->
               <span class="thread__burbuja">@for (s of segmentos(m.contenido); track $index) {@if (s.link) {<a class="thread__link" [href]="s.v" target="_blank" rel="noopener noreferrer" (click)="$event.preventDefault(); abrirLink(s.v)">{{ s.v }}</a>} @else {{{ s.v }}}}</span>
             }

@@ -91,7 +91,7 @@
               <span class="msgs__row-name">{{ nombreDe(c) }}</span>
               @if (c.ultimo_at) { <span class="msgs__row-time">{{ fmt(c.ultimo_at) }}</span> }
             </span>
-            <span class="msgs__row-prev">{{ c.ultimo_mensaje || ('Sin mensajes' | t) }}</span>
+            <span class="msgs__row-prev">{{ previa(c.ultimo_mensaje) || ('Sin mensajes' | t) }}</span>
           </span>
           @if (c.no_leidos > 0) {
             <span class="msgs__badge">{{ c.no_leidos > 9 ? '9+' : c.no_leidos }}</span>

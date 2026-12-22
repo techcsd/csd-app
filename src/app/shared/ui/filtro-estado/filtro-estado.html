@@ -1,0 +1,27 @@
+<div class="fe">
+  <button
+    type="button"
+    class="fe__btn"
+    [class.fe__btn--on]="cuantos() > 0"
+    [attr.aria-expanded]="abierto()"
+    (click)="abierto.set(!abierto())"
+  >
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4L3 5z"/></svg>
+    {{ 'Filtrar por estado' | t }}
+    @if (cuantos()) {
+      <span class="fe__n">{{ cuantos() }}</span>
+    }
+  </button>
+  @if (abierto()) {
+    <div class="fe__panel" role="group" [attr.aria-label]="'Filtrar por estado' | t">
+      @for (o of opciones(); track o.valor) {
+        <button type="button" class="fe__chip" [class.fe__chip--on]="seleccion().includes(o.valor)" [attr.aria-pressed]="seleccion().includes(o.valor)" (click)="alternar(o.valor)">
+          {{ o.etiqueta }}@if (o.n) { · {{ o.n }} }
+        </button>
+      }
+      @if (cuantos()) {
+        <button type="button" class="fe__limpiar" (click)="limpiar()">{{ 'Quitar filtro' | t }}</button>
+      }
+    </div>
+  }
+</div>
