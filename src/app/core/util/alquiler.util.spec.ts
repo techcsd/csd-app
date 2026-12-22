@@ -59,3 +59,27 @@ describe('alquiler.util', () => {
     }
   });
 });
+
+import { horasDelDia, lecturaCreible, momentoSugerido, MOMENTOS_LECTURA } from './alquiler.util';
+describe('EM10f lectura por foto', () => {
+  it('motivos: inicio, comida, pausa, volví, fin', () => {
+    expect(MOMENTOS_LECTURA.map((m) => m.id)).toEqual(['inicio_dia', 'pausa_comida', 'pausa', 'reanudar', 'fin_jornada']);
+  });
+  it('sugiere el siguiente motivo', () => {
+    expect(momentoSugerido(null)).toBe('inicio_dia');
+    expect(momentoSugerido('inicio_dia')).toBe('fin_jornada');
+    expect(momentoSugerido('pausa_comida')).toBe('reanudar');
+    expect(momentoSugerido('reanudar')).toBe('fin_jornada');
+  });
+  it('horas del día = mayor − menor lectura', () => {
+    expect(horasDelDia([])).toBeNull();
+    expect(horasDelDia([{ horometro: 100 }])).toBe(0);
+    expect(horasDelDia([{ horometro: 100 }, { horometro: 104.3 }, { horometro: 108.2 }])).toBe(8.2);
+  });
+  it('solo ofrece llena una lectura creíble', () => {
+    expect(lecturaCreible(120.5, 0.9, 118)).toBe(true);
+    expect(lecturaCreible(120.5, 0.3, 118)).toBe(false);
+    expect(lecturaCreible(null, 0.9, 118)).toBe(false);
+    expect(lecturaCreible(100, 0.9, 118)).toBe(false);
+  });
+});

@@ -181,3 +181,60 @@
     color: var(--color-warning);
   }
 }
+
+// EM10f — lecturas de hoy y botones por motivo.
+.alqc__hoy {
+  margin: 12px 0;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.alqc__hoy-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.alqc__hoy-etq {
+  color: var(--color-text-secondary);
+  font-weight: 600;
+}
+.alqc__hoy-horas {
+  font-size: 32px;
+  font-weight: 800;
+}
+.alqc__lect {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+}
+.alqc__pregunta {
+  margin: 12px 0 8px;
+  font-weight: 600;
+}
+.alqc__momentos {
+  display: grid;
+  gap: 8px;
+}
+.alqc__momento {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 64px;
+  padding: 12px 16px;
+  text-align: left;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  small {
+    color: var(--color-text-secondary);
+  }
+  &--sug {
+    border-color: var(--color-primary);
+    background: var(--color-primary-bg);
+  }
+}

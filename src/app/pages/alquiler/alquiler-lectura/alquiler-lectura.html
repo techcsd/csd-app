@@ -1,0 +1,56 @@
+<div class="alql screen">
+  <header class="alql__header">
+    <button type="button" class="alql__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <h1 class="alql__title">{{ titulo | t }}</h1>
+  </header>
+
+  <div class="screen__body">
+    @if (hecho()) {
+      <div class="alql__done" appFadeIn>
+        <h2 class="alql__done-title">{{ 'Listo' | t }}</h2>
+        <p class="alql__done-msg">
+          @if (online()) {
+            {{ 'Se está enviando a CSD. Las horas se calculan solas.' | t }}
+          } @else {
+            {{ 'Se enviará solo cuando vuelva la señal.' | t }}
+          }
+        </p>
+        <button type="button" class="btn-cta" appTapScale (click)="volver()">{{ 'Volver a la máquina' | t }}</button>
+      </div>
+    } @else {
+      @if (contrato(); as c) {
+        <p class="alql__maquina"><b>{{ c.maquina.placa || c.maquina.tipo }}</b> · {{ c.cliente }}</p>
+      }
+
+      <p class="alql__paso">{{ 'Toma una foto del horómetro (las horas del motor).' | t }}</p>
+      <app-photo-slot [label]="'Foto del horómetro' | t" [foto]="foto()" [gallery]="false" (captured)="onFoto($event)" (cleared)="quitarFoto()" />
+
+      @if (leyendo()) {
+        <p class="alql__leyendo" aria-live="polite">{{ 'Leyendo la foto…' | t }}</p>
+      }
+
+      @if (foto() && !leyendo()) {
+        <section class="alql__lectura" appFadeIn>
+          @if (leyoBien() && !editando()) {
+            <span class="alql__etq">{{ 'Leímos' | t }}</span>
+            <strong class="alql__valor">{{ fmtHoras(numero()) }} h</strong>
+            <div class="alql__acts">
+              <button type="button" class="btn-cta" [disabled]="!puedeEnviar()" appTapScale (click)="enviar()">{{ 'Es correcto, enviar' | t }}</button>
+              <button type="button" class="btn-ghost" (click)="editando.set(true)">{{ 'No es ese número' | t }}</button>
+            </div>
+          } @else {
+            @if (!online()) {
+              <p class="alql__aviso">{{ 'Sin señal: escribe el número que ves en el horómetro.' | t }}</p>
+            } @else if (!leyoBien() && !editando()) {
+              <p class="alql__aviso">{{ 'No pudimos leer bien la foto. Escribe el número que ves o toma otra foto.' | t }}</p>
+            }
+            <label class="field-label" for="alql-num">{{ 'Horas del horómetro' | t }}</label>
+            <input id="alql-num" class="field alql__input" type="text" inputmode="decimal" [ngModel]="valor()" (ngModelChange)="valor.set($event)" />
+            <button type="button" class="btn-cta" [disabled]="!puedeEnviar()" appTapScale (click)="enviar()">{{ 'Enviar' | t }}</button>
+          }
+          @if (error()) { <p class="alql__error" role="alert">{{ error() }}</p> }
+        </section>
+      }
+    }
+  </div>
+</div>

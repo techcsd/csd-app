@@ -3,9 +3,9 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.81%** · **Kreyòl: 99.81%** (9416 textos medidos en 319 pantallas)
-- Textos con t(): 9411 · sin t(): 5
-- Pantallas `enforce:true`: 256 de 319
+- **English: 99.81%** · **Kreyòl: 99.81%** (9399 textos medidos en 319 pantallas)
+- Textos con t(): 9394 · sin t(): 5
+- Pantallas `enforce:true`: 255 de 319
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
@@ -13,7 +13,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/services | 290 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/util | 186 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/util | 187 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/admin | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -31,9 +31,9 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/admin/versiones | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/agentes/resumen-dia | 20 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/alquiler | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/alquiler/alquiler-combustible | 17 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/alquiler/alquiler-contrato | 34 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/alquiler/alquiler-reporte | 38 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-combustible | 21 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-contrato | 31 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/alquiler/alquiler-lectura | 19 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/auth/login | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-acceso-change | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/auth/pin-change | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |

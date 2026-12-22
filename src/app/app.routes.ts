@@ -72,9 +72,9 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/alquiler/alquiler-contrato/alquiler-contrato').then((m) => m.AlquilerContratoPage),
   },
   {
-    path: 'alquiler/:id/reporte',
+    path: 'alquiler/:id/lectura',
     canActivate: [authGuard, alquilerPinGuard, alquilerGuard],
-    loadComponent: () => import('./pages/alquiler/alquiler-reporte/alquiler-reporte').then((m) => m.AlquilerReportePage),
+    loadComponent: () => import('./pages/alquiler/alquiler-lectura/alquiler-lectura').then((m) => m.AlquilerLecturaPage),
   },
   {
     path: 'alquiler/:id/combustible',

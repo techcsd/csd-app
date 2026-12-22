@@ -73,8 +73,8 @@
     "pages/alquiler/alquiler-contrato": {
       "enforce": true
     },
-    "pages/alquiler/alquiler-reporte": {
-      "enforce": true
+    "pages/alquiler/alquiler-lectura": {
+      "enforce": false
     },
     "pages/auth/login": {
       "enforce": true
