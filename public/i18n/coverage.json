@@ -1,8 +1,8 @@
 {
   "en": 99.81,
   "ht": 99.81,
-  "literales": 9416,
-  "conT": 9411,
+  "literales": 9399,
+  "conT": 9394,
   "sinT": 5,
   "pantallas": 319,
   "byScreen": {
@@ -103,7 +103,7 @@
       "ht": 100
     },
     "core/util": {
-      "conT": 186,
+      "conT": 187,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -247,7 +247,7 @@
       "ht": 100
     },
     "pages/alquiler/alquiler-combustible": {
-      "conT": 17,
+      "conT": 21,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -255,15 +255,15 @@
       "ht": 100
     },
     "pages/alquiler/alquiler-contrato": {
-      "conT": 34,
+      "conT": 31,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
       "en": 100,
       "ht": 100
     },
-    "pages/alquiler/alquiler-reporte": {
-      "conT": 38,
+    "pages/alquiler/alquiler-lectura": {
+      "conT": 19,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

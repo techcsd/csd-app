@@ -1,5 +1,13 @@
 # HANDOFF — CSD App
 
+## 22-dic-2026 — Hotfix Alquiler: solo foto del horómetro — v2.87.1
+
+**En dev / En prod:** **En dev:** 2.87.1 (ver abajo). **En prod:** sigue 2.87.0; 2.87.1 espera a que SGC (migración hf-alquiler-lecturas-foto, edge alquiler-leer-horometro y panel Horas de uso) esté en prod (la sesión SGC avisa). Sin prueba en teléfono (`qa/release-2.87.1.md`).
+
+- **Cambio:** el operador elige el motivo (inicio del día / pausa de comida / pausa / volví al trabajo / fin de jornada), toma la foto del horómetro, la IA la lee (edge `alquiler-leer-horometro`), él confirma y envía por outbox. El servidor calcula las horas y actualiza el horómetro de la máquina en Flota. Combustible: foto del horómetro + galones + foto del conduce opcional. Se eliminó la pantalla de reporte con campos.
+- **Contrato (SGC, sesión sgc-d9, rama hotfix/alquiler-foto-horometro):** `alquiler_lectura_registrar`, `alquiler_lecturas_de(p_contrato,p_dias)`, `alquiler_combustible_registrar` (11 args), `alquiler_horas_resumen`. La edge la creé yo en SGC (worktree SGC-em10f, rama hotfix/em10f-alquiler-foto), desplegada en DEV; falta PROD.
+- **Pendiente:** edge a prod (tras la migración), prueba en teléfono, y que el rol externo (sin consentimiento IA) pueda leer: la edge lo exime con `alquiler_es_externo()`.
+
 ## 22-dic-2026 — Ronda EM (PROMPT-179): Alquiler, CSD Chat renovado, Mi agente, tickets — v2.87.0 **EN DEV, sin prod** (+ hotfix 2.86.2 chat vacío en dev)
 
 **En dev / En prod:** **En dev:** 2.86.2 (hotfix CSD Chat vacío) publicada de CSD App y CSD Chat (APK `csd-app-latest.apk` y `csd-chat-latest.apk` en 200); 2.87.0 en la rama `feature/em-ronda-21122026` (worktree `csd-app-em2`). **En prod:** sigue 2.86.1. **NADA probado en teléfono** (cable USB roto): casillas en `qa/release-2.86.2.md` y `qa/release-2.87.0.md`. Prod necesita OK nombrado de Xaviel + prueba in-app + `release-check`.

@@ -34,7 +34,7 @@ describe('EM10 — usuario externo de alquiler', () => {
   it('pinGuard: abre /alquiler SIN PIN y devuelve a /alquiler lo demás', async () => {
     montar(true);
     expect(await correr(pinGuard, '/alquiler')).toBe(true);
-    expect(await correr(pinGuard, '/alquiler/abc/reporte?fecha=2026-12-22')).toBe(true);
+    expect(await correr(pinGuard, '/alquiler/abc/lectura?m=inicio_dia')).toBe(true);
     const router = TestBed.inject(Router);
     for (const url of ['/home', '/mensajes', '/mi-agente', '/calendario', '/compa', '/transporte', '/perfil', '/buscador']) {
       const r = await correr(pinGuard, url);
