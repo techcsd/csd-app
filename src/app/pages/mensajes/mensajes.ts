@@ -12,6 +12,9 @@ import { LiveRefreshDirective } from '../../shared/ui/live-refresh/live-refresh.
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../shared/motion';
+import { UserContextService } from '../../core/services/user-context.service';
+import { Icon } from '../../shared/ui/icon/icon';
+import { iniciales, tonoAvatar } from '../../shared/util/avatar';
 import { MiAgenteService } from '../../core/services/mi-agente.service';
 import { esChat } from '../../core/producto';
 import { abrirCsdChat } from '../../core/utils/abrir-csd-chat.util';
@@ -25,7 +28,7 @@ import { environment } from '../../../environments/environment';
   selector: 'app-mensajes',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, EmptyState, LiveRefreshDirective, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, Icon, Skeleton, EmptyState, LiveRefreshDirective, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './mensajes.html',
   styleUrl: './mensajes.scss',
 })
@@ -38,6 +41,7 @@ export class MensajesPage implements OnDestroy {
   private i18n = inject(I18nService);
   private agente = inject(MiAgenteService);
   private route = inject(ActivatedRoute);
+  private ctx = inject(UserContextService);
 
   /** EK3 — dentro de CSD Chat no hay «atrás»: la navegación es la barra de pestañas. */
   readonly enChat = esChat();
@@ -47,16 +51,41 @@ export class MensajesPage implements OnDestroy {
   agenteId = signal<string | null>(null);
 
   fmt = formatFechaHumana;
+  iniciales = iniciales;
+  tono = tonoAvatar;
+  /** EM7 — ¿el último mensaje es mío? (doble check en la lista; requiere `ultimo_autor_id` del servidor). */
+  ultimoMio(c: Conversacion): boolean {
+    const yo = this.ctx.profile()?.id;
+    return !!yo && c.ultimo_autor_id === yo;
+  }
 
   loading = signal(true);
   refrescando = signal(false);
   conversaciones = signal<Conversacion[]>([]);
-  /** «Mi agente» (tipo 'agente') primero; en la pestaña Grupos solo grupos. */
+  // EM7 — lista estilo WhatsApp: buscador redondo + chips de filtro (Todos · No leídos · Grupos).
+  // «Obras» queda fuera: las conversaciones no están ligadas a una obra en el servidor (no hay dato que filtrar).
+  q = signal('');
+  chip = signal<'todos' | 'no_leidos' | 'grupos'>(this.route.snapshot.data['filtro'] === 'grupo' ? 'grupos' : 'todos');
+  menuAbierto = signal(false);
+  readonly chips: { id: 'todos' | 'no_leidos' | 'grupos'; etiqueta: string }[] = [
+    { id: 'todos', etiqueta: 'Todos' },
+    { id: 'no_leidos', etiqueta: 'No leídos' },
+    { id: 'grupos', etiqueta: 'Grupos' },
+  ];
+  /** «Mi agente» (tipo 'agente') primero; luego lo filtrado por chip + buscador. */
   visibles = computed(() => {
-    const l = this.conversaciones();
-    if (this.soloGrupos) return l.filter((c) => c.tipo === 'grupo');
+    const filtro = this.chip();
+    const q = this.q().trim().toLowerCase();
+    const l = this.conversaciones().filter((c) => {
+      if (filtro === 'grupos' && c.tipo !== 'grupo') return false;
+      if (filtro === 'no_leidos' && !(c.no_leidos > 0)) return false;
+      if (q && !`${this.nombreDe(c)} ${c.ultimo_mensaje ?? ''}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
     return [...l].sort((a, b) => Number(b.tipo === 'agente') - Number(a.tipo === 'agente'));
   });
+  /** La fila fija «Mi agente» (aún sin conversación) solo se ve sin filtros que la excluyan. */
+  mostrarAgenteFijo = computed(() => !!this.agenteId() && this.chip() === 'todos' && !this.q().trim());
 
   // Nueva conversación (búsqueda de usuario).
   nuevaAbierta = signal(false);
@@ -200,6 +229,21 @@ export class MensajesPage implements OnDestroy {
     } catch (e) {
       this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo iniciar la conversación.'));
     }
+  }
+
+  setChip(c: 'todos' | 'no_leidos' | 'grupos'): void {
+    this.chip.set(c);
+  }
+
+  toggleMenu(): void {
+    this.menuAbierto.update((v) => !v);
+  }
+
+  desdeMenu(accion: 'refrescar' | 'grupo' | 'csdchat'): void {
+    this.menuAbierto.set(false);
+    if (accion === 'refrescar') this.refrescar();
+    else if (accion === 'grupo') void this.router.navigate(['/mensajes/nuevo-grupo']);
+    else void this.abrirCsdChat();
   }
 
   back(): void {

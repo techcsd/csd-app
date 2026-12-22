@@ -6572,5 +6572,19 @@
   "El motivo es obligatorio (mínimo 5 caracteres).": "Rezon an obligatwa (omwen 5 karaktè).",
   "Recuperamos una salida que dejaste sin enviar. Revísala antes de continuar.": "Nou rekipere yon sòti ou te kite san voye. Verifye li anvan ou kontinye.",
   "Empezar de nuevo": "Rekòmanse",
-  "Seguir con esta": "Kontinye ak sa a"
+  "Seguir con esta": "Kontinye ak sa a",
+  "Más opciones": "Plis opsyon",
+  "Buscar o empezar un chat": "Chèche oswa kòmanse yon chat",
+  "Toca «Nuevo chat» para empezar una conversación.": "Peze «Nouvo chat» pou kòmanse yon konvèsasyon.",
+  "Nada por aquí": "Pa gen anyen isit la",
+  "Prueba con otro filtro o con otro nombre.": "Eseye yon lòt filtè oswa yon lòt non.",
+  "Nuevo chat": "Nouvo chat",
+  "Cancelar respuesta": "Anile repons lan",
+  "Emojis y stickers": "Emoji ak otokolan",
+  "Mensaje copiado.": "Mesaj kopye.",
+  "Pedir PIN al abrir": "Mande PIN lè w louvri",
+  "Listo: ya no se pide el PIN al abrir.": "Fini: yo pa mande PIN la ankò lè w louvri.",
+  "Se pide tu PIN cada vez que abres CSD Chat.": "Yo mande PIN ou chak fwa w louvri CSD Chat.",
+  "Apagado: CSD Chat abre directo. Enciéndelo para crear un PIN.": "Fèmen: CSD Chat louvri dirèkteman. Limen l pou kreye yon PIN.",
+  "No leídos": "Pa li"
 }

@@ -6709,5 +6709,19 @@
   "El motivo es obligatorio (mínimo 5 caracteres).": "The reason is required (at least 5 characters).",
   "Recuperamos una salida que dejaste sin enviar. Revísala antes de continuar.": "We recovered an issue you left unsent. Check it before continuing.",
   "Empezar de nuevo": "Start over",
-  "Seguir con esta": "Keep this one"
+  "Seguir con esta": "Keep this one",
+  "Más opciones": "More options",
+  "Buscar o empezar un chat": "Search or start a chat",
+  "Toca «Nuevo chat» para empezar una conversación.": "Tap \"New chat\" to start a conversation.",
+  "Nada por aquí": "Nothing here",
+  "Prueba con otro filtro o con otro nombre.": "Try another filter or name.",
+  "Nuevo chat": "New chat",
+  "Cancelar respuesta": "Cancel reply",
+  "Emojis y stickers": "Emojis and stickers",
+  "Mensaje copiado.": "Message copied.",
+  "Pedir PIN al abrir": "Ask for PIN on open",
+  "Listo: ya no se pide el PIN al abrir.": "Done: the PIN is no longer asked on open.",
+  "Se pide tu PIN cada vez que abres CSD Chat.": "Your PIN is asked every time you open CSD Chat.",
+  "Apagado: CSD Chat abre directo. Enciéndelo para crear un PIN.": "Off: CSD Chat opens directly. Turn it on to create a PIN.",
+  "No leídos": "Unread"
 }

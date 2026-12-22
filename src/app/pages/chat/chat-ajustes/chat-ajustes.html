@@ -1,5 +1,5 @@
 <div class="screen ca">
-  <header class="ca__header"><h1 class="ca__title">⚙️ {{ 'Ajustes' | t }}</h1></header>
+  <header class="ca__header"><h1 class="ca__title">{{ 'Ajustes' | t }}</h1></header>
   <div class="screen__body ca__body">
     <section class="ca__card">
       <span class="ca__etiq">{{ 'Cuenta' | t }}</span>
@@ -22,8 +22,19 @@
       </label>
     </section>
 
-    <button type="button" class="ca__fila" (click)="irAgente()">🧭 {{ 'Mi agente' | t }} <span>›</span></button>
-    <button type="button" class="ca__fila" (click)="abrirCsdApp()">🏗️ {{ 'Abrir CSD App' | t }} <span>›</span></button>
+    <!-- EM7 — Seguridad: el PIN es opcional y viene apagado -->
+    <section class="ca__card">
+      <span class="ca__etiq">{{ 'Seguridad' | t }}</span>
+      <app-toggle-switch
+        [checked]="pedirPin()"
+        [label]="'Pedir PIN al abrir' | t"
+        [hint]="(pedirPin() ? 'Se pide tu PIN cada vez que abres CSD Chat.' : 'Apagado: CSD Chat abre directo. Enciéndelo para crear un PIN.') | t"
+        (checkedChange)="cambiarPedirPin($event)"
+      />
+    </section>
+
+    <button type="button" class="ca__fila" (click)="irAgente()"><span class="ca__fila-t"><app-icon name="compass" [size]="22" /> {{ 'Mi agente' | t }}</span> <app-icon name="atras" [size]="18" class="ca__ir" /></button>
+    <button type="button" class="ca__fila" (click)="abrirCsdApp()"><span class="ca__fila-t"><app-icon name="obras" [size]="22" /> {{ 'Abrir CSD App' | t }}</span> <app-icon name="atras" [size]="18" class="ca__ir" /></button>
     <button type="button" class="ca__fila ca__fila--salir" (click)="salir()">{{ 'Cerrar sesión' | t }}</button>
     <p class="ca__hint">CSD Chat {{ version }}{{ esDev ? ' · DEV' : '' }}</p>
   </div>

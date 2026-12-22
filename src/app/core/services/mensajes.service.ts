@@ -23,6 +23,8 @@ export interface Conversacion {
   ultimo_at: string | null;
   no_leidos: number;
   otro_usuario_id: string | null;
+  /** EM7 — autor del último mensaje (opcional: llega cuando SGC lo agregue, ver sql-para-sgc/2026-12-22-em7-*). */
+  ultimo_autor_id?: string | null;
 }
 
 /** AJ5 — un mensaje (listar_mensajes). AN6 añade `tipo` ('texto'|'sistema'). */

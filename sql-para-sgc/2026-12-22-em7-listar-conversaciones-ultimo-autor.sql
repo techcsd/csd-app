@@ -1,0 +1,11 @@
+-- EM7 (CSD Chat estilo WhatsApp) — PEDIDO al PADRE (SGC), regla 19: lo aplica SGC con su ledger. NO ejecutable tal cual.
+-- Qué: `listar_conversaciones()` debe devolver además `ultimo_autor_id uuid` (autor del último mensaje) para que la
+--      lista pinte el doble check solo cuando el último mensaje es MÍO.
+-- Compat: columna ADITIVA al final del `returns table`; las apps viejas ignoran campos extra. La app ya la lee como
+--         opcional: sin esta columna simplemente no muestra el check (no rompe nada).
+-- Cómo: el tipo de retorno cambia -> `drop function sgc.listar_conversaciones();` + `create function ...` con el cuerpo
+--       VIGENTE en prod (introspectar pg_proc: tiene cambios posteriores a aj5, p.ej. conversación 'agente' de EK1) y
+--       añadir al select final:
+--         (select m.autor_id from sgc.mensajes m where m.conversacion_id = c.id
+--            order by m.created_at desc limit 1) as ultimo_autor_id
+--       + `grant execute ... to authenticated, service_role;`. Primero dev, luego prod (regla 18).

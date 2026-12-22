@@ -1,41 +1,139 @@
+@use '../../../styles/mixins' as m;
+
+//EM7 — bandeja estilo WhatsApp con tokens de la marca (encabezado oscuro, buscador redondo, filas de 72px).
 .msgs {
-  background: var(--color-bg);
+  background: var(--color-surface);
+  position: relative;
 }
 
 .msgs__header {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--color-secondary);
-  color: #fff;
+  gap: 4px;
+  padding: calc(10px + var(--safe-top)) 8px 10px 16px;
+  background: var(--color-nav-bg);
+  color: var(--color-text-on-secondary);
 }
-.msgs__back,
-.msgs__new,
-.msgs__refresh {
+.msgs__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
-}
-.msgs__refresh {
-  font-size: 18px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-on-secondary);
   &:disabled {
     opacity: 0.6;
+  }
+}
+.msgs__spin {
+  animation: msgs-giro 0.9s linear infinite;
+}
+@keyframes msgs-giro {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .msgs__spin {
+    animation: none;
   }
 }
 .msgs__title {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: var(--fs-title);
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.msgs__menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+.msgs__menu {
+  position: absolute;
+  right: 8px;
+  top: calc(100% - 6px);
+  z-index: 41;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-pop);
+  button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    font-weight: var(--fw-medium);
+    &:active {
+      background: var(--color-brand-soft);
+    }
+  }
+}
+
+// Buscador redondo + chips de filtro.
+.msgs__filtros {
+  flex: 0 0 auto;
+  padding: 10px 16px 6px;
+  background: var(--color-surface);
+}
+.msgs__buscar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--main-ultra-light);
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font: inherit;
+    font-size: var(--fs-body);
+    color: var(--color-text-primary);
+  }
+}
+.msgs__chips-f {
+  display: flex;
+  gap: 8px;
+  padding: 10px 0 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.msgs__chip-f {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-base);
+  font-weight: var(--fw-semibold);
+  transition: background-color var(--motion-fast) var(--ease-out);
+  &--on {
+    background: var(--color-primary-bg);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+  }
 }
 
 .msgs__nueva {
@@ -105,70 +203,127 @@
   margin-top: 12px;
 }
 
+.msgs__lista {
+  padding-bottom: 96px; // aire para el botón flotante
+}
 .msgs__row {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   width: 100%;
-  padding: 14px 4px;
+  min-height: 72px;
+  padding: 0 16px;
   text-align: left;
-  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  &:active {
+    background: var(--color-bg);
+  }
+}
+.msgs__row--agente {
+  background: var(--color-brand-soft);
 }
 .msgs__avatar {
   flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  background: var(--Hub, #ffb300);
-  color: #121212;
+  background: var(--color-secondary);
+  color: var(--color-text-on-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 800;
-  text-transform: uppercase;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-md);
+  @include m.avatar-tonos;
+}
+.msgs__avatar--agente {
+  background: var(--color-secondary);
+  color: var(--color-primary);
 }
 .msgs__row-main {
   flex: 1;
   min-width: 0;
+  min-height: 72px;
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 3px;
+  border-bottom: 1px solid var(--color-border);
 }
-.msgs__row-top {
+.msgs__row-top,
+.msgs__row-bottom {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-width: 0; // AL14
 }
 .msgs__row-name {
-  font-weight: 800;
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
   color: var(--color-text-primary);
   min-width: 0;
-  overflow-wrap: anywhere; // AL14
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .msgs__row-time {
   flex: 0 0 auto;
-  font-size: 12px;
+  font-size: var(--fs-xs);
   color: var(--color-text-secondary);
+  &--nuevo {
+    color: var(--color-primary-dark);
+    font-weight: var(--fw-semibold);
+  }
 }
 .msgs__row-prev {
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-base);
   color: var(--color-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.msgs__check {
+  flex: 0 0 auto;
+  color: var(--color-info);
+}
 .msgs__badge {
   flex: 0 0 auto;
-  min-width: 20px;
-  height: 20px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 6px;
-  border-radius: 10px;
-  background: var(--primary, #ff5f00);
-  color: var(--text-on-accent);
-  font-size: 12px;
-  font-weight: 800;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+// Botón flotante «Nuevo chat».
+.msgs__fab {
+  position: absolute;
+  right: 16px;
+  bottom: calc(16px + var(--safe-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--shadow-lg);
+  transition: transform var(--motion-fast) var(--ease-out);
+  &:active {
+    transform: scale(0.96);
+  }
 }

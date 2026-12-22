@@ -9,6 +9,7 @@ import { CameraService } from '../../../core/services/camera.service';
 import { NetworkService } from '../../../core/services/network.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AvatarEditor } from '../../../shared/ui/avatar-editor/avatar-editor';
+import { Icon } from '../../../shared/ui/icon/icon';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -26,7 +27,7 @@ import { PhotoViewerService } from '../../../shared/ui/photo-viewer/photo-viewer
   selector: 'app-grupo-info',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, AvatarEditor, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [Icon, FormsModule, Skeleton, AvatarEditor, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './grupo-info.html',
   styleUrl: './grupo-info.scss',
 })

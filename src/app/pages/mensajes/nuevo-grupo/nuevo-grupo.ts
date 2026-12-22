@@ -7,6 +7,7 @@ import { InventarioService, UsuarioBusqueda } from '../../../core/services/inven
 import { CameraService } from '../../../core/services/camera.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { AvatarEditor } from '../../../shared/ui/avatar-editor/avatar-editor';
+import { Icon } from '../../../shared/ui/icon/icon';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -22,7 +23,7 @@ import { PhotoViewerService } from '../../../shared/ui/photo-viewer/photo-viewer
   selector: 'app-nuevo-grupo',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, AvatarEditor, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [Icon, FormsModule, AvatarEditor, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './nuevo-grupo.html',
   styleUrl: './nuevo-grupo.scss',
 })

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { esChat } from '../../../core/producto';
 import { ToastService } from '../../../core/services/toast.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -60,7 +61,7 @@ export class SetPasswordPage {
         // CC3 — sesión ya viva: limpiar la marca y seguir al PIN sin re-login.
         await this.auth.limpiarDebeCambiarPassword();
         this.toast.success(this.i18n.t('Contraseña actualizada.'));
-        await this.router.navigate(['/auth/pin-setup']);
+        await this.router.navigate([esChat() ? '/chats' : '/auth/pin-setup']);
         return;
       }
       this.toast.success(this.i18n.t('Contraseña actualizada. Entra de nuevo.'));

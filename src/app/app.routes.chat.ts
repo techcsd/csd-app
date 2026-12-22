@@ -1,12 +1,14 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { pinGuard } from './core/guards/pin.guard';
+import { pinOpcionalGuard } from './core/guards/pin-opcional.guard';
 import { routes } from './app.routes';
 
 /**
  * EK3 — rutas de CSD Chat (PWA aparte y APK `com.constructorasd.csdchat`): SOLO mensajería.
  * Reusa las pantallas de `pages/mensajes` y las de auth. Las URLs `/mensajes/:id` se conservan
  * (el hilo y los avisos push navegan a ellas); cualquier otra ruta de CSD App cae a Chats.
+ * EM7 — el PIN es OPCIONAL en CSD Chat (`pinOpcionalGuard`): apagado por defecto; CSD App sigue con `pinGuard`.
  */
 export const routesChat: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'chats' },
@@ -20,7 +22,7 @@ export const routesChat: Routes = [
   {
     // Shell con barra de pestañas: Chats · Grupos · Personas · Ajustes.
     path: '',
-    canActivate: [authGuard, pinGuard],
+    canActivate: [authGuard, pinOpcionalGuard],
     loadComponent: () => import('./pages/chat/chat-shell/chat-shell').then((m) => m.ChatShell),
     children: [
       { path: 'chats', loadComponent: () => import('./pages/mensajes/mensajes').then((m) => m.MensajesPage) },
@@ -30,12 +32,12 @@ export const routesChat: Routes = [
     ],
   },
   // Pantallas completas (fuera de la barra de pestañas).
-  { path: 'mensajes/nuevo-grupo', canActivate: [authGuard, pinGuard], loadComponent: () => import('./pages/mensajes/nuevo-grupo/nuevo-grupo').then((m) => m.NuevoGrupoPage) },
-  { path: 'mensajes/:id/info', canActivate: [authGuard, pinGuard], loadComponent: () => import('./pages/mensajes/grupo-info/grupo-info').then((m) => m.GrupoInfoPage) },
-  { path: 'mensajes/:id', canActivate: [authGuard, pinGuard], loadComponent: () => import('./pages/mensajes/thread/thread').then((m) => m.MensajesThreadPage) },
+  { path: 'mensajes/nuevo-grupo', canActivate: [authGuard, pinOpcionalGuard], loadComponent: () => import('./pages/mensajes/nuevo-grupo/nuevo-grupo').then((m) => m.NuevoGrupoPage) },
+  { path: 'mensajes/:id/info', canActivate: [authGuard, pinOpcionalGuard], loadComponent: () => import('./pages/mensajes/grupo-info/grupo-info').then((m) => m.GrupoInfoPage) },
+  { path: 'mensajes/:id', canActivate: [authGuard, pinOpcionalGuard], loadComponent: () => import('./pages/mensajes/thread/thread').then((m) => m.MensajesThreadPage) },
   { path: 'mensajes', redirectTo: 'chats', pathMatch: 'full' },
   // Mi agente también vive en CSD Chat (conversación fija + pantalla completa).
-  { path: 'mi-agente', canActivate: [authGuard, pinGuard], loadComponent: () => import('./pages/mi-agente/mi-agente').then((m) => m.MiAgentePage) },
+  { path: 'mi-agente', canActivate: [authGuard, pinOpcionalGuard], loadComponent: () => import('./pages/mi-agente/mi-agente').then((m) => m.MiAgentePage) },
   { path: 'home', redirectTo: 'chats', pathMatch: 'full' },
   { path: '**', redirectTo: 'chats' },
 ];
