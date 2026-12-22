@@ -6706,5 +6706,8 @@
   "Se darán por recibidos completos. Si alguno ya no está pendiente, no se cierra ninguno.": "They'll be marked as fully received. If any is no longer pending, none is closed.",
   "Sí, cerrarlos": "Yes, close them",
   "Por cerrar": "To close",
-  "El motivo es obligatorio (mínimo 5 caracteres).": "The reason is required (at least 5 characters)."
+  "El motivo es obligatorio (mínimo 5 caracteres).": "The reason is required (at least 5 characters).",
+  "Recuperamos una salida que dejaste sin enviar. Revísala antes de continuar.": "We recovered an issue you left unsent. Check it before continuing.",
+  "Empezar de nuevo": "Start over",
+  "Seguir con esta": "Keep this one"
 }
