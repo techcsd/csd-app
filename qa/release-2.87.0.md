@@ -1,6 +1,7 @@
 # Release 2.87.0 — Ronda EM (21-dic): Alquiler, CSD Chat renovado, Mi agente, tickets
 - Equipo/dispositivo: ninguno (cable USB roto). **Nada de esta ronda se probó en teléfono**; todo lo de abajo lo prueba Xaviel.
 - Versión de origen: **2.86.2** → **2.87.0** por la ruta in-app: NO probada por Claude.
+OK: 2026-12-22 publicación a prod autorizada por Xaviel ("i need this change on the prod now"), asumiendo él mismo la prueba en teléfono después.
 - Qué se probó: `ng test` (409), `npm run build` con todos los guardianes (tokens, tropos, i18n, bundle inicial 1,46 MB < 1,5 MB). Layout del hotfix del chat reproducido en Edge headless.
 - Resultado: sin prueba en teléfono.
 
