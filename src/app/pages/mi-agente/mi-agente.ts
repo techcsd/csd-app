@@ -17,7 +17,9 @@ import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
 import { formatFechaHumana } from '../../core/util/fecha';
 import { esChat } from '../../core/producto';
-import { AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo } from '../../core/models/mi-agente.model';
+import { OficinaAgente, BurbujaOficina } from './oficina/oficina-agente';
+import { BottomSheet } from '../../shared/ui/bottom-sheet/bottom-sheet';
+import { agruparEntregas, AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo } from '../../core/models/mi-agente.model';
 
 type Pestana = 'agente' | 'equipo';
 
@@ -31,7 +33,7 @@ type Pestana = 'agente' | 'equipo';
   selector: 'app-mi-agente',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icon, Skeleton, EmptyState, ToggleSwitch, VoiceRecorder, MarkdownView, TranslatePipe],
+  imports: [FormsModule, Icon, Skeleton, EmptyState, ToggleSwitch, VoiceRecorder, MarkdownView, TranslatePipe, BottomSheet, OficinaAgente],
   templateUrl: './mi-agente.html',
   styleUrl: './mi-agente.scss',
 })
@@ -70,6 +72,30 @@ export class MiAgentePage implements OnInit {
   respondiendo = signal<string | null>(null);
   textoRespuesta = signal('');
   ajustesAbiertos = signal(false);
+  /** EM2 — «Lista · Oficina» (la oficina es una ilustración SVG cargada bajo demanda). */
+  vista = signal<'lista' | 'oficina'>('lista');
+  burbujaAbierta = signal<string | null>(null);
+  grupos = computed(() => agruparEntregas(this.panel()?.entregables ?? []));
+  burbujas = computed<BurbujaOficina[]>(() => {
+    const p = this.panel();
+    if (!p) return [];
+    return [
+      { clave: 'atrasadas', titulo: 'Atrasadas', cuantos: this.atrasadas(), urgente: true },
+      { clave: 'entregas', titulo: 'Por entregar', cuantos: this.porEntregar().length - this.atrasadas(), urgente: false },
+      { clave: 'recordatorios', titulo: 'Recordatorios', cuantos: this.recordatoriosActivos().length, urgente: false },
+      { clave: 'preguntas', titulo: 'Preguntas', cuantos: p.solicitudes.filter((s) => s.estado === 'abierta' && s.direccion === 'entrante').length, urgente: true },
+    ];
+  });
+  /** Contenido de la hoja de la burbuja elegida. */
+  detalleBurbuja = computed<{ texto: string; ruta: string | null }[]>(() => {
+    const p = this.panel();
+    const k = this.burbujaAbierta();
+    if (!p || !k) return [];
+    if (k === 'atrasadas') return this.grupos().filter((g) => g.atrasadas > 0).map((g) => ({ texto: g.nombre, ruta: g.ruta }));
+    if (k === 'entregas') return this.grupos().filter((g) => g.pendientes > g.atrasadas).map((g) => ({ texto: g.nombre, ruta: g.ruta }));
+    if (k === 'recordatorios') return this.recordatoriosActivos().map((r) => ({ texto: r.texto, ruta: null }));
+    return p.solicitudes.filter((s) => s.estado === 'abierta' && s.direccion === 'entrante').map((s) => ({ texto: `${s.de_nombre ?? ''}: ${s.pregunta}`, ruta: null }));
+  });
 
   online = this.red.online;
 

@@ -69,6 +69,18 @@
           <p class="agt__aviso">{{ 'Sin conexión: te muestro lo último que guardé.' | t }}</p>
         }
 
+        <div class="agt__vista" role="tablist">
+          <button type="button" role="tab" [class.agt__tab--on]="vista() === 'lista'" (click)="vista.set('lista')">{{ 'Lista' | t }}</button>
+          <button type="button" role="tab" [class.agt__tab--on]="vista() === 'oficina'" (click)="vista.set('oficina')">{{ 'Oficina' | t }}</button>
+        </div>
+        @if (vista() === 'oficina') {
+          @defer {
+            <app-oficina-agente [burbujas]="burbujas()" [nombre]="'Tú' | t" (elegida)="burbujaAbierta.set($event)" />
+          } @placeholder {
+            <app-skeleton [rows]="3" />
+          }
+        }
+
         <!-- Ahora -->
         @if (p.ahora; as a) {
           <section class="agt__ahora">
@@ -143,24 +155,29 @@
         <!-- Lo que te toca entregar -->
         <section class="agt__card">
           <h2 class="agt__h">{{ 'Lo que te toca entregar' | t }}</h2>
-          @for (e of p.entregables; track e.id) {
+          @for (g of grupos(); track g.nombre) {
             <div class="agt__row agt__row--col">
               <div class="agt__row-top">
-                <span class="agt__row-main">{{ e.nombre }}</span>
-                <span class="agt__chip" [class.agt__chip--ok]="e.estado === 'entregado'" [class.agt__chip--mal]="e.estado === 'atrasado'">
-                  {{ (e.estado === 'entregado' ? 'Entregado' : e.estado === 'atrasado' ? 'Atrasado' : e.estado === 'exento' ? 'Exento' : 'Pendiente') | t }}
+                <span class="agt__row-main">{{ g.nombre }}</span>
+                <span class="agt__chip" [class.agt__chip--ok]="g.estado === 'entregado'" [class.agt__chip--mal]="g.estado === 'atrasado'">
+                  {{ (g.estado === 'entregado' ? 'Entregado' : g.estado === 'atrasado' ? 'Atrasado' : g.estado === 'exento' ? 'Exento' : 'Pendiente') | t }}
                 </span>
               </div>
-              @if (e.limite && e.estado !== 'entregado') {
-                <span class="agt__row-meta">{{ 'Límite' | t }}: {{ fmt(e.limite) }}</span>
-              }
-              @if (e.manual && (e.estado === 'pendiente' || e.estado === 'atrasado')) {
+              <span class="agt__row-meta">
+                @if (g.frecuencia) { {{ g.frecuencia }} · }
+                @if (g.proxima) { {{ 'próxima' | t }}: {{ fmt(g.proxima) }} }
+                @if (g.atrasadas > 1) { · {{ g.atrasadas }} {{ 'atrasadas' | t }} }
+              </span>
+              @if (g.pendientes > 0) {
                 <div class="agt__acciones">
-                  <button type="button" class="btn-cta" (click)="entregueSinArchivo(e.id)">{{ 'Ya lo entregué' | t }}</button>
-                  <label class="btn-ghost agt__file">
-                    <app-icon name="clip" [size]="16" /> {{ 'Con foto o archivo' | t }}
-                    <input type="file" accept="image/*,application/pdf" (change)="entregue(e.id, $event)" hidden />
-                  </label>
+                  @if (g.ruta) { <button type="button" class="btn-cta" (click)="irRuta(g.ruta)">{{ 'Ir al pendiente' | t }}</button> }
+                  @if (g.manualId) { <button type="button" class="btn-ghost" (click)="entregueSinArchivo(g.manualId)">{{ 'Ya lo entregué' | t }}</button> }
+                  @if (g.manualId) {
+                    <label class="btn-ghost agt__file">
+                      <app-icon name="clip" [size]="16" /> {{ 'Con foto o archivo' | t }}
+                      <input type="file" accept="image/*,application/pdf" (change)="entregue(g.manualId, $event)" hidden />
+                    </label>
+                  }
                 </div>
               }
             </div>
@@ -259,6 +276,18 @@
       }
     }
   </div>
+
+  <!-- EM2: lo pendiente de la burbuja elegida -->
+  <app-bottom-sheet [open]="!!burbujaAbierta()" [titulo]="'Pendiente' | t" (closed)="burbujaAbierta.set(null)">
+    @for (d of detalleBurbuja(); track $index) {
+      <div class="agt__row agt__row--col">
+        <span class="agt__row-main">{{ d.texto }}</span>
+        @if (d.ruta) { <button type="button" class="btn-cta" (click)="burbujaAbierta.set(null); irRuta(d.ruta)">{{ 'Ir al pendiente' | t }}</button> }
+      </div>
+    } @empty {
+      <p class="agt__hint">{{ 'Nada pendiente aquí.' | t }}</p>
+    }
+  </app-bottom-sheet>
 
   @if (informeAbierto(); as i) {
     <!-- Vista de lectura del reporte -->

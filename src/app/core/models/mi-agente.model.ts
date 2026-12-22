@@ -35,6 +35,22 @@ export interface AgenteEntrega {
   /** «Ya lo entregué» está permitido (detector `manual`). */
   manual: boolean;
   frecuencia: string | null;
+  /** EM11.6 — ruta web del pendiente («Ir al pendiente»); se traduce a ruta de la app al abrir. */
+  ruta: string | null;
+}
+
+/** EM-H2 — una fila por plantilla (antes: la misma entrega diaria repetida 10 veces). */
+export interface AgenteEntregaGrupo {
+  nombre: string;
+  frecuencia: string | null;
+  ruta: string | null;
+  atrasadas: number;
+  pendientes: number;
+  /** Límite más cercano entre las no entregadas. */
+  proxima: string | null;
+  /** Primera entrega que se puede marcar a mano (para «Ya lo entregué»). */
+  manualId: string | null;
+  estado: EntregaEstado;
 }
 
 export interface AgenteSolicitud {
@@ -158,7 +174,31 @@ export function normalizarEntrega(o: Obj): AgenteEntrega {
     entregado_at: strN(o['entregado_at']),
     manual: o['manual'] === true || o['detector'] === 'manual' || o['estado'] === 'pendiente' || o['estado'] === 'atrasado',
     frecuencia: strN(o['frecuencia']),
+    ruta: strN(o['ruta']),
   };
+}
+
+/** Agrupa por nombre de plantilla. */
+export function agruparEntregas(es: AgenteEntrega[]): AgenteEntregaGrupo[] {
+  const m = new Map<string, AgenteEntrega[]>();
+  for (const e of es) m.set(e.nombre, [...(m.get(e.nombre) ?? []), e]);
+  return [...m.entries()]
+    .map(([nombre, l]): AgenteEntregaGrupo => {
+      const abiertas = l.filter((e) => e.estado === 'pendiente' || e.estado === 'atrasado');
+      const atrasadas = abiertas.filter((e) => e.estado === 'atrasado').length;
+      const limites = abiertas.map((e) => e.limite).filter((x): x is string => !!x).sort();
+      return {
+        nombre,
+        frecuencia: l[0].frecuencia,
+        ruta: l.find((e) => e.ruta)?.ruta ?? null,
+        atrasadas,
+        pendientes: abiertas.length,
+        proxima: limites[0] ?? null,
+        manualId: abiertas.find((e) => e.manual)?.id ?? null,
+        estado: atrasadas ? 'atrasado' : abiertas.length ? 'pendiente' : l.every((e) => e.estado === 'exento') ? 'exento' : 'entregado',
+      };
+    })
+    .sort((a, b) => b.atrasadas - a.atrasadas || (a.proxima ?? 'z').localeCompare(b.proxima ?? 'z'));
 }
 
 export function normalizarSolicitud(o: Obj, miId: string | null = null): AgenteSolicitud {

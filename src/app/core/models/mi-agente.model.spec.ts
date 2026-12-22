@@ -90,3 +90,19 @@ describe('calendario_mis_eventos (columnas reales)', () => {
     expect(e.ruta).toBe('/reuniones/abc');
   });
 });
+
+import { agruparEntregas as agruparEM, normalizarEntrega as normEM } from './mi-agente.model';
+describe('agruparEntregas (EM-H2)', () => {
+  it('10 entregas de la misma plantilla = una fila con contador de atrasadas y ruta', () => {
+    const es = Array.from({ length: 10 }, (_, i) =>
+      normEM({ id: `e${i}`, nombre: 'Reportes de soporte sin responder (más de 48 h)', estado: i < 3 ? 'atrasado' : 'pendiente', vence_at: `2026-12-${10 + i}T20:00:00Z`, ruta: '/admin/reportes', detector: 'manual' }),
+    );
+    const g = agruparEM(es);
+    expect(g).toHaveLength(1);
+    expect(g[0].atrasadas).toBe(3);
+    expect(g[0].pendientes).toBe(10);
+    expect(g[0].ruta).toBe('/admin/reportes');
+    expect(g[0].proxima).toBe('2026-12-10T20:00:00Z');
+    expect(g[0].estado).toBe('atrasado');
+  });
+});
