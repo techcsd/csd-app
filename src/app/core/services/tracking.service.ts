@@ -15,6 +15,7 @@ import { ToastService } from './toast.service';
 import { ErrorReportService } from './error-report.service';
 import { ChoferEstadoService, estadoMeta } from './chofer-estado.service';
 import { ConsentService } from './consent.service';
+import { UserContextService } from './user-context.service';
 import { db, PosicionBuffer } from '../db/app-db';
 import { throwSyncError, PermanentSyncError, SyncService } from '../sync/sync.service';
 
@@ -66,6 +67,7 @@ export class TrackingService {
   private sync = inject(SyncService);
   private choferEstado = inject(ChoferEstadoService);
   private consent = inject(ConsentService);
+  private ctx = inject(UserContextService);
 
   /** true = GPS apagado o permiso revocado → funciones de transporte bloqueadas. */
   gpsBloqueado = signal(false);
@@ -286,6 +288,8 @@ export class TrackingService {
    * Idempotente: si ya está rastreando, solo refresca la config.
    */
   async evaluarModoContinuo(): Promise<void> {
+    // EM10 — la persona externa de alquiler nunca se rastrea (ni se le pide ubicación ni corre el servicio en segundo plano).
+    if (this.ctx.esAlquilerExterno()) return;
     if (this.evaluando) return;
     this.evaluando = true;
     try {

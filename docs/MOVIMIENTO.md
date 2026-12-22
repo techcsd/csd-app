@@ -37,6 +37,7 @@
 | "Todo enviado" al vaciar la cola offline | sync badge / al drenar el outbox | mediano | check |
 | Echada aprobada/rechazada | `pages/transporte/por-aprobar/por-aprobar.ts:145,181,211` | simple | toast con check |
 | Uso de vehículo tomado/soltado/recibido | `pages/transporte/uso-vehiculo/uso-vehiculo.ts:215,237` | simple | toast con check |
+| Alquiler: supervisor del cliente confirma lo reportado / combustible de alquiler guardado | `pages/alquiler/alquiler-contrato/alquiler-contrato.ts` (`confirmar`); `pages/alquiler/alquiler-combustible/alquiler-combustible.ts` (`enviar`) | simple | toast con check (EM10) |
 | Conduce firmado / parada entregada | `pages/transporte/conduce-detalle/conduce-detalle.ts:179`; `conduces/conduces.ts:356` | simple | toast con check |
 | Solicitud de compra / movimiento enviada | `pages/compras/solicitud-compra/solicitud-compra.ts:155`; `transporte/solicitud-movimiento/crear-solicitud-movimiento.ts:183` | simple | toast con check |
 | Documento en cola, PDF guardado, transferencia ofrecida, etc. | varios `toast.success` | simple | toast con check |

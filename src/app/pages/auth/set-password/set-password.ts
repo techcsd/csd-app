@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
 import { esChat } from '../../../core/producto';
 import { ToastService } from '../../../core/services/toast.service';
+import { UserContextService } from '../../../core/services/user-context.service';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 
@@ -29,6 +30,7 @@ export class SetPasswordPage {
   private route = inject(ActivatedRoute);
   private toast = inject(ToastService);
   private i18n = inject(I18nService);
+  private ctx = inject(UserContextService);
 
   password = signal('');
   confirm = signal('');
@@ -61,7 +63,8 @@ export class SetPasswordPage {
         // CC3 — sesión ya viva: limpiar la marca y seguir al PIN sin re-login.
         await this.auth.limpiarDebeCambiarPassword();
         this.toast.success(this.i18n.t('Contraseña actualizada.'));
-        await this.router.navigate([esChat() ? '/chats' : '/auth/pin-setup']);
+        // EM10 — la persona externa de alquiler no usa PIN local; EM7 — CSD Chat tampoco lo obliga.
+        await this.router.navigate([this.ctx.esAlquilerExterno() ? '/alquiler' : esChat() ? '/chats' : '/auth/pin-setup']);
         return;
       }
       this.toast.success(this.i18n.t('Contraseña actualizada. Entra de nuevo.'));

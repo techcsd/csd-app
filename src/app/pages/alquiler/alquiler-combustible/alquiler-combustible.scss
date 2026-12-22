@@ -1,0 +1,80 @@
+// EM10 — combustible de la máquina alquilada.
+.alqf {
+  background: var(--color-bg);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: var(--color-secondary);
+    color: var(--color-text-on-secondary);
+  }
+  &__back {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--glass-bg);
+    color: var(--color-text-on-secondary);
+    font-size: 22px;
+    font-weight: 700;
+  }
+  &__title {
+    margin: 0;
+    font-size: var(--fs-title);
+    font-weight: 800;
+  }
+  &__maquina {
+    margin: 0 0 14px;
+    color: var(--color-text-secondary);
+  }
+  &__sec {
+    margin-bottom: 16px;
+  }
+  &__error {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-error);
+  }
+  &__opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  &__opt {
+    min-height: 56px;
+    border-radius: var(--radius);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-primary);
+    font-size: var(--fs-option);
+    font-weight: 700;
+
+    &--on {
+      border-color: var(--color-primary);
+      background: var(--color-brand-soft);
+    }
+  }
+  &__nav {
+    padding: 16px;
+    padding-bottom: calc(16px + var(--safe-bottom));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  &__done {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 24px;
+  }
+  &__done-title {
+    margin: 0;
+    font-size: var(--fs-xl);
+    font-weight: 800;
+  }
+  &__done-msg {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+}

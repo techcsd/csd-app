@@ -64,6 +64,18 @@
     "pages/agentes/resumen-dia": {
       "enforce": false
     },
+    "pages/alquiler": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-combustible": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-contrato": {
+      "enforce": true
+    },
+    "pages/alquiler/alquiler-reporte": {
+      "enforce": true
+    },
     "pages/auth/login": {
       "enforce": true
     },
