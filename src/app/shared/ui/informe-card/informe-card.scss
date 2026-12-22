@@ -1,0 +1,107 @@
+// EM13 — tarjeta del informe del agente (solo tokens v2)
+.inf {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(280px, 100%);
+  color: var(--text);
+}
+.inf__titulo {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.inf__intro {
+  margin: var(--space-1) 0 0;
+}
+.inf__cifras {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: var(--space-2);
+}
+.inf__cifra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.inf__valor {
+  font-size: 1.8rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.inf__etiqueta {
+  font-size: 0.8rem;
+  opacity: 0.8;
+}
+.inf__sec {
+  margin: var(--space-1) 0 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+.inf__atencion {
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-color: var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.inf__atencion-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.inf__atencion-t {
+  font-weight: 700;
+}
+.inf__ir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--text-on-accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.inf__lista {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-4);
+}
+.inf__p {
+  margin: var(--space-2) 0 0;
+}
+.inf__detalle-btn {
+  align-self: flex-start;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.inf__tabla {
+  overflow-x: auto;
+
+  table {
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  th,
+  td {
+    padding: var(--space-1) var(--space-2);
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+}

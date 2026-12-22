@@ -66,12 +66,23 @@
         <!-- DX7 — QR del conduce: quien lo recibe lo escanea con «Escanear» y va directo a recibirlo -->
         <app-doc-qr tipo="conduce" [id]="d.id" />
 
+        <!-- EM15 — transferencias abiertas -->
+        @if (transf().ofrecidaA; as a) {
+          <p class="cdet__transf" role="status">{{ 'Transferencia ofrecida a {nombre}: esperando que acepte.' | t: { nombre: a } }}</p>
+        }
+        @if (transf().recibidaId) {
+          <div class="cdet__transf cdet__transf--recibida" role="status">
+            <span>{{ 'Te ofrecieron este conduce.' | t }}</span>
+            <button type="button" class="btn-cta" (click)="irAAceptar()">{{ 'Aceptar…' | t }}</button>
+          </div>
+        }
+
         <!-- Info -->
         <div class="doc__grid">
           <div class="doc__kv"><span class="doc__k">{{ 'Almacén de origen' | t }}</span><span class="doc__v">{{ d.bodega || '—' }}</span></div>
           <div class="doc__kv"><span class="doc__k">{{ 'Destino' | t }}</span><span class="doc__v">{{ destino() }}</span></div>
           @if (d.motivo) { <div class="doc__kv"><span class="doc__k">{{ 'Motivo' | t }}</span><span class="doc__v">{{ motivoLabel() }}</span></div> }
-          <div class="doc__kv"><span class="doc__k">{{ 'Transporta' | t }}</span><span class="doc__v">{{ d.conductor || '—' }}</span></div>
+          <div class="doc__kv"><span class="doc__k">{{ 'Transporta' | t }}</span><span class="doc__v">{{ transporta() }}@if (transf().aceptadaLocal) { <small> · {{ 'Aceptada; se está enviando' | t }}</small> }</span></div>
           <div class="doc__kv"><span class="doc__k">{{ 'Entregado por' | t }}</span><span class="doc__v">{{ entregadoPor() }}</span></div>
           <div class="doc__kv"><span class="doc__k">{{ 'Recibido por' | t }}</span><span class="doc__v">{{ d.recibido_por_nombre || '—' }}</span></div>
         </div>

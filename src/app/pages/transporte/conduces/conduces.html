@@ -242,7 +242,9 @@
            partir de un conduce. Mantiene su propio empty state (abajo). -->
       @if (conduces().length) {
         <h2 class="conduces__section">{{ 'Conduces por entregar' | t }}</h2>
-        @for (c of conduces(); track c.id) {
+        <!-- EM11.3 — Filtrar por estado -->
+        <app-filtro-estado pantalla="conduces" [opciones]="opcionesEstado()" [(seleccion)]="estadosSel" />
+        @for (c of conducesVisibles(); track c.id) {
           <div class="conduce-card">
             <div class="conduce-card__head">
               <span class="conduce-card__destino">📍 {{ c.destino ?? ('Destino' | t) }}</span>

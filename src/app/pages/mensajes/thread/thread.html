@@ -130,7 +130,10 @@
                 }
               </div>
             }
-            @if (m.contenido) {
+            @if (m.contenido && esInforme(m.contenido)) {
+              <!-- EM13 — informe del agente (markdown) como tarjeta; los viejos con ## y tablas también se convierten -->
+              <app-informe-card [texto]="m.contenido" />
+            } @else if (m.contenido) {
               <!-- AX3 — texto con links http/https clickeables (linkify seguro) -->
               <span class="thread__burbuja">
                 @if (partes(m.contenido); as p) {

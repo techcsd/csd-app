@@ -103,3 +103,18 @@
 .mis-reportes__nuevo {
   margin-top: var(--space-2);
 }
+
+// EM3 — código del ticket (RP-00064) con copiar
+.mis-reportes__codigo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}

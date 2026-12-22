@@ -15,6 +15,9 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { esUuid } from '../../../core/util/validar';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
+import { FiltroEstado } from '../../../shared/ui/filtro-estado/filtro-estado';
+import { filtrarPorEstado, opcionesDeEstados } from '../../../core/util/filtro-estado.util';
+import { traducir } from '../../../core/util/dominio-labels';
 import { FechaPipe } from '../../../core/i18n/fecha.pipe';
 
 type RolFiltro = '' | 'emisor' | 'chofer' | 'receptor';
@@ -39,7 +42,7 @@ const FASE_TINT: Record<string, string> = {
   selector: 'app-conduces-historial',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, FechaPipe, DecimalPipe, Skeleton, EmptyState, SyncBar, CollapsibleSelect, LiveRefreshDirective, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, FechaPipe, DecimalPipe, Skeleton, EmptyState, SyncBar, CollapsibleSelect, LiveRefreshDirective, FiltroEstado, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './conduces-historial.html',
   styleUrl: './conduces-historial.scss',
 })
@@ -67,7 +70,8 @@ export class ConducesHistorialPage {
   // Filtros
   desde = signal<string>('');
   hasta = signal<string>('');
-  faseFiltro = signal<string>('');
+  /** EM11.3 — estados elegidos con «Filtrar por estado» (vacío = todos; se recuerda por pantalla). */
+  fasesSel = signal<string[]>([]);
   // AP4 — obra (origen/destino distinguibles), mi rol y buscador.
   obras = signal<{ id: string; label: string }[]>([]);
   obraOrigen = signal<string>('');
@@ -77,6 +81,7 @@ export class ConducesHistorialPage {
   filtrosAbiertos = signal(false);
 
   readonly fases = Object.keys(FASE_LABEL);
+  opcionesFase = computed(() => opcionesDeEstados(this.todos(), (c) => c.fase, (v) => this.faseLabel(v)));
 
   /** Opciones para los selectores de obra (con "Todas" al inicio). */
   obraOpciones = computed(() => [{ id: '', label: this.i18n.t('Todas las obras') }, ...this.obras()]);
@@ -86,10 +91,8 @@ export class ConducesHistorialPage {
   );
 
   lista = computed(() => {
-    const f = this.faseFiltro();
     const q = this.query().toLowerCase().trim();
-    let out = this.todos();
-    if (f) out = out.filter((c) => c.fase === f);
+    let out = filtrarPorEstado(this.todos(), this.fasesSel(), (c) => c.fase);
     if (q) {
       out = out.filter(
         (c) =>

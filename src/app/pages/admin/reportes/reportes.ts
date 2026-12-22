@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { Location } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AdminService, Reporte, ReporteAdjunto } from '../../../core/services/admin.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -23,6 +24,7 @@ export class AdminReportesPage {
   private toast = inject(ToastService);
   private location = inject(Location);
   private i18n = inject(I18nService);
+  private route = inject(ActivatedRoute);
 
   reportes = signal<Reporte[]>([]);
   loading = signal(true);
@@ -47,11 +49,26 @@ export class AdminReportesPage {
     this.loading.set(true);
     try {
       this.reportes.set(await this.admin.getReportes());
+      this.abrirPedido();
     } catch (e) {
       this.toast.error(e instanceof Error ? e.message : this.i18n.t('Error al cargar.'));
     } finally {
       this.loading.set(false);
     }
+  }
+
+  /** EM17 — `?id=<uuid>` (o `?id=RP-00064`) abre ESE reporte; si ya no está, lo dice. */
+  private abrirPedido(): void {
+    const pedido = (this.route.snapshot.queryParamMap.get('id') ?? '').trim();
+    if (!pedido) return;
+    const solo = pedido.replace(/\D/g, '');
+    const r = this.reportes().find((x) => x.id === pedido || (!!x.codigo && /^rp-?\d+$/i.test(pedido) && x.codigo === 'RP-' + solo.padStart(5, '0')));
+    if (!r) {
+      this.toast.show(this.i18n.t('Ese elemento ya no está'), 'info');
+      return;
+    }
+    this.expandedId.set(r.id);
+    void this.cargarAdjuntos(r.id);
   }
 
   tipoLabel(t: string): string {

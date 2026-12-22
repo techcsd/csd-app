@@ -30,3 +30,17 @@ export function filaPorCerrar(r: Record<string, unknown>): {
     tiene_confirmaciones: r['tiene_confirmaciones'] === true,
   };
 }
+
+/** EM11.4 — «Cerrar como entregados en su momento» (`conduces_cerrar_en_su_momento`: admin o módulo inventario). */
+export const MIN_MOTIVO_MOMENTO = 10;
+export const MAX_CIERRE_MOMENTO = 100;
+
+/** El servidor exige motivo de ≥10 caracteres para el cierre «en su momento». */
+export function motivoMomentoValido(motivo: string | null | undefined): boolean {
+  return (motivo ?? '').trim().length >= MIN_MOTIVO_MOMENTO;
+}
+
+/** La fecha real de entrega: formato AAAA-MM-DD y no puede ser futura (`hoy` también en AAAA-MM-DD). */
+export function fechaMomentoValida(fecha: string | null | undefined, hoy: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(fecha ?? '') && (fecha as string) <= hoy;
+}

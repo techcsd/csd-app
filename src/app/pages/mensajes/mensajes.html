@@ -126,7 +126,7 @@
             <span class="msgs__row-bottom">
               <span class="msgs__row-prev">
                 @if (ultimoMio(c)) { <app-icon name="doble-check" [size]="16" class="msgs__check" /> }
-                {{ c.ultimo_mensaje || ('Sin mensajes' | t) }}
+                {{ previa(c.ultimo_mensaje) || ('Sin mensajes' | t) }}
               </span>
               @if (c.no_leidos > 0) {
                 <span class="msgs__badge">{{ c.no_leidos > 9 ? '9+' : c.no_leidos }}</span>

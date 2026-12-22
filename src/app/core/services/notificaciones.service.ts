@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { ArranqueService } from './arranque.service';
 import { Preferences } from '@capacitor/preferences';
 import { SupabaseService } from './supabase.service';
+import { rutaPendienteDeWeb } from '../util/ruta-pendiente.util';
 import { NotifSoundService } from './notif-sound.service';
 
 /**
@@ -485,6 +486,12 @@ export function notifAppRoute(n: {
       ? n.referencia_id
       : r.match(/[?&]echada=([0-9a-fA-F-]{36})/)?.[1] ?? null;
   if (echadaId) return `/transporte/echada/${echadaId}`;
+  // EM17 — rutas web de SGC con elemento exacto (reporte, conduce, pendientes de cierre): UN solo mapa en
+  // core/util/ruta-pendiente.util.ts (lo reutiliza «Ir al pendiente» de Mi agente).
+  if (r.startsWith('/admin/reportes') || r.startsWith('/soporte') || r.startsWith('/inventario/pendientes-cierre') || /^\/(inventario|flota)\/conduces?\//.test(r)) {
+    const p = rutaPendienteDeWeb(r);
+    if (p.ruta) return p.ruta;
+  }
   if (!r) return '/home';
   // CD3 — "Cerramos tu uso de <placa> porque quedó abierto más de 24 h": el cron
   // sgc-cerrar-usos-huerfanos avisa con ruta web '/flota/mi-vehiculo'. En la app

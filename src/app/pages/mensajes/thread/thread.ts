@@ -14,6 +14,8 @@ import { Icon } from '../../../shared/ui/icon/icon';
 import { iniciales, tonoAvatar } from '../../../shared/util/avatar';
 import { citaYResto, armarRespuesta, resumenMensaje } from './respuesta';
 import { VoiceRecorder } from '../../../shared/ui/voice-recorder/voice-recorder';
+import { InformeCard } from '../../../shared/ui/informe-card/informe-card';
+import { pareceMarkdown } from '../../../core/util/informe-md.util';
 import { VoicePlayer } from '../../../shared/ui/voice-player/voice-player';
 import { PdfViewer } from '../../../shared/ui/pdf-viewer/pdf-viewer';
 import { StickerEditor } from '../../../shared/ui/sticker-editor/sticker-editor';
@@ -39,7 +41,7 @@ interface Segmento {
   selector: 'app-mensajes-thread',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, NgTemplateOutlet, Icon, Skeleton, VoiceRecorder, VoicePlayer, PdfViewer, StickerEditor, TranslatePipe, ...MOTION_DIRECTIVES],
+  imports: [FormsModule, NgTemplateOutlet, Icon, Skeleton, VoiceRecorder, VoicePlayer, PdfViewer, StickerEditor, InformeCard, TranslatePipe, ...MOTION_DIRECTIVES],
   templateUrl: './thread.html',
   styleUrl: './thread.scss',
 })
@@ -414,6 +416,11 @@ export class MensajesThreadPage implements OnDestroy {
   // ── AX3 — links clickeables en los mensajes de texto ────────────────────────
   /** Parte el texto en tramos: texto plano + URLs http/https clickeables. Solo
    *  reconoce esquemas seguros (http/https) → no ejecuta ni abre nada raro. */
+  /** EM13 — ¿este mensaje es un informe del agente en markdown? (se pinta como tarjeta, nunca con los signos crudos del markdown). */
+  esInforme(texto: string | null): boolean {
+    return pareceMarkdown(texto);
+  }
+
   segmentos(texto: string | null): Segmento[] {
     if (!texto) return [];
     const re = /(https?:\/\/[^\s<>"']+)/gi;

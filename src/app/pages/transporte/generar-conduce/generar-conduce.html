@@ -119,7 +119,7 @@
             {{ esFerreteria() ? ('¿Qué compraste?' | t) : ('¿Qué material sacas?' | t) }}
             @if (esFerreteria()) { <span class="gconduce__opt">{{ '(opcional)' | t }}</span> }
           </label>
-          <app-articulo-picker [articulos]="articulos()" [categorias]="categorias()" [soloBuscador]="true" [exclude]="excludeIds()" [stock]="stockParaPicker()" [buscador]="buscarArticulosFuzzy" (picked)="agregar($event)" />
+          <app-articulo-picker [articulos]="articulos()" [categorias]="categorias()" [soloBuscador]="true" [exclude]="excludeIds()" [stock]="stockParaPicker()" [almacenNombre]="esFerreteria() ? '' : origenNombre()" [buscador]="buscarArticulosFuzzy" (picked)="agregar($event)" />
 
           @if (stockSinVerificar()) {
             <p class="gconduce__hint">ℹ️ {{ 'Sin conexión: mostrando existencias del último sync. Se verifican al enviar.' | t }}</p>

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, signal } from '@angular/core';
+import { resumenInforme } from '../../core/util/informe-md.util';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -58,6 +59,8 @@ export class MensajesPage implements OnDestroy {
     const yo = this.ctx.profile()?.id;
     return !!yo && c.ultimo_autor_id === yo;
   }
+  /** EM13 — vista previa de la fila: un informe del agente (markdown) se resume, nunca se ve con signos crudos. */
+  previa = (t: string | null | undefined): string => resumenInforme(t);
 
   loading = signal(true);
   refrescando = signal(false);

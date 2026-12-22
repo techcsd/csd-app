@@ -29,6 +29,7 @@ import { CompaFlotante } from './shared/components/compa-flotante/compa-flotante
 import { PoliticasService } from './core/services/politicas.service';
 import { TiendasService } from './core/services/tiendas.service';
 import { SyncService } from './core/sync/sync.service';
+import { ConducesService } from './core/services/conduces.service';
 import { almacenamientoRoto } from './core/db/app-db';
 import { NetworkService } from './core/services/network.service';
 import { CatalogService } from './core/sync/catalog.service';
@@ -76,6 +77,7 @@ export class App {
   // Injecting these boots the connectivity watcher + outbox drainer at startup.
   private theme = inject(ThemeService); // BE6 — aplica el tema y sincroniza con la web
   private sync = inject(SyncService);
+  private conducesSvc = inject(ConducesService);
   private network = inject(NetworkService);
   private catalog = inject(CatalogService);
   private updates = inject(UpdateService);
@@ -165,6 +167,9 @@ export class App {
     // padre ya arregló el CHECK). Gate por versión → corre solo una vez por versión.
     void this.sync.reintentarSistemaTrasActualizar(environment.version);
     if (!this.chat && !this.soloAlquiler()) {
+      // EM15 — las aceptaciones de transferencia atascadas se reintentan al abrir (el servidor ya acepta p_vehiculo_id);
+      // las que sigan pidiendo vehículo avisan desde el handler y quedan en Transferencias de conduce.
+      void this.conducesSvc.reintentarTransferenciasAtascadas();
       void this.checkAlarmaDominical(); // AK10 — alarma del reporte semanal (domingo)
       void this.syncAlarmaNativa(); // AL6 — arma/cancela la alarma AUTÓNOMA (app cerrada)
     }

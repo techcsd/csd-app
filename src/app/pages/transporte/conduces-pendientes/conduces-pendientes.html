@@ -28,7 +28,12 @@
         [message]="'Cuando emitas un conduce aparecerá aquí hasta que lo entregues al receptor.' | t"
       />
     } @else {
-      @for (c of pendientes(); track c.id) {
+      <!-- EM11.3 — Filtrar por estado -->
+      <app-filtro-estado pantalla="conduces-pendientes" [opciones]="opcionesEstado()" [(seleccion)]="estadosSel" />
+      @if (!visibles().length) {
+        <app-empty-state icon="" [title]="'Sin conduces con ese estado' | t" [message]="'Quita el filtro para ver todos.' | t" />
+      }
+      @for (c of visibles(); track c.id) {
         <div class="cpend__card">
           <!-- AL9 — el cuerpo abre el detalle del conduce -->
           <button type="button" class="cpend__info" appTapScale (click)="verDetalle(c.id)">

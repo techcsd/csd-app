@@ -5,6 +5,7 @@ import { ArticuloBusqueda, ArticuloCat, CategoriaInv } from '../../../core/model
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { otroConExistencia } from '../../../core/util/duplicados-existencia.util';
+import { articuloSeleccionable, SoloOdooService } from '../../../core/services/solo-odoo.service';
 
 const SIN_CATEGORIA = -1;
 
@@ -24,6 +25,8 @@ const SIN_CATEGORIA = -1;
 })
 export class ArticuloPicker {
   private i18n = inject(I18nService);
+  /** EM16 — con «solo artículos de Odoo» encendido (apagado por defecto) se ocultan los que no tienen producto de Odoo. */
+  private soloOdoo = inject(SoloOdooService);
   articulos = input<ArticuloCat[]>([]);
   categorias = input<CategoriaInv[]>([]);
   exclude = input<string[]>([]);
@@ -34,6 +37,8 @@ export class ArticuloPicker {
    *  (offline / origen sin stock, ej. ferretería) → no se marca ni bloquea nada. Con
    *  mapa presente, los artículos en 0 salen deshabilitados y se muestra el disponible. */
   stock = input<Record<string, number> | null>(null);
+  /** EM16 — nombre del almacén del que sale el stock («En Bodega Central: 4»). Sin nombre, el rótulo de antes («4 disp.»). */
+  almacenNombre = input<string>('');
   /** AW6 — buscador FUZZY server-side opcional (RPC buscar_articulos, pg_trgm): tolera
    *  typos/acentos y encuentra artículos que no están en la lista local cargada. Si no
    *  se pasa (o offline / <2 chars), el picker se comporta igual que antes (solo local). */
@@ -46,6 +51,7 @@ export class ArticuloPicker {
   private searchSeq = 0;
 
   constructor() {
+    void this.soloOdoo.asegurar();
     // AW6 — al teclear, dispara la búsqueda fuzzy del server con debounce (300ms).
     // Es aditivo: si no hay `buscador`, serverHits queda vacío y no cambia nada.
     effect(() => {
@@ -95,8 +101,18 @@ export class ArticuloPicker {
     const ex = new Set(this.exclude());
     // DT2a — los artículos en 0 NO se ocultan: se muestran deshabilitados ("Sin existencia aquí")
     // para que se vea que existen en el catálogo (AP3 los ocultaba y parecían no existir).
-    return this.articulos().filter((a) => !ex.has(a.id));
+    const solo = this.soloOdoo.activo();
+    return this.articulos().filter((a) => !ex.has(a.id) && articuloSeleccionable(a, solo));
   });
+
+  /** EM16 — un hit del buscador fuzzy: si no trae el vínculo a Odoo, se resuelve con el catálogo local. */
+  private seleccionableHit(a: ArticuloCat): boolean {
+    const solo = this.soloOdoo.activo();
+    if (!solo) return true;
+    if (a.odoo_product_id !== undefined) return articuloSeleccionable(a, solo);
+    const local = this.articulos().find((x) => x.id === a.id);
+    return local ? articuloSeleccionable(local, solo) : true;
+  }
 
   /** Categories to show as chips: destacadas first, then by orden. */
   categoriaChips = computed(() => {
@@ -167,7 +183,7 @@ export class ArticuloPicker {
       const ex = new Set(this.exclude());
       const yaEsta = new Set(locales.map((a) => a.id));
       const extra = this.serverHits().filter(
-        (a) => !yaEsta.has(a.id) && !ex.has(a.id) && !this.sinStock(a),
+        (a) => !yaEsta.has(a.id) && !ex.has(a.id) && !this.sinStock(a) && this.seleccionableHit(a),
       );
       return [...locales, ...extra];
     }

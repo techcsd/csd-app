@@ -8,6 +8,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { App as CapApp } from '@capacitor/app';
 import { SupabaseService } from './supabase.service';
 import { NotificacionesService, notifAppRoute } from './notificaciones.service';
+import { RutaPendienteService } from './ruta-pendiente.service';
 import { AVISOS_CHANNEL_ID } from '../constants/notif';
 import { NavGuardService } from './nav-guard.service';
 import { AlarmaService } from './alarma.service';
@@ -30,6 +31,7 @@ export class PushService {
   private router = inject(Router);
   private notifs = inject(NotificacionesService);
   private navGuard = inject(NavGuardService);
+  private rutaPendiente = inject(RutaPendienteService);
   private alarma = inject(AlarmaService);
   private errorReport = inject(ErrorReportService);
   private sync = inject(SyncService);
@@ -171,7 +173,8 @@ export class PushService {
       referencia_tipo: data['referencia_tipo'] ?? null,
     });
     if (dest && dest !== '/home') {
-      this.navGuard.requestNav(() => void this.router.navigateByUrl(dest).catch(() => {}));
+      // EM17 — verifica que el elemento exacto siga existiendo («Ese elemento ya no está») y navega por el gate.
+      void this.rutaPendiente.abrirApp(dest);
     }
   }
 

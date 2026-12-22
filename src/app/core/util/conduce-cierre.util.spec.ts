@@ -1,4 +1,4 @@
-import { filaPorCerrar, motivoCierreValido } from './conduce-cierre.util';
+import { fechaMomentoValida, filaPorCerrar, motivoCierreValido, motivoMomentoValido } from './conduce-cierre.util';
 
 describe('conduce-cierre.util (EL3.4)', () => {
   it('el motivo exige 5 caracteres sin contar los bordes', () => {
@@ -23,5 +23,19 @@ describe('conduce-cierre.util (EL3.4)', () => {
       despachante: 'Ana', destino_texto: 'Torre Alpha', tiene_confirmaciones: true,
     });
     expect(f).toMatchObject({ codigo: 'CND-9', dias_abierto: 12, despachante: 'Ana', destino_texto: 'Torre Alpha', tiene_confirmaciones: true });
+  });
+});
+
+describe('cierre «en su momento» (EM11.4)', () => {
+  it('motivo de al menos 10 caracteres', () => {
+    expect(motivoMomentoValido('ya llegó')).toBe(false);
+    expect(motivoMomentoValido('  ya fueron recibidos en obra ')).toBe(true);
+  });
+  it('la fecha real no puede ser futura ni mal formada', () => {
+    expect(fechaMomentoValida('2026-12-10', '2026-12-22')).toBe(true);
+    expect(fechaMomentoValida('2026-12-22', '2026-12-22')).toBe(true);
+    expect(fechaMomentoValida('2026-12-23', '2026-12-22')).toBe(false);
+    expect(fechaMomentoValida('22/12/2026', '2026-12-22')).toBe(false);
+    expect(fechaMomentoValida('', '2026-12-22')).toBe(false);
   });
 });
