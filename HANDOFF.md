@@ -2,7 +2,7 @@
 
 ## 22-dic-2026 — EL3.4 «Conduces por cerrar» — v2.86.0
 
-**En dev / En prod:** **En dev:** PR a `dev` y APK dev (CSD App + CSD Chat) de 2.86.0. **En prod:** sigue 2.85.2 (CSD App y CSD Chat); 2.86.0 NO sale hasta probar la actualización in-app en el teléfono (el cable falló) y el OK de Xaviel.
+**En dev / En prod:** **En dev y prod:** 2.86.0 de CSD App (`movil`) y CSD Chat (`movil_chat`), ambas publicadas; `minima` sigue en 2.71.5. Descarga: `csd-app-latest.apk` y `csd-chat-latest.apk` del bucket `app-releases` (HTTP 200 en dev y prod), PWA `app.`/`chat.`. Salió a prod por orden de Xaviel **sin prueba en teléfono** (cable roto): la prueba in-app 2.85.2 → 2.86.0 y la pantalla Por cerrar las hace él (lista en `qa/release-2.86.0.md`).
 
 - **Qué:** Transporte › Conduces › «Por cerrar» (`/transporte/conduces-por-cerrar`): lista de `conduces_por_cerrar(p_dias_min)` con filtro 7/15/30 días. Solo el **admin** ve casillas y cierra con `cerrar_conduces_administrativo(p_ids, p_motivo)` (motivo ≥5, máx. 200, todo-o-nada, sin tocar stock). El cierre va **en línea**, no por el outbox: el servidor responde cuál conduce ya no estaba pendiente y debe verse al momento. Tile condicional en el hub.
 - **Contrato** (verificado en dev y prod): ambas funciones existen; P0001 motivo corto / conduce no pendiente, 42501 no admin.
