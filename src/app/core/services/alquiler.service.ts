@@ -58,7 +58,7 @@ export class AlquilerService {
 
   /** ¿Ve todos los contratos y no tiene tope de 7 días? (personal de CSD con el módulo). */
   get esGestor(): boolean {
-    return this.ctx.esAdmin() || (this.ctx.hasModulo('alquiler') && !this.ctx.esAlquilerExterno());
+    return this.ctx.esAdmin() || (this.ctx.hasModulo('alquiler') && !this.ctx.tieneRolAlquilerExterno());
   }
 
   private claveContratos(): string {

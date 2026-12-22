@@ -51,10 +51,9 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-22';
 
-const TITULO = 'Alquiler: solo la foto del horómetro'
+const TITULO = 'Choferes con el rol de alquiler siguen siendo choferes'
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'Alquiler', d: 'El operador solo toma la foto del horómetro y elige el motivo (inicio del día, pausa de comida, pausa, volví al trabajo, fin de jornada): la IA lee el número, él lo confirma y el sistema calcula las horas del día y actualiza las horas de la máquina en Flota.' },
-  { t: 'mejora', m: 'Alquiler', d: 'Combustible de la máquina alquilada: foto del horómetro, galones y foto del conduce opcional.' },
+  { t: 'arreglo', m: 'Alquiler', d: 'Si a un chofer o empleado de CSD se le añade el rol de operador de alquiler, ya no se le esconde el resto de la app: sigue como chofer y además ve sus máquinas alquiladas. Solo quien tiene únicamente ese rol (persona externa) ve solo Alquiler.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };
