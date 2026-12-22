@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Icon } from '../../../shared/ui/icon/icon';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { environment } from '../../../../environments/environment';
 
@@ -12,7 +13,7 @@ type Plataforma = 'android' | 'iphone' | 'pc';
   selector: 'app-chat-instalar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe],
+  imports: [Icon, TranslatePipe],
   templateUrl: './chat-instalar.html',
   styleUrl: './chat-instalar.scss',
 })

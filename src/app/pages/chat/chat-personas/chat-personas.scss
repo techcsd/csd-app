@@ -1,3 +1,5 @@
+@use '../../../../styles/mixins' as m;
+
 //EK3 — Personas (CSD Chat)
 .cp {
   background: var(--color-bg);
@@ -44,6 +46,10 @@
   background: var(--color-brand-soft);
   color: var(--color-secondary);
   font-weight: var(--fw-bold);
+  @include m.avatar-tonos;
+}
+.cp__go {
+  color: var(--main-ultra-light);
 }
 .cp__name {
   flex: 1;

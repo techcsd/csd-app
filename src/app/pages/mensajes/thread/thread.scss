@@ -1,3 +1,6 @@
+@use '../../../../styles/mixins' as m;
+
+// EM7 — hilo estilo WhatsApp con tokens de la marca (fondo cálido, burbujas verde claro/blanco, hora y check dentro).
 .thread {
   background: var(--color-bg);
   display: flex;
@@ -7,19 +10,20 @@
 .thread__header {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 16px;
-  background: var(--color-secondary);
-  color: #fff;
+  gap: 6px;
+  padding: calc(8px + var(--safe-top)) 8px 8px 4px;
+  background: var(--color-nav-bg);
+  color: var(--color-text-on-secondary);
 }
 .thread__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 22px;
-  font-weight: 700;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-on-secondary);
 }
 .thread__id {
   flex: 1;
@@ -45,10 +49,11 @@
   justify-content: center;
 }
 .thread__avatar--letra {
-  background: var(--Hub, #ffb300);
-  color: #121212;
-  font-weight: 800;
+  background: var(--color-secondary);
+  color: var(--color-text-on-secondary);
+  font-weight: var(--fw-bold);
   text-transform: uppercase;
+  @include m.avatar-tonos;
 }
 .thread__id-main {
   min-width: 0;
@@ -57,8 +62,8 @@
 }
 .thread__title {
   margin: 0;
-  font-size: var(--fs-title);
-  font-weight: 800;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-semibold);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -103,10 +108,12 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  // fondo cálido (tinte suave de la marca)
+  background: color-mix(in srgb, var(--color-primary-bg) 55%, var(--color-bg));
 }
 
 // AT14 — separador de día (Hoy / Ayer / fecha), centrado tipo WhatsApp.
@@ -154,7 +161,8 @@
 }
 
 .thread__msg {
-  max-width: 75%;
+  max-width: 82%;
+  -webkit-touch-callout: none;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -183,9 +191,39 @@
 }
 .thread__msg--mio .thread__burbuja {
   border-radius: 16px 16px 5px 16px;
-  background: var(--Hub, #ffb300);
+  // verde claro (propio) derivado del token de éxito de la marca
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
   border-color: transparent;
-  color: #121212;
+  color: var(--color-text-primary);
+}
+.thread__burbuja {
+  box-shadow: var(--shadow-sm);
+}
+// hora + check DENTRO de la burbuja, abajo a la derecha
+.thread__meta--in {
+  float: right;
+  margin: 6px -6px -4px 10px;
+  align-self: auto;
+}
+.thread__burbuja--audio .thread__meta--in {
+  float: none;
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 0 0;
+}
+// cita de una respuesta (primera línea «> Autor: …»)
+.thread__cita {
+  display: block;
+  margin-bottom: 6px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.05);
+  color: var(--color-text-secondary);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 // AS9 — nota de voz dentro de una burbuja homologada (antes flotaba sin fondo).
 .thread__burbuja--audio {
@@ -195,7 +233,7 @@
   color: var(--color-text-primary);
 }
 .thread__msg--mio .thread__burbuja--audio {
-  background: rgba(255, 179, 0, 0.2);
+  background: color-mix(in srgb, var(--color-success) 16%, var(--color-surface));
   color: var(--color-text-primary);
 }
 // AX3 — link clickeable dentro de un mensaje de texto.
@@ -205,7 +243,7 @@
   word-break: break-all;
 }
 .thread__msg--mio .thread__link {
-  color: #0b3aa3; // legible sobre el amarillo Hub de mis burbujas
+  color: var(--color-info);
 }
 .thread__hora {
   font-size: 11px;
@@ -223,23 +261,80 @@
 .thread__compose {
   flex: 0 0 auto;
   display: flex;
+  align-items: flex-end;
   gap: 8px;
-  padding: 12px 16px;
-  padding-bottom: calc(12px + var(--safe-bottom));
-  border-top: 1px solid var(--color-border);
+  padding: 8px;
+  padding-bottom: calc(8px + var(--safe-bottom));
+  background: color-mix(in srgb, var(--color-primary-bg) 55%, var(--color-bg));
+}
+// caja redonda: emojis · escribir · adjuntar · cámara
+.thread__caja {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 48px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 .thread__input {
   flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-body);
+  color: var(--color-text-primary);
 }
+// micrófono / enviar: círculo de la marca
 .thread__send {
   flex: 0 0 auto;
-  width: 52px;
-  border-radius: 14px;
-  background: var(--primary, #ff5f00);
-  color: var(--text-on-accent);
-  font-size: 20px;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+.thread__reply {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-primary);
+}
+.thread__reply-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--fs-sm);
+  color: var(--color-text-secondary);
+  strong {
+    color: var(--color-primary-dark);
+  }
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+.thread__reply-x {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
 }
 .thread__send:disabled {
   opacity: 0.5;
@@ -255,12 +350,14 @@
 // ── AQ9 — Adjuntos (imágenes, archivos, lightbox) ──────────────────────────
 .thread__adj-btn {
   flex: 0 0 auto;
-  width: 44px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--color-text);
-  font-size: 24px;
-  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
 }
 .thread__adj-btn:disabled { opacity: 0.5; }
 
@@ -408,12 +505,14 @@
 // ── AT16 — Stickers (botón + picker) ───────────────────────────────────────
 .thread__stk-btn {
   flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 44px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.06);
-  color: var(--color-text);
-  font-size: 22px;
-  font-weight: 800;
+  height: 44px;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-secondary);
 }
 .thread__stk-btn--active {
   background: var(--Hub, #ffb300);
@@ -576,8 +675,12 @@
   color: var(--main-ultra-light, #929090);
   letter-spacing: -1px;
 }
+.thread__tick {
+  display: inline-flex;
+  line-height: 0;
+}
 .thread__tick[data-estado='leido'] {
-  color: #34b7f1; // ✓✓ azul (leído), estilo WhatsApp
+  color: var(--color-info); // doble check azul = leído
 }
 // AX1 — sello de error: ⚠️ tocable para reintentar un mensaje que no se envió.
 .thread__tick--err {
@@ -633,6 +736,10 @@
   object-fit: contain;
 }
 .thread__ctx-op {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   padding: 12px;
   border: none;

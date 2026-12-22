@@ -5,6 +5,9 @@ import { I18nService } from '../i18n/i18n.service';
 const KEY_HASH = 'csd.pin.hash';
 const KEY_SALT = 'csd.pin.salt';
 const KEY_ATTEMPTS = 'csd.pin.attempts';
+// EM7 — CSD Chat: el PIN es OPCIONAL. Esta marca = «lo apagué» (sin marca = el comportamiento de siempre:
+// quien ya tenía PIN lo sigue usando; quien no, no lo tiene).
+const KEY_CHAT_PIN_OFF = 'csd.chat.pin.off';
 export const MAX_PIN_ATTEMPTS = 5;
 
 /**
@@ -56,6 +59,26 @@ export class PinService {
 
   async attemptsLeft(): Promise<number> {
     return Math.max(0, MAX_PIN_ATTEMPTS - (await this.attempts()));
+  }
+
+  /**
+   * EM7 — ¿CSD Chat debe pedir el PIN al abrir? Solo si hay un PIN guardado y la persona no lo apagó.
+   * Sin PIN (instalación nueva) nunca se pide: es el valor por defecto de CSD Chat.
+   */
+  async chatRequierePin(): Promise<boolean> {
+    if (!(await this.isSet())) return false;
+    return (await this.store.get(KEY_CHAT_PIN_OFF)) !== '1';
+  }
+
+  /** EM7 — «Pedir PIN al abrir» encendido: quita la marca; el PIN se crea en /auth/pin-setup. */
+  async chatActivarPin(): Promise<void> {
+    await this.store.remove(KEY_CHAT_PIN_OFF);
+  }
+
+  /** EM7 — «Pedir PIN al abrir» apagado: borra el PIN (al encender se crea uno nuevo). */
+  async chatDesactivarPin(): Promise<void> {
+    await this.clear();
+    await this.store.set(KEY_CHAT_PIN_OFF, '1');
   }
 
   /** Wipe PIN state (on lockout or logout). */

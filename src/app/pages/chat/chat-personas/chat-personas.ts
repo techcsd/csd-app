@@ -6,6 +6,8 @@ import { InventarioService, UsuarioBusqueda } from '../../../core/services/inven
 import { MensajesService } from '../../../core/services/mensajes.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
+import { Icon } from '../../../shared/ui/icon/icon';
+import { iniciales, tonoAvatar } from '../../../shared/util/avatar';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 
 /** EK3 — pestaña «Personas» de CSD Chat: busca a alguien y abre (o crea) la conversación directa. */
@@ -13,7 +15,7 @@ import { TranslatePipe } from '../../../core/i18n/translate.pipe';
   selector: 'app-chat-personas',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, EmptyState, TranslatePipe],
+  imports: [FormsModule, EmptyState, TranslatePipe, Icon],
   templateUrl: './chat-personas.html',
   styleUrl: './chat-personas.scss',
 })
@@ -24,6 +26,8 @@ export class ChatPersonas {
   private toast = inject(ToastService);
   private i18n = inject(I18nService);
 
+  iniciales = iniciales;
+  tono = tonoAvatar;
   busqueda = signal('');
   resultados = signal<UsuarioBusqueda[]>([]);
   buscando = signal(false);

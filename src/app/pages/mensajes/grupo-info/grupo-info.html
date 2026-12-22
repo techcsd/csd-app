@@ -1,6 +1,6 @@
 <div class="screen ginfo">
   <header class="ginfo__header">
-    <button type="button" class="ginfo__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+    <button type="button" class="ginfo__back" (click)="back()" [attr.aria-label]="'Atrás' | t"><app-icon name="atras" [size]="22" /></button>
     <h1 class="ginfo__title">{{ 'Info del grupo' | t }}</h1>
   </header>
 
@@ -49,7 +49,7 @@
         <div class="ginfo__parts-head">
           <h3 class="ginfo__parts-title"><span [appCountUp]="g.participantes.length"></span> {{ (g.participantes.length === 1 ? 'participante' : 'participantes') | t }}</h3>
           @if (soyAdmin()) {
-            <button type="button" class="ginfo__add" (click)="toggleAgregar()">{{ agregando() ? '✕' : '＋ ' + ('Agregar' | t) }}</button>
+            <button type="button" class="ginfo__add" (click)="toggleAgregar()">@if (agregando()) { <app-icon name="cerrar" [size]="18" /> } @else { <app-icon name="mas" [size]="18" /> {{ 'Agregar' | t }} }</button>
           }
         </div>
 

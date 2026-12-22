@@ -139,6 +139,9 @@
   letter-spacing: 0.03em;
 }
 .ginfo__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 14px;
   font-weight: 800;
   color: var(--primary, #ff5f00);

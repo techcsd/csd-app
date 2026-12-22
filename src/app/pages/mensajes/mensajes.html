@@ -1,15 +1,39 @@
 <div class="screen msgs">
+  <!-- Encabezado oscuro (EM7) -->
   <header class="msgs__header">
     @if (!enChat) {
-      <button type="button" class="msgs__back" (click)="back()" [attr.aria-label]="'Atrás' | t">←</button>
+      <button type="button" class="msgs__ico" (click)="back()" [attr.aria-label]="'Atrás' | t"><app-icon name="atras" [size]="22" /></button>
     }
-    <h1 class="msgs__title">{{ soloGrupos ? '👥' : '💬' }} {{ (soloGrupos ? 'Grupos' : 'Mensajes') | t }}</h1>
-    @if (!enChat) {
-      <button type="button" class="msgs__refresh" (click)="abrirCsdChat()" [attr.aria-label]="'Abrir CSD Chat' | t" [title]="'Abrir CSD Chat' | t">↗</button>
+    <h1 class="msgs__title">{{ (soloGrupos ? 'Grupos' : (enChat ? 'CSD Chat' : 'Mensajes')) | t }}</h1>
+    <button type="button" class="msgs__ico" (click)="refrescar()" [disabled]="refrescando()" [attr.aria-label]="'Actualizar' | t">
+      <app-icon name="refrescar" [size]="22" [class.msgs__spin]="refrescando()" />
+    </button>
+    <button type="button" class="msgs__ico" (click)="toggleMenu()" [attr.aria-label]="'Más opciones' | t" [attr.aria-expanded]="menuAbierto()">
+      <app-icon name="menu" [size]="22" />
+    </button>
+    @if (menuAbierto()) {
+      <div class="msgs__menu-backdrop" (click)="menuAbierto.set(false)"></div>
+      <div class="msgs__menu" role="menu">
+        <button type="button" role="menuitem" (click)="desdeMenu('grupo')"><app-icon name="grupos" [size]="20" /> {{ 'Nuevo grupo' | t }}</button>
+        @if (!enChat) {
+          <button type="button" role="menuitem" (click)="desdeMenu('csdchat')"><app-icon name="externo" [size]="20" /> {{ 'Abrir CSD Chat' | t }}</button>
+        }
+      </div>
     }
-    <button type="button" class="msgs__new" (click)="toggleNueva()">{{ nuevaAbierta() ? '✕' : '＋' }}</button>
-    <button type="button" class="msgs__refresh" (click)="refrescar()" [disabled]="refrescando()" [attr.aria-label]="'Actualizar' | t">{{ refrescando() ? '…' : '🔄' }}</button>
   </header>
+
+  <!-- Buscador redondo + filtros -->
+  <div class="msgs__filtros">
+    <label class="msgs__buscar">
+      <app-icon name="buscar" [size]="20" />
+      <input type="search" [ngModel]="q()" (ngModelChange)="q.set($event)" [placeholder]="'Buscar o empezar un chat' | t" autocomplete="off" />
+    </label>
+    <div class="msgs__chips-f" role="tablist">
+      @for (c of chips; track c.id) {
+        <button type="button" role="tab" class="msgs__chip-f" [class.msgs__chip-f--on]="chip() === c.id" [attr.aria-selected]="chip() === c.id" (click)="setChip(c.id)">{{ c.etiqueta | t }}</button>
+      }
+    </div>
+  </div>
 
   @if (nuevaAbierta()) {
     <div class="msgs__nueva">
@@ -29,7 +53,7 @@
         @if (seleccionados().length) {
           <div class="msgs__chips">
             @for (s of seleccionados(); track s.id) {
-              <button type="button" class="msgs__chip" appTapScale (click)="toggleSeleccion(s)">{{ s.nombre }} ✕</button>
+              <button type="button" class="msgs__chip" appTapScale (click)="toggleSeleccion(s)">{{ s.nombre }} <app-icon name="cerrar" [size]="14" /></button>
             }
           </div>
         }
@@ -46,14 +70,14 @@
       @for (u of resultados(); track u.id) {
         @if (modo() === 'persona') {
           <button type="button" class="msgs__result" appTapScale (click)="iniciarCon(u)">
-            <span class="msgs__avatar">{{ u.nombre.charAt(0) }}</span>
+            <span class="msgs__avatar" [class]="'msgs__avatar av--' + tono(u.nombre)">{{ iniciales(u.nombre) }}</span>
             <span class="msgs__result-name">{{ u.nombre }}</span>
           </button>
         } @else {
           <button type="button" class="msgs__result" appTapScale (click)="toggleSeleccion(u)">
-            <span class="msgs__avatar">{{ u.nombre.charAt(0) }}</span>
+            <span class="msgs__avatar" [class]="'msgs__avatar av--' + tono(u.nombre)">{{ iniciales(u.nombre) }}</span>
             <span class="msgs__result-name">{{ u.nombre }}</span>
-            <span class="msgs__result-pick">{{ estaSeleccionado(u) ? '✓' : '＋' }}</span>
+            <span class="msgs__result-pick"><app-icon [name]="estaSeleccionado(u) ? 'check' : 'mas'" [size]="20" /></span>
           </button>
         }
       }
@@ -66,17 +90,21 @@
     </div>
   }
 
-  <div class="screen__body" appLiveRefresh (appLiveRefresh)="refrescar($event)">
+  <div class="screen__body msgs__lista" appLiveRefresh (appLiveRefresh)="refrescar($event)">
     @if (loading()) {
       <app-skeleton [rows]="4" />
-    } @else if (!visibles().length && !agenteId()) {
-      <app-empty-state icon="💬" [title]="'Sin conversaciones' | t" [message]="'Toca ＋ para empezar una conversación.' | t" />
+    } @else if (!visibles().length && !mostrarAgenteFijo()) {
+      @if (chip() === 'todos' && !q().trim()) {
+        <app-empty-state iconName="chats" [title]="'Sin conversaciones' | t" [message]="'Toca «Nuevo chat» para empezar una conversación.' | t" />
+      } @else {
+        <app-empty-state iconName="buscar" [title]="'Nada por aquí' | t" [message]="'Prueba con otro filtro o con otro nombre.' | t" />
+      }
     } @else {
       <div appStagger style="display:contents">
-      @if (agenteId()) {
+      @if (mostrarAgenteFijo()) {
         <!-- EK3e — conversación fija «Mi agente» (aún sin mensajes: la crea el servidor al pedirla) -->
         <button type="button" class="msgs__row msgs__row--agente" appTapScale (click)="abrirAgente()">
-          <span class="msgs__avatar">🧭</span>
+          <span class="msgs__avatar msgs__avatar--agente"><app-icon name="compass" [size]="26" /></span>
           <span class="msgs__row-main">
             <span class="msgs__row-top"><span class="msgs__row-name">{{ 'Mi agente' | t }}</span></span>
             <span class="msgs__row-prev">{{ 'Recordatorios, reportes y preguntas' | t }}</span>
@@ -84,21 +112,36 @@
         </button>
       }
       @for (c of visibles(); track c.id) {
-        <button type="button" class="msgs__row" appTapScale (click)="abrir(c)">
-          <span class="msgs__avatar">{{ c.tipo === 'agente' ? '🧭' : nombreDe(c).charAt(0) }}</span>
+        <button type="button" class="msgs__row" [class.msgs__row--agente]="c.tipo === 'agente'" appTapScale (click)="abrir(c)">
+          @if (c.tipo === 'agente') {
+            <span class="msgs__avatar msgs__avatar--agente"><app-icon name="compass" [size]="26" /></span>
+          } @else {
+            <span class="msgs__avatar" [class]="'msgs__avatar av--' + tono(nombreDe(c))">{{ iniciales(nombreDe(c)) }}</span>
+          }
           <span class="msgs__row-main">
             <span class="msgs__row-top">
               <span class="msgs__row-name">{{ nombreDe(c) }}</span>
-              @if (c.ultimo_at) { <span class="msgs__row-time">{{ fmt(c.ultimo_at) }}</span> }
+              @if (c.ultimo_at) { <span class="msgs__row-time" [class.msgs__row-time--nuevo]="c.no_leidos > 0">{{ fmt(c.ultimo_at) }}</span> }
             </span>
-            <span class="msgs__row-prev">{{ c.ultimo_mensaje || ('Sin mensajes' | t) }}</span>
+            <span class="msgs__row-bottom">
+              <span class="msgs__row-prev">
+                @if (ultimoMio(c)) { <app-icon name="doble-check" [size]="16" class="msgs__check" /> }
+                {{ c.ultimo_mensaje || ('Sin mensajes' | t) }}
+              </span>
+              @if (c.no_leidos > 0) {
+                <span class="msgs__badge">{{ c.no_leidos > 9 ? '9+' : c.no_leidos }}</span>
+              }
+            </span>
           </span>
-          @if (c.no_leidos > 0) {
-            <span class="msgs__badge">{{ c.no_leidos > 9 ? '9+' : c.no_leidos }}</span>
-          }
         </button>
       }
       </div>
     }
   </div>
+
+  <!-- Botón flotante «Nuevo chat» -->
+  <button type="button" class="msgs__fab" (click)="toggleNueva()" [attr.aria-label]="(nuevaAbierta() ? 'Cerrar' : 'Nuevo chat') | t">
+    <app-icon [name]="nuevaAbierta() ? 'cerrar' : 'nuevo-chat'" [size]="26" />
+    @if (!nuevaAbierta()) { <span class="msgs__fab-t">{{ 'Nuevo chat' | t }}</span> }
+  </button>
 </div>
