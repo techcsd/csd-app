@@ -13,7 +13,7 @@ import { UbicacionSelect } from '../../../shared/ui/ubicacion-select/ubicacion-s
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { SolicitudesService } from '../../../core/services/solicitudes.service';
-import { ConducesService, ConduceExternoSinVincular } from '../../../core/services/conduces.service';
+import { ConducesService, ConduceExternoSinVincular, ConduceSueltoParaVincular } from '../../../core/services/conduces.service';
 import { InventarioService } from '../../../core/services/inventario.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { NetworkService } from '../../../core/services/network.service';
@@ -312,6 +312,9 @@ export class RequisicionDetallePage {
   ceSinVincular = signal<ConduceExternoSinVincular[]>([]);
   ceCargando = signal(false);
   ceVinculando = signal(false);
+  // EM11.5 — conduce suelto (sin requisición) que se liga al aprobar
+  sueltos = signal<ConduceSueltoParaVincular[]>([]);
+  sueltoId = signal('');
   /** Visible para quien gestiona la requisición, cuando ya es despachable (hay un
    *  despacho o renglones por salir). No en pendiente/rechazada/cancelada. */
   puedeConduceExterno = computed(() => {
@@ -389,6 +392,18 @@ export class RequisicionDetallePage {
     this.modosPorRenglon.set({});
     this.faltanteOverride.set(null);
     this.modo.set('aprobar');
+    void this.cargarSueltos();
+  }
+  /** EM11.5 — lista de conduces sin requisición de esta obra; vacía si no hay red o la RPC no responde. */
+  private async cargarSueltos(): Promise<void> {
+    this.sueltoId.set('');
+    this.sueltos.set([]);
+    if (!this.net.online()) return;
+    this.sueltos.set(await this.conduces.conducesSueltos(this.req()?.proyecto_id ?? null));
+  }
+  sueltoNombre(c: ConduceSueltoParaVincular): string {
+    const cod = '#' + c.id.slice(0, 6).toUpperCase();
+    return [cod, c.fecha, c.motivo].filter(Boolean).join(' · ');
   }
   abrirRechazar(): void {
     this.modo.set('rechazar');
@@ -472,6 +487,18 @@ export class RequisicionDetallePage {
       }
       if (res.ubicacionPendiente) {
         this.toast.show(this.i18n.t('Quedó en Por despachar. La ubicación de origen se precarga al despachar.'), 'info', 6000);
+      }
+      // EM11.5 — la aprobación ya quedó hecha; ligar el conduce suelto elegido es un paso aparte que puede fallar solo.
+      const suelto = this.sueltoId();
+      if (suelto) {
+        try {
+          await this.conduces.vincularConduceSuelto(r.id, suelto);
+          this.toast.success(this.i18n.t('Conduce vinculado a la requisición.'));
+        } catch (e) {
+          this.toast.error(
+            this.i18n.t('La requisición se aprobó, pero no se pudo vincular el conduce.') + ' ' + (e instanceof Error ? e.message : ''),
+          );
+        }
       }
       this.motion.momento('aprobado'); // CL2 F4 — aprobación de requisición
       this.modo.set('none');

@@ -347,7 +347,7 @@
 
   <!-- AS17 — lightbox para las fotos del uso de vehículo -->
   @if (lightboxUrl(); as lb) {
-    <div class="mact__lightbox" (click)="cerrarFoto()">
+    <div class="mact__lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarFoto()">
       <button type="button" class="mact__lightbox-x" (click)="cerrarFoto()" aria-label="Cerrar">✕</button>
       <img [src]="lb" alt="Foto del vehículo" />
     </div>

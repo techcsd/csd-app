@@ -140,7 +140,7 @@
 
   <!-- CQ4 — resultado como modal (fondo atenuado + blur), no inline -->
   @if (resultado(); as r) {
-    <div class="imp__modal">
+    <div class="imp__modal" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
       <div class="imp__modal-dim"></div>
       <div class="imp__modal-box" appFadeIn>
         <span class="imp__exito-ico">{{ glyph.exito }}</span>

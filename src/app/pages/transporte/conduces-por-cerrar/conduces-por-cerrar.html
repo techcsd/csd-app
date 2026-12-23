@@ -59,8 +59,8 @@
 
   <!-- Motivo del cierre -->
   @if (pidiendoMotivo()) {
-    <div class="porcer__sheet" role="dialog" aria-modal="true">
-      <div class="porcer__sheet-card">
+    <div class="porcer__sheet" role="dialog" aria-modal="true" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
+      <div class="porcer__sheet-card" animate.enter="mv-sheet-in" animate.leave="mv-sheet-out">
         <h2 class="porcer__sheet-title">{{ (modo() === 'momento' ? 'Cerrar como entregados en su momento' : 'Cerrar') | t }} {{ nSel() }} {{ 'conduces' | t }}</h2>
         @if (modo() === 'momento') {
           <p class="porcer__sheet-msg">{{ 'Pon la fecha en que de verdad se entregaron y por qué se cierran (mínimo 10 letras). Queda en el historial de cada conduce; el stock no se toca.' | t }}</p>

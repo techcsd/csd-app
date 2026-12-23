@@ -332,6 +332,17 @@
             <p class="reqd__panel-sub"><b>{{ 'Se despacha' | t }}:</b> {{ rf.despacha }} · <b>{{ 'A compra' | t }}:</b> {{ rf.aCompra }} · <b>{{ 'Queda pendiente' | t }}:</b> {{ rf.pendiente }}</p>
           }
 
+          <!-- EM11.5 — ligar un conduce suelto (sin requisición) -->
+          @if (sueltos().length) {
+            <label class="field-label reqd__mt">{{ 'Vincular un conduce suelto (opcional)' | t }}</label>
+            <select class="field" [ngModel]="sueltoId()" (ngModelChange)="sueltoId.set($event)">
+              <option value="">{{ 'Ninguno' | t }}</option>
+              @for (c of sueltos(); track c.id) {
+                <option [value]="c.id">{{ sueltoNombre(c) }}</option>
+              }
+            </select>
+          }
+
           <label class="field-label reqd__mt">{{ 'Responsable (opcional)' | t }}</label>
           <input class="field" type="text" [ngModel]="responsable()" (ngModelChange)="responsable.set($event)" [placeholder]="'Quién recibe/despacha' | t" />
           <label class="field-label reqd__mt">{{ 'Observaciones (opcional)' | t }}</label>

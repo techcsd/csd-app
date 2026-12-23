@@ -138,8 +138,8 @@
 
   <!-- Recepción de la transferencia: resumen → foto → firma → aceptar -->
   @if (seleccion(); as t) {
-    <div class="tr-sheet-backdrop" (click)="cerrar()"></div>
-    <div class="tr-sheet">
+    <div class="tr-sheet-backdrop" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrar()"></div>
+    <div class="tr-sheet" animate.enter="mv-sheet-in" animate.leave="mv-sheet-out">
       <div class="tr-sheet__grip"></div>
       <h2 class="tr-sheet__title">{{ 'Aceptar transferencia' | t }}</h2>
       <p class="tr-sheet__sub">

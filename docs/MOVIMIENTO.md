@@ -58,3 +58,11 @@ Paridad con la web (mismas clases `.mv-*`, mismos tokens). `animate.enter` / `an
 | Toast | `mv-toast-in` (sube) · `mv-fade-out` | `shared/components/toast-host` | 220 ms / 150 ms |
 | Estado vacío | `mv-fade-in` | `shared/ui/empty-state` | 220 ms |
 Guardia: `src/app/shared/motion/entrada-salida.spec.ts` falla si uno de estos componentes pierde `animate.enter` o `animate.leave`. **Pendiente:** el barrido pantalla por pantalla de los `@if` (menús, avisos, errores de formulario, barra de sincronización) queda para la siguiente ronda; no se hizo ni probó en teléfono de gama baja.
+
+### EM6 — barrido de pantallas (2.87.x)
+Mismas clases `.mv-*` y misma regla (solo opacity/transform, reduce-motion ya cubierto por el CSS global). Sin ID ni clase nuevos.
+| Patrón | Dónde | Clases |
+|---|---|---|
+| Hoja inferior propia | `transporte/conduce-transferencias` (aceptar transferencia), `transporte/conduces` (entregar parada, ruta viva), `transporte/conduces-por-cerrar` (motivo) | velo `mv-fade-*` + panel `mv-sheet-*` |
+| Modal de motivo/confirmación | `transporte/conduce-externo-detalle` (anular), `transporte/por-aprobar` (corregir, rechazar), `inventario/retiro-detalle` (cancelar), `admin/usuarios` (contraseña), `solicitudes/pedir` (duplicado) | velo `mv-fade-*` + caja `mv-pop-*` |
+| Visor de foto / resultado / selector | lightboxes de `inventario/articulo-detalle`, `inventario/recibir`, `transporte/conduce-detalle`, `echada-detalle`, `mi-actividad`, `reportar-vehiculo`; `transporte/importar` (resultado); `transporte/mantenimientos-general` (selector de vehículo); `mi-agente` (lectura de reporte) | `mv-fade-*` |

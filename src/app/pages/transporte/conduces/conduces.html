@@ -287,8 +287,8 @@
 
   <!-- AE — entregar una parada (sin conduce) con firma + evidencia -->
   @if (entregando(); as e) {
-    <div class="parada-sheet-back" (click)="cerrarEntregarParada()"></div>
-    <div class="parada-sheet">
+    <div class="parada-sheet-back" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarEntregarParada()"></div>
+    <div class="parada-sheet" animate.enter="mv-sheet-in" animate.leave="mv-sheet-out">
       <div class="parada-sheet__head">
         <h2 class="parada-sheet__title">{{ 'Entregar parada' | t }} {{ e.parada.orden }}</h2>
         <button type="button" class="parada-sheet__x" (click)="cerrarEntregarParada()" [attr.aria-label]="'Cerrar' | t">✕</button>
@@ -319,8 +319,8 @@
 
   <!-- AF25 — RUTA VIVA: hoja para agregar parada / cambiar destino -->
   @if (rutaViva(); as rv) {
-    <div class="parada-sheet-back" (click)="cerrarRutaViva()"></div>
-    <div class="parada-sheet">
+    <div class="parada-sheet-back" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarRutaViva()"></div>
+    <div class="parada-sheet" animate.enter="mv-sheet-in" animate.leave="mv-sheet-out">
       <div class="parada-sheet__head">
         <h2 class="parada-sheet__title">
           {{ rv.modo === 'parada' ? ('Agregar parada' | t) : ('Cambiar destino' | t) }}

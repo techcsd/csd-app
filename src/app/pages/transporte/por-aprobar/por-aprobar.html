@@ -98,8 +98,8 @@
 
   <!-- Modal: aprobar con corrección -->
   @if (corrigiendo(); as e) {
-    <div class="pa__overlay" (click)="cerrarCorreccion()">
-      <div class="pa__modal" (click)="$event.stopPropagation()">
+    <div class="pa__overlay" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarCorreccion()">
+      <div class="pa__modal" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h2 class="pa__modal-title">{{ 'Aprobar con corrección' | t }}</h2>
         <p class="pa__modal-sub">{{ vehLabel(e) }}</p>
 
@@ -128,8 +128,8 @@
 
   <!-- Modal: rechazar (motivo obligatorio) -->
   @if (rechazando(); as e) {
-    <div class="pa__overlay" (click)="cerrarRechazo()">
-      <div class="pa__modal" (click)="$event.stopPropagation()">
+    <div class="pa__overlay" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarRechazo()">
+      <div class="pa__modal" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h2 class="pa__modal-title">{{ 'Rechazar echada' | t }}</h2>
         <p class="pa__modal-sub">{{ vehLabel(e) }}</p>
 

@@ -135,8 +135,8 @@
        3 acciones reales → diálogo propio (app-confirm-dialog es solo 2 botones
        y el tap en el fondo dispara "cancelled": no queremos que eso navegue). -->
   @if (duplicado(); as d) {
-    <div class="dup-dialog" role="alertdialog" aria-modal="true" (click)="cancelarDuplicado()">
-      <div class="dup-dialog__card" (click)="$event.stopPropagation()">
+    <div class="dup-dialog" role="alertdialog" aria-modal="true" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cancelarDuplicado()">
+      <div class="dup-dialog__card" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h2 class="dup-dialog__title">{{ '¿Esta requisición ya la enviaste?' | t }}</h2>
         <p class="dup-dialog__msg">
           @if (d.local) {
