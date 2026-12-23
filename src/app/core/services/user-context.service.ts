@@ -250,6 +250,9 @@ export class UserContextService {
   // 2.87.2 — externo = su ÚNICO rol es alquiler_externo (espeja sgc.alquiler_es_externo, hf2). Un chofer/empleado de la empresa
   // al que se le añade ese rol para operar una máquina sigue siendo personal: conserva su Inicio, chat y demás.
   tieneRolAlquilerExterno = computed(() => this.roles().includes('alquiler_externo'));
+  // 2.87.3 — módulo `alquiler` aportado por un rol QUE NO es el externo (espeja sgc.alquiler_gestor): quien lo tiene es gestor aunque además
+  // se le haya añadido el rol externo (p. ej. logística/jefe de flota probando el módulo).
+  alquilerPorRolPropio = computed(() => (this._profile()?.roles ?? []).some((ur) => ur.rol.codigo !== 'alquiler_externo' && ur.rol.modulos.includes('alquiler')));
   esAlquilerExterno = computed(() => this.roles().includes('alquiler_externo') && this.roles().every((r) => r === 'alquiler_externo'));
 
   // EM10 — un chofer nuestro asignado como operador no tiene el módulo `alquiler`: la tarjeta aparece si el servidor le
