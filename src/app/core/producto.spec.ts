@@ -32,6 +32,13 @@ describe('rutas de CSD Chat (EK3)', () => {
     for (const p of ['bitacora', 'transporte', 'inventario', 'compras']) expect(paths.some((x) => x.startsWith(p)), p).toBe(false);
   });
 
+  it('expone /actualizar: el banner de versión nueva y la push navegan ahí (sin ella el comodín los manda a Chats)', () => {
+    const r = routesChat.find((x) => x.path === 'actualizar');
+    expect(r).toBeTruthy();
+    expect(r?.redirectTo).toBeUndefined();
+    expect(routesChat.findIndex((x) => x.path === 'actualizar')).toBeLessThan(routesChat.findIndex((x) => x.path === '**'));
+  });
+
   it('home y cualquier ruta desconocida caen en Chats; el comodín va al final', () => {
     expect(routesChat.find((r) => r.path === 'home')?.redirectTo).toBe('chats');
     const ultima = routesChat[routesChat.length - 1];
