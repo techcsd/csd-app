@@ -6,6 +6,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Skeleton } from '../../shared/ui/skeleton/skeleton';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { MensajesService, Conversacion } from '../../core/services/mensajes.service';
+import { ChipBandeja, EstadoUltimo, estadoUltimo, filtrarConversaciones, obrasDe, previaConversacion, ultimoEsMio } from '../../core/services/mensajes.util';
 import { InventarioService, UsuarioBusqueda } from '../../core/services/inventario.service';
 import { ToastService } from '../../core/services/toast.service';
 import { formatFechaHumana } from '../../core/util/fecha';
@@ -56,8 +57,16 @@ export class MensajesPage implements OnDestroy {
   tono = tonoAvatar;
   /** EM7 — ¿el último mensaje es mío? (doble check en la lista; requiere `ultimo_autor_id` del servidor). */
   ultimoMio(c: Conversacion): boolean {
-    const yo = this.ctx.profile()?.id;
-    return !!yo && c.ultimo_autor_id === yo;
+    return ultimoEsMio(c, this.ctx.profile()?.id);
+  }
+  /** Estado de entrega/lectura de MI último mensaje por conversación (conversacion_recibos). */
+  estados = signal<Record<string, EstadoUltimo>>({});
+  estadoDe(c: Conversacion): EstadoUltimo {
+    return this.estados()[c.id] ?? 'enviado';
+  }
+  /** Vista previa: «Mensaje eliminado» si el último fue borrado. */
+  previaFila(c: Conversacion): string | null {
+    return previaConversacion(c, (k) => this.i18n.t(k));
   }
   /** EM13 — vista previa de la fila: un informe del agente (markdown) se resume, nunca se ve con signos crudos. */
   previa = (t: string | null | undefined): string => resumenInforme(t);
@@ -66,24 +75,29 @@ export class MensajesPage implements OnDestroy {
   refrescando = signal(false);
   conversaciones = signal<Conversacion[]>([]);
   // EM7 — lista estilo WhatsApp: buscador redondo + chips de filtro (Todos · No leídos · Grupos).
-  // «Obras» queda fuera: las conversaciones no están ligadas a una obra en el servidor (no hay dato que filtrar).
+  // «Obras»: conversaciones ligadas a una obra (proyecto_id), con sub-filtro por obra.
   q = signal('');
-  chip = signal<'todos' | 'no_leidos' | 'grupos'>(this.route.snapshot.data['filtro'] === 'grupo' ? 'grupos' : 'todos');
+  chip = signal<ChipBandeja>(this.route.snapshot.data['filtro'] === 'grupo' ? 'grupos' : 'todos');
+  obraSel = signal<string | null>(null);
   menuAbierto = signal(false);
-  readonly chips: { id: 'todos' | 'no_leidos' | 'grupos'; etiqueta: string }[] = [
-    { id: 'todos', etiqueta: 'Todos' },
-    { id: 'no_leidos', etiqueta: 'No leídos' },
-    { id: 'grupos', etiqueta: 'Grupos' },
-  ];
+  obras = computed(() => obrasDe(this.conversaciones()));
+  /** El chip «Obras» solo aparece si alguna conversación tiene obra. */
+  chips = computed<{ id: ChipBandeja; etiqueta: string }[]>(() => {
+    const l: { id: ChipBandeja; etiqueta: string }[] = [
+      { id: 'todos', etiqueta: 'Todos' },
+      { id: 'no_leidos', etiqueta: 'No leídos' },
+      { id: 'grupos', etiqueta: 'Grupos' },
+    ];
+    if (this.obras().length) l.push({ id: 'obras', etiqueta: 'Obras' });
+    return l;
+  });
   /** «Mi agente» (tipo 'agente') primero; luego lo filtrado por chip + buscador. */
   visibles = computed(() => {
-    const filtro = this.chip();
-    const q = this.q().trim().toLowerCase();
-    const l = this.conversaciones().filter((c) => {
-      if (filtro === 'grupos' && c.tipo !== 'grupo') return false;
-      if (filtro === 'no_leidos' && !(c.no_leidos > 0)) return false;
-      if (q && !`${this.nombreDe(c)} ${c.ultimo_mensaje ?? ''}`.toLowerCase().includes(q)) return false;
-      return true;
+    const l = filtrarConversaciones(this.conversaciones(), {
+      chip: this.chip(),
+      obraId: this.obraSel(),
+      q: this.q(),
+      texto: (c) => `${this.nombreDe(c)} ${c.proyecto_nombre ?? ''} ${c.ultimo_deleted_at ? '' : (c.ultimo_mensaje ?? '')}`,
     });
     return [...l].sort((a, b) => Number(b.tipo === 'agente') - Number(a.tipo === 'agente'));
   });
@@ -119,6 +133,7 @@ export class MensajesPage implements OnDestroy {
     this.refrescando.set(true);
     try {
       this.conversaciones.set(await this.mensajes.listarConversaciones());
+      void this.cargarEstados();
       if (!this.soloGrupos && !this.agenteId() && !this.conversaciones().some((c) => c.tipo === 'agente')) {
         this.agenteId.set(await this.agente.conversacionMia());
       }
@@ -128,6 +143,18 @@ export class MensajesPage implements OnDestroy {
       this.loading.set(false);
       this.refrescando.set(false);
     }
+  }
+
+  /** Recibos de las conversaciones cuyo último mensaje es mío (tope 20; best-effort). */
+  private async cargarEstados(): Promise<void> {
+    const mias = this.conversaciones().filter((c) => this.ultimoMio(c)).slice(0, 20);
+    const out: Record<string, EstadoUltimo> = {};
+    await Promise.all(
+      mias.map(async (c) => {
+        out[c.id] = estadoUltimo(await this.mensajes.getRecibos(c.id), c.ultimo_at);
+      }),
+    );
+    this.estados.set(out);
   }
 
   /** AM2 — refresco homologado (botón + pull-to-refresh + foreground). */
@@ -234,8 +261,13 @@ export class MensajesPage implements OnDestroy {
     }
   }
 
-  setChip(c: 'todos' | 'no_leidos' | 'grupos'): void {
+  setChip(c: ChipBandeja): void {
     this.chip.set(c);
+    if (c !== 'obras') this.obraSel.set(null);
+  }
+
+  setObra(id: string | null): void {
+    this.obraSel.set(id);
   }
 
   toggleMenu(): void {

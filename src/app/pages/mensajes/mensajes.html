@@ -29,11 +29,20 @@
       <input type="search" [ngModel]="q()" (ngModelChange)="q.set($event)" [placeholder]="'Buscar o empezar un chat' | t" autocomplete="off" />
     </label>
     <div class="msgs__chips-f" role="tablist">
-      @for (c of chips; track c.id) {
+      @for (c of chips(); track c.id) {
         <button type="button" role="tab" class="msgs__chip-f" [class.msgs__chip-f--on]="chip() === c.id" [attr.aria-selected]="chip() === c.id" (click)="setChip(c.id)">{{ c.etiqueta | t }}</button>
       }
     </div>
   </div>
+
+  @if (chip() === 'obras') {
+    <div class="msgs__chips-f msgs__chips-obra" role="tablist">
+      <button type="button" role="tab" class="msgs__chip-f" [class.msgs__chip-f--on]="!obraSel()" (click)="setObra(null)">{{ 'Todas las obras' | t }}</button>
+      @for (o of obras(); track o.id) {
+        <button type="button" role="tab" class="msgs__chip-f" [class.msgs__chip-f--on]="obraSel() === o.id" (click)="setObra(o.id)">{{ o.nombre }}</button>
+      }
+    </div>
+  }
 
   @if (nuevaAbierta()) {
     <div class="msgs__nueva">
@@ -121,12 +130,13 @@
           <span class="msgs__row-main">
             <span class="msgs__row-top">
               <span class="msgs__row-name">{{ nombreDe(c) }}</span>
+              @if (c.proyecto_nombre) { <span class="msgs__obra-tag">{{ c.proyecto_nombre }}</span> }
               @if (c.ultimo_at) { <span class="msgs__row-time" [class.msgs__row-time--nuevo]="c.no_leidos > 0">{{ fmt(c.ultimo_at) }}</span> }
             </span>
             <span class="msgs__row-bottom">
               <span class="msgs__row-prev">
-                @if (ultimoMio(c)) { <app-icon name="doble-check" [size]="16" class="msgs__check" /> }
-                {{ previa(c.ultimo_mensaje) || ('Sin mensajes' | t) }}
+                @if (ultimoMio(c)) { <app-icon [name]="estadoDe(c) === 'enviado' ? 'check' : 'doble-check'" [size]="16" class="msgs__check" [class.msgs__check--leido]="estadoDe(c) === 'leido'" /> }
+                <span [class.msgs__row-prev--borrado]="!!c.ultimo_deleted_at">{{ previa(previaFila(c)) || ('Sin mensajes' | t) }}</span>
               </span>
               @if (c.no_leidos > 0) {
                 <span class="msgs__badge">{{ c.no_leidos > 9 ? '9+' : c.no_leidos }}</span>
