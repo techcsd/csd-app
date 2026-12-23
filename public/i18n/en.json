@@ -6872,5 +6872,18 @@
   "Lectura del horómetro (alquiler)": "Hour meter reading (rental)",
   "Vincular un conduce suelto (opcional)": "Link a loose delivery note (optional)",
   "Conduce vinculado a la requisición.": "Delivery note linked to the requisition.",
-  "La requisición se aprobó, pero no se pudo vincular el conduce.": "The requisition was approved, but the delivery note could not be linked."
+  "La requisición se aprobó, pero no se pudo vincular el conduce.": "The requisition was approved, but the delivery note could not be linked.",
+  "Mensaje eliminado": "Message deleted",
+  "en línea": "online",
+  "No se pudo eliminar el mensaje.": "The message could not be deleted.",
+  "Reenviando…": "Forwarding…",
+  "No se pudo reenviar el mensaje.": "The message could not be forwarded.",
+  "Necesitas conexión para cambiar la obra.": "You need a connection to change the project.",
+  "No se pudo cambiar la obra.": "The project could not be changed.",
+  "Reenviado": "Forwarded",
+  "¿Eliminar este mensaje para todos?": "Delete this message for everyone?",
+  "Reenviar": "Forward",
+  "Reenviar a": "Forward to",
+  "Obra de la conversación": "Conversation project",
+  "Quitar obra": "Remove project"
 }

@@ -805,3 +805,47 @@
   color: var(--main-ultra-light, #929090);
   svg { display: block; }
 }
+
+// Borrado suave, reenviado, en línea, hojas de reenviar/obra.
+.thread__sub--online {
+  color: var(--color-success);
+}
+.thread__sub--obra {
+  color: var(--color-text-secondary);
+}
+.thread__burbuja--borrado {
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+.thread__fwd {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm, 12px);
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+.thread__ctx-op--peligro {
+  background: var(--color-error-bg);
+  color: var(--color-error);
+}
+.thread__ctx-op--on {
+  border: 2px solid var(--color-primary);
+}
+.thread__ctx-txt {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-text-primary);
+}
+.thread__ctx--lista {
+  width: min(92vw, 420px);
+}
+.thread__ctx-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-height: 50vh;
+  overflow-y: auto;
+}

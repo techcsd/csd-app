@@ -75,7 +75,7 @@ const OUTBOX_TIPOS: Record<EnProcesoModulo, string[]> = {
     'aviso_novedad_vehiculo',
   ],
   rrhh: ['rrhh_asignar_item', 'rrhh_asignacion_estado'],
-  mensajes: ['mensaje_enviar'],
+  mensajes: ['mensaje_enviar', 'mensaje_reenviar'],
   // CT5 — el envío de la recepción (conduce_recepcion) ya se contaba en 'flota'
   // (histórico); no se duplica aquí para no inflar dos badges con el mismo envío.
   // DT6 — las capturas de inventario (AE7) vivían bajo 'flota': un almacenista SIN

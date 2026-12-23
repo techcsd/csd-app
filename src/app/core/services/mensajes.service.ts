@@ -4,6 +4,7 @@ import { SyncService, throwSyncError } from '../sync/sync.service';
 import { environment } from '../../../environments/environment';
 
 import { I18nService } from '../i18n/i18n.service';
+import { aplicarBorrado, enLineaOtros } from './mensajes.util';
 /** AN6/AQ9 — bucket de mensajería (avatares de grupo + adjuntos). La RLS exige
  *  que la carpeta [1] del path sea la conversación (es_participante). */
 const AVATAR_BUCKET = 'sgc-mensajes';
@@ -25,6 +26,11 @@ export interface Conversacion {
   otro_usuario_id: string | null;
   /** EM7 — autor del último mensaje (opcional: llega cuando SGC lo agregue, ver sql-para-sgc/2026-12-22-em7-*). */
   ultimo_autor_id?: string | null;
+  /** El último mensaje fue borrado (ultimo_mensaje viene null). */
+  ultimo_deleted_at?: string | null;
+  /** Obra a la que se asignó la conversación (conversacion_asignar_obra). */
+  proyecto_id?: string | null;
+  proyecto_nombre?: string | null;
 }
 
 /** AJ5 — un mensaje (listar_mensajes). AN6 añade `tipo` ('texto'|'sistema'). */
@@ -40,6 +46,10 @@ export interface Mensaje {
   archivo_size?: number | null; // AS10 — peso en bytes (conocido para pendientes)
   duracion_seg?: number | null; // AV5 — nota de voz (tipo 'audio')
   created_at: string;
+  /** Borrado suave: si viene, contenido, archivo y duración vienen null. */
+  deleted_at?: string | null;
+  /** Id del mensaje original cuando este es un reenvío. */
+  reenviado_de?: string | null;
 }
 
 /**
@@ -142,7 +152,38 @@ export class MensajesService {
     });
     if (error) throw new Error(error.message);
     // El RPC devuelve DESC (más nuevo primero); la vista los pinta ascendente.
-    return ((data as Mensaje[]) ?? []).slice().reverse();
+    return ((data as Mensaje[]) ?? []).map(aplicarBorrado).reverse();
+  }
+
+  /** Borra (suave) un mensaje propio. Requiere red: el servidor valida remitente/admin. */
+  async borrarMensaje(mensajeId: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('borrar_mensaje', { p_mensaje_id: mensajeId });
+    if (error) throw new Error(error.message);
+  }
+
+  /**
+   * Reenvía un mensaje a otra conversación por outbox (idempotente por client_id =
+   * p_client_msg_id). `preview` solo sirve para pintar el pendiente en el destino.
+   */
+  async reenviarMensaje(mensajeId: string, conversacionId: string, preview: string): Promise<void> {
+    const id = crypto.randomUUID();
+    await this.sync.enqueue({
+      id,
+      tipo_op: 'mensaje_reenviar',
+      capturado_en: new Date().toISOString(),
+      payload: { client_id: id, mensaje_id: mensajeId, conversacion_id: conversacionId, contenido: preview },
+      fotos: [],
+      resumen: { tipo: 'mensaje_reenviar', conversacion_id: conversacionId },
+    });
+  }
+
+  /** Asigna (o quita con null) una obra a la conversación. */
+  async asignarObra(conversacionId: string, proyectoId: string | null): Promise<void> {
+    const { error } = await this.supabase.client.rpc('conversacion_asignar_obra', {
+      p_conversacion_id: conversacionId,
+      p_proyecto_id: proyectoId,
+    });
+    if (error) throw new Error(error.message);
   }
 
   /** Envía un mensaje de texto. Offline-safe por outbox (idempotente por client_id). */
@@ -414,9 +455,12 @@ export class MensajesService {
       table: 'mensajes',
     };
     if (conversacionId) filtro.filter = `conversacion_id=eq.${conversacionId}`;
+    // Los borrados llegan como UPDATE (deleted_at). Nunca se usa el payload: se recarga por
+    // listar_*, que enmascara el contenido de lo borrado.
     const channel = this.supabase.client
       .channel(`mensajes-app-${crypto.randomUUID()}`)
       .on('postgres_changes', filtro, () => onChange())
+      .on('postgres_changes', { ...filtro, event: 'UPDATE' }, () => onChange())
       .subscribe();
     return () => {
       void this.supabase.client.removeChannel(channel);
@@ -432,10 +476,28 @@ export class MensajesService {
     conversacionId: string,
     yo: { id: string; nombre: string },
     onEstado: (p: { usuario_id: string; nombre: string; accion: PresenciaAccion; at: number }) => void,
+    onEnLinea?: (otrosIds: string[]) => void,
   ): { emitir: (accion: PresenciaAccion) => void; cerrar: () => void } {
+    // Realtime Presence (en línea) + broadcast (escribiendo…) en el mismo canal efímero por
+    // conversación. Solo estado efímero: no se guarda nada. Sin red, falla en silencio.
     const channel = this.supabase.client.channel(`chat:presencia:${conversacionId}`, {
-      config: { broadcast: { self: false } },
+      config: { broadcast: { self: false }, presence: { key: yo.id } },
     });
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        try {
+          onEnLinea?.(enLineaOtros(Object.keys(channel.presenceState()), yo.id));
+        } catch {
+          /* best-effort */
+        }
+      })
+      .on('presence', { event: 'leave' }, () => {
+        try {
+          onEnLinea?.(enLineaOtros(Object.keys(channel.presenceState()), yo.id));
+        } catch {
+          /* best-effort */
+        }
+      });
     channel
       .on('broadcast', { event: 'estado' }, (msg) => {
         const p = (msg as { payload?: Record<string, unknown> }).payload;
@@ -448,7 +510,9 @@ export class MensajesService {
           });
         }
       })
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') void channel.track({ at: Date.now() }).catch(() => undefined);
+      });
     return {
       emitir: (accion: PresenciaAccion) => {
         void channel.send({
@@ -458,6 +522,7 @@ export class MensajesService {
         });
       },
       cerrar: () => {
+        void channel.untrack().catch(() => undefined);
         void this.supabase.client.removeChannel(channel);
       },
     };
@@ -603,6 +668,15 @@ export class MensajesService {
         p_duracion_seg: payload['duracion_seg'] ?? 0,
         p_archivo_mime: payload['archivo_mime'] ?? 'audio/webm',
         p_client_id: payload['client_id'],
+      });
+      if (error) throwSyncError(error);
+    });
+    // Reenviar: idempotente por p_client_msg_id (= id de la op). El servidor rechaza borrados.
+    this.sync.register('mensaje_reenviar', async (payload) => {
+      const { error } = await this.supabase.client.rpc('reenviar_mensaje', {
+        p_mensaje_id: payload['mensaje_id'],
+        p_conversacion_id: payload['conversacion_id'],
+        p_client_msg_id: payload['client_id'],
       });
       if (error) throwSyncError(error);
     });

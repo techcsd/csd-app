@@ -3,7 +3,9 @@ import { FormsModule } from '@angular/forms';
 import { Location, NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
-import { MensajesService, Mensaje, StickerPack, Recibo, PresenciaAccion, PendienteMsg } from '../../../core/services/mensajes.service';
+import { MensajesService, Mensaje, StickerPack, Recibo, PresenciaAccion, PendienteMsg, Conversacion } from '../../../core/services/mensajes.service';
+import { aplicarBorrado, esBorrado } from '../../../core/services/mensajes.util';
+import { ProyectosService, ProyectoPickable } from '../../../core/services/proyectos.service';
 import { SyncService } from '../../../core/sync/sync.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { NetworkService } from '../../../core/services/network.service';
@@ -58,6 +60,7 @@ export class MensajesThreadPage implements OnDestroy {
   private fav = inject(StickerFavoritosService);
   private i18n = inject(I18nService);
   private photoViewer = inject(PhotoViewerService);
+  private proyectos = inject(ProyectosService);
 
   /** CM5 — abre la foto del grupo en el visor (sin abrir "Info del grupo"). */
   verFotoGrande(ev: Event, url: string | null | undefined): void {
@@ -161,6 +164,13 @@ export class MensajesThreadPage implements OnDestroy {
   // AV5 — recibos (✓/✓✓/✓✓azul) y presencia ("escribiendo…") de los demás.
   private recibos = signal<Recibo[]>([]);
   presenciaTexto = signal(''); // "escribiendo…" / "grabando…" / "buscando sticker…"
+  /** Presencia (Realtime Presence): cuántos de los demás tienen este hilo abierto ahora. */
+  private enLineaN = signal(0);
+  enLineaTexto = computed(() => {
+    const n = this.enLineaN();
+    if (n <= 0 || !this.online) return '';
+    return this.esGrupo() ? `${n} ${this.i18n.t('en línea')}` : this.i18n.t('en línea');
+  });
 
   // AV4 — editor de sticker (imagen a editar antes de subir) + menús de packs.
   editorImagen = signal<Blob | null>(null);
@@ -337,6 +347,7 @@ export class MensajesThreadPage implements OnDestroy {
       this.conversacionId,
       { id: p.id, nombre: p.nombre ?? this.i18n.t('Alguien') },
       (ev) => this.onPresencia(ev.accion, ev.nombre),
+      (ids) => this.enLineaN.set(ids.length),
     );
   }
 
@@ -372,6 +383,7 @@ export class MensajesThreadPage implements OnDestroy {
         this.titulo.set(conv.nombre || this.i18n.t('Conversación'));
         this.esGrupo.set(conv.tipo === 'grupo');
         this.noLeidosInicial.set(conv.no_leidos ?? 0);
+        this.obraActual.set(conv.proyecto_id ? { id: conv.proyecto_id, nombre: conv.proyecto_nombre ?? '' } : null);
       }
       if (this.esGrupo()) {
         const info = await this.mensajes.grupoInfo(this.conversacionId);
@@ -942,6 +954,8 @@ export class MensajesThreadPage implements OnDestroy {
   // El servidor aún no tiene «responder a» ni «borrar para mí» ni «reenviar» (listar_mensajes/enviar_mensaje no los
   // traen): por eso solo se ofrecen Responder (cita en el propio texto, «> Autor: …») y Copiar.
   menuMsg = signal<Mensaje | null>(null);
+  /** Paso de confirmación de «Eliminar» dentro del mismo menú. */
+  confirmandoBorrar = signal(false);
   respondiendoA = signal<Mensaje | null>(null);
   private largoTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -958,7 +972,92 @@ export class MensajesThreadPage implements OnDestroy {
   }
   abrirMenuMsg(m: Mensaje): void {
     this.largoCancelar();
+    this.confirmandoBorrar.set(false);
     this.menuMsg.set(m);
+  }
+  esBorrado(m: Mensaje): boolean {
+    return esBorrado(m);
+  }
+  esReenviado(m: Mensaje): boolean {
+    return !!m.reenviado_de && !esBorrado(m);
+  }
+  /** Solo mensajes propios ya confirmados por el servidor, y con red (el borrado no pasa por el outbox). */
+  puedeBorrar(m: Mensaje): boolean {
+    return this.esMio(m) && !esBorrado(m) && !this.pendEstado().has(m.id) && this.online;
+  }
+  puedeReenviar(m: Mensaje): boolean {
+    return !esBorrado(m) && m.tipo !== 'sistema' && !this.pendEstado().has(m.id);
+  }
+  pedirBorrar(): void {
+    this.confirmandoBorrar.set(true);
+  }
+  async borrarMsg(m: Mensaje): Promise<void> {
+    this.menuMsg.set(null);
+    this.confirmandoBorrar.set(false);
+    try {
+      await this.mensajes.borrarMensaje(m.id);
+      const ahora = new Date().toISOString();
+      this.lista.update((l) => l.map((x) => (x.id === m.id ? aplicarBorrado({ ...x, deleted_at: ahora }) : x)));
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo eliminar el mensaje.'));
+    }
+  }
+
+  // ── Reenviar ────────────────────────────────────────────────────────────────
+  reenviarMsg = signal<Mensaje | null>(null);
+  destinos = signal<Conversacion[]>([]);
+  cargandoDestinos = signal(false);
+  async abrirReenviar(m: Mensaje): Promise<void> {
+    this.menuMsg.set(null);
+    this.reenviarMsg.set(m);
+    this.cargandoDestinos.set(true);
+    try {
+      this.destinos.set((await this.mensajes.listarConversaciones()).filter((c) => c.tipo !== 'agente'));
+    } catch {
+      this.destinos.set([]);
+    } finally {
+      this.cargandoDestinos.set(false);
+    }
+  }
+  nombreDestino(c: Conversacion): string {
+    return c.nombre || this.i18n.t('Conversación');
+  }
+  async reenviarA(c: Conversacion): Promise<void> {
+    const m = this.reenviarMsg();
+    if (!m) return;
+    this.reenviarMsg.set(null);
+    try {
+      await this.mensajes.reenviarMensaje(m.id, c.id, this.resumen(m));
+      this.toast.show(this.i18n.t('Reenviando…'), 'info');
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo reenviar el mensaje.'));
+    }
+  }
+
+  // ── Obra de la conversación ─────────────────────────────────────────────────
+  obraActual = signal<{ id: string; nombre: string } | null>(null);
+  obraAbierta = signal(false);
+  obrasLista = signal<ProyectoPickable[]>([]);
+  async abrirObra(): Promise<void> {
+    this.obraAbierta.set(true);
+    try {
+      this.obrasLista.set(await this.proyectos.getProyectosPickables());
+    } catch {
+      this.obrasLista.set([]);
+    }
+  }
+  async asignarObra(p: ProyectoPickable | null): Promise<void> {
+    this.obraAbierta.set(false);
+    if (!this.online) {
+      this.toast.error(this.i18n.t('Necesitas conexión para cambiar la obra.'));
+      return;
+    }
+    try {
+      await this.mensajes.asignarObra(this.conversacionId, p?.id ?? null);
+      this.obraActual.set(p ? { id: p.id, nombre: p.nombre } : null);
+    } catch {
+      this.toast.error(this.i18n.t('No se pudo cambiar la obra.'));
+    }
   }
   responderA(m: Mensaje): void {
     this.menuMsg.set(null);

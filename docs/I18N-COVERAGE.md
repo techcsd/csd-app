@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.81%** · **Kreyòl: 99.81%** (9403 textos medidos en 319 pantallas)
-- Textos con t(): 9398 · sin t(): 5
+- **English: 99.81%** · **Kreyòl: 99.81%** (9419 textos medidos en 319 pantallas)
+- Textos con t(): 9414 · sin t(): 5
 - Pantallas `enforce:true`: 255 de 319
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -103,10 +103,10 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/legal | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/legal/contratos | 48 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/legal/expedientes | 55 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mensajes | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/mensajes | 25 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/grupo-info | 36 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/nuevo-grupo | 16 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mensajes/thread | 78 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/mensajes/thread | 93 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mi-agente | 77 | 1 | 8 | 8 | 88% | 88% |  |
 | pages/mi-agente/oficina | 1 | 0 | 1 | 1 | 0% | 0% |  |
 | pages/mi-rendimiento | 39 | 0 | 0 | 0 | 100% | 100% | ✅ |
