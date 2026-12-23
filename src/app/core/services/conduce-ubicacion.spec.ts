@@ -152,3 +152,26 @@ describe('fijar ubicación: P0002 (conduce no encontrado) es permanente (EB-09)'
     await expect(handlers['conduce_simple']({ ...base, ubicacion_origen_id: UBIC }, {})).rejects.toMatchObject({ code: 'P0002', kind: 'no-encontrado' });
   });
 });
+
+describe('EM11.5: vincular un conduce suelto al aprobar', () => {
+  const REQ = 'r0000000-0000-0000-0000-000000000001';
+  it('conducesSueltos llama conduces_sin_vincular con la obra', async () => {
+    const { conduces, llamadas } = montar({ conduces_sin_vincular: { data: [{ id: SALIDA, fecha: '2026-12-22' }], error: null } });
+    const r = await conduces.conducesSueltos('p1');
+    expect(llamadas[0]).toEqual({ fn: 'conduces_sin_vincular', args: { p_proyecto_id: 'p1' } });
+    expect(r).toHaveLength(1);
+  });
+  it('conducesSueltos degrada a [] si la RPC falla', async () => {
+    const { conduces } = montar({ conduces_sin_vincular: { data: null, error: { message: 'x' } } });
+    expect(await conduces.conducesSueltos(null)).toEqual([]);
+  });
+  it('vincularConduceSuelto usa requisicion_vincular_conduce con args por nombre', async () => {
+    const { conduces, llamadas } = montar();
+    await conduces.vincularConduceSuelto(REQ, SALIDA);
+    expect(llamadas[0]).toEqual({ fn: 'requisicion_vincular_conduce', args: { p_solicitud_id: REQ, p_salida_id: SALIDA } });
+  });
+  it('vincularConduceSuelto propaga el error del servidor (sin permiso)', async () => {
+    const { conduces } = montar({ requisicion_vincular_conduce: { data: null, error: { message: 'No tienes permiso para vincular conduces a la requisición.' } } });
+    await expect(conduces.vincularConduceSuelto(REQ, SALIDA)).rejects.toThrow('No tienes permiso');
+  });
+});

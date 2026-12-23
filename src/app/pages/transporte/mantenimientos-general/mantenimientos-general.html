@@ -115,7 +115,7 @@
 
 <!-- Nuevo: elegir vehículo -->
 @if (eligiendoVehiculo()) {
-  <div class="mant-gen__picker" role="dialog" aria-modal="true">
+  <div class="mant-gen__picker" role="dialog" aria-modal="true" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
     <div class="mant-gen__picker-box">
       <button type="button" class="mant-gen__picker-close" (click)="cancelarNuevo()" aria-label="Cerrar">✕</button>
       <app-vehiculo-picker

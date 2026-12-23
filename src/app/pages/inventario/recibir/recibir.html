@@ -253,7 +253,7 @@
 
     <!-- Lightbox de la foto del despacho -->
     @if (lightbox() && despachoFotoUrl(); as url) {
-      <div class="con-lightbox" (click)="lightbox.set(false)">
+      <div class="con-lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="lightbox.set(false)">
         <img [src]="url" [alt]="'Foto del despacho' | t" />
         <button type="button" class="con-lightbox__x" [attr.aria-label]="'Cerrar' | t">✕</button>
       </div>

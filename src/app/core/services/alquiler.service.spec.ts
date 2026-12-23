@@ -85,4 +85,31 @@ describe('AlquilerService (EM10)', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { message: 'Más de 16 horas', code: '22023' } });
     await expect(handlers.get('alquiler_reporte')!(enqueue.mock.calls[0][0].payload, {})).rejects.toBeTruthy();
   });
+
+  describe('reportes (alquiler_mis_reportes con degradación)', () => {
+    const contrato = { id: 'c1', reportes: [{ id: 'r0', fecha: '2026-12-21', estado: 'por_revisar', horas: 7 }] } as never;
+
+    it('con la RPC: devuelve el detalle completo', async () => {
+      const { svc, rpc } = montar();
+      rpc.mockResolvedValueOnce({ data: [{ id: 'r1', fecha: '2026-12-22', estado: 'por_revisar', horas: 8, hora_inicio: '07:00' }], error: null });
+      const r = await svc.reportes(contrato);
+      expect(rpc).toHaveBeenCalledWith('alquiler_mis_reportes', { p_contrato: 'c1', p_dias: 14 });
+      expect(r.completo).toBe(true);
+      expect(r.dias[0].id).toBe('r1');
+    });
+    it.each([['PGRST202'], ['42883'], ['404']])('RPC inexistente (%s): cae al resumen de alquiler_mis_contratos', async (code) => {
+      const { svc, rpc } = montar();
+      rpc.mockResolvedValueOnce({ data: null, error: { code, message: 'no existe' } });
+      const r = await svc.reportes(contrato);
+      expect(r.completo).toBe(false);
+      expect(r.dias[0].id).toBe('r0');
+    });
+    it('sin señal (la llamada lanza): degrada sin romper', async () => {
+      const { svc, rpc } = montar();
+      rpc.mockRejectedValueOnce(new Error('Failed to fetch'));
+      const r = await svc.reportes(contrato);
+      expect(r.completo).toBe(false);
+      expect(r.dias).toHaveLength(1);
+    });
+  });
 });

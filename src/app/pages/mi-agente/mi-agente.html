@@ -291,7 +291,7 @@
 
   @if (informeAbierto(); as i) {
     <!-- Vista de lectura del reporte -->
-    <div class="agt__lectura" role="dialog" aria-modal="true">
+    <div class="agt__lectura" role="dialog" aria-modal="true" animate.enter="mv-fade-in" animate.leave="mv-fade-out">
       <header class="agt__lectura-head">
         <button type="button" class="agt__back" (click)="cerrarInforme()" [attr.aria-label]="'Cerrar' | t">✕</button>
         <h2 class="agt__title">{{ tituloInforme(i) }}</h2>

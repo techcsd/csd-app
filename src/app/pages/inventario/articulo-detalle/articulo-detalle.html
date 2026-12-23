@@ -104,7 +104,7 @@
   </div>
 
   @if (lightbox() && articulo()?.imagen_url; as url) {
-    <div class="art__lightbox" (click)="lightbox.set(false)">
+    <div class="art__lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="lightbox.set(false)">
       <img [src]="url" alt="Foto del artículo" />
       <button type="button" class="art__lightbox-x" aria-label="Cerrar">✕</button>
     </div>

@@ -6869,5 +6869,8 @@
   "Volví al trabajo": "I am back at work",
   "Cuando retomas después de una pausa": "When you resume after a break",
   "Cuando terminas el día": "When you finish the day",
-  "Lectura del horómetro (alquiler)": "Hour meter reading (rental)"
+  "Lectura del horómetro (alquiler)": "Hour meter reading (rental)",
+  "Vincular un conduce suelto (opcional)": "Link a loose delivery note (optional)",
+  "Conduce vinculado a la requisición.": "Delivery note linked to the requisition.",
+  "La requisición se aprobó, pero no se pudo vincular el conduce.": "The requisition was approved, but the delivery note could not be linked."
 }
