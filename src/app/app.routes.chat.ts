@@ -38,6 +38,9 @@ export const routesChat: Routes = [
   { path: 'mensajes', redirectTo: 'chats', pathMatch: 'full' },
   // Mi agente también vive en CSD Chat (conversación fija + pantalla completa).
   { path: 'mi-agente', canActivate: [authGuard, pinOpcionalGuard], loadComponent: () => import('./pages/mi-agente/mi-agente').then((m) => m.MiAgentePage) },
+  // 2.87.7 — actualización in-app: el banner «Nueva versión disponible» y la push de versión navegan a /actualizar.
+  // Sin esta ruta el comodín `**` los mandaba a Chats y CSD Chat no se podía actualizar desde la app (desde 2.84.0).
+  { path: 'actualizar', canActivate: [authGuard], loadComponent: () => import('./pages/actualizar/actualizar').then((m) => m.ActualizarPage) },
   { path: 'home', redirectTo: 'chats', pathMatch: 'full' },
   { path: '**', redirectTo: 'chats' },
 ];
