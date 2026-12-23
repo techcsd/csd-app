@@ -1,5 +1,12 @@
 # HANDOFF — CSD App
 
+## 23-dic-2026 — Hotfixes Alquiler 2.87.1 → 2.87.3 (todo EN PROD)
+
+**En dev / En prod:** **En prod:** 2.87.3 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima` sigue en 2.71.5); `csd-app-latest.apk` y `csd-chat-latest.apk` en el bucket de prod; PWA `app.`/`chat.`. **En dev:** versión registrada con `--register-only` (sin APK dev). **Sin prueba en teléfono** (cable roto): casillas en `qa/release-2.87.1.md`, `2.87.2.md`, `2.87.3.md`.
+- 2.87.1: Alquiler por foto del horómetro + motivo; combustible con foto/galones/conduce. 2.87.2: externo solo si su ÚNICO rol es `alquiler_externo` (caso Papo). 2.87.3: gestor = admin o rol distinto del externo con módulo `alquiler` (caso Raykler).
+- SGC aplicado en dev y prod: `sql/2026-12-22-hf2-externo-solo-rol-unico.sql` y `sql/2026-12-23-hf3-gestor-por-rol-propio.sql` (+ reversas); data-fix `scripts/data-fixes/2026-12-22-asignar-papo-alq-00004.sql`. **Pendiente (sesión SGC):** mergear a `dev` los PRs de hf2 (#517) y hf3 para que el repo coincida con la BD.
+- Pendiente: panel web «Horas de uso» (SGC 1.249.2) bloqueado por el tope diario de despliegues de Vercel Hobby; EM11.5, barrido de movimiento EM6, SQL `sql-para-sgc/2026-12-22-em10-app-lectura-reportes.sql`, revisar traducciones ht.
+
 ## 22-dic-2026 — Hotfix Alquiler: solo foto del horómetro — v2.87.1
 
 **En dev / En prod:** **En dev:** 2.87.1 (ver abajo). **En prod:** sigue 2.87.0; 2.87.1 espera a que SGC (migración hf-alquiler-lecturas-foto, edge alquiler-leer-horometro y panel Horas de uso) esté en prod (la sesión SGC avisa). Sin prueba en teléfono (`qa/release-2.87.1.md`).
