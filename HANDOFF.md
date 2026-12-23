@@ -1,5 +1,15 @@
 # HANDOFF — CSD App
 
+## 23-dic-2026 — Release 2.87.7 (hotfix de 2.87.5, probado en teléfono real) — EN PROD
+
+**En dev / En prod:** **En prod:** 2.87.7 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima=false`, mínima sigue en 2.71.5); `release-check` 4/4; descargas HTTP 200: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk`, `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-chat-latest.apk`, PWA `app.`/`chat.sgcconstructorasd.com`. **En dev:** versión registrada (`--register-only`, ambos productos). 2.87.6 (Mi agente) quedó superada por 2.87.7.
+- **Probado por Claude en un Xiaomi M2101K6G (adb, prod real, usuario QA `qa_logistica`):** borrar mensaje (persiste, `deleted_at`), reenviar (`reenviado_de`), asignar/quitar obra + chip Obras + sub-filtro, y 2.84.3 → 2.87.5 instalado encima sin error de firma.
+- **Fallos hallados y corregidos:** (1) «Mi agente» guarda sus mensajes con `autor_id` = el usuario (`remitente_agente=true`) → la lista pintaba el ✓ y el hilo permitía borrarlos; ahora sin check ni «Eliminar» y el título dice «Mi agente» (2.87.6). (2) **CSD Chat no podía actualizarse desde la app desde 2.84.0**: `routesChat` no tenía `/actualizar` y el comodín `**` redirigía a Chats (banner «Nueva versión» y push de versión no hacían nada); ahora existe la ruta (2.87.7) + prueba en `producto.spec.ts`.
+- **ATENCIÓN usuarios de CSD Chat 2.87.5/2.87.6:** el banner no los puede actualizar; deben instalar `csd-chat-latest.apk` a mano UNA vez (o /instalar). Desde 2.87.7 la actualización in-app existe. Falta probarla end-to-end con la siguiente versión.
+- **No probado (necesita dos teléfonos/usuarios):** doble check «entregado/leído» y presencia «En línea».
+- **Gotcha:** un mensaje con `autor_id` = yo no siempre es mío (agente). Y cualquier ruta nueva que use CSD App con `router.navigate` debe existir también en `app.routes.chat.ts`.
+- **Pendiente de Xaviel (no es código):** política de privacidad y formularios Play/App Store (CI13); confirmar proveedor de IA de la edge `alquiler-leer-horometro`; revisión de ht por hablante nativo (`docs/i18n-revision-ht-2874.md`); probar en su teléfono 2.87.1–2.87.7; que Raykler/Papo actualicen o cierren/abran sesión. En el teléfono de pruebas quedó el PIN de CSD Chat restablecido y chats QA de prueba (QA capataz, QA admin) en prod.
+
 ## 23-dic-2026 — Release 2.87.5 (CSD Chat: borrar, reenviar, doble check, filtro Obras, presencia) — EN PROD
 
 **En dev / En prod:** **En prod:** 2.87.5 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima=false`, mínima sigue en 2.71.5); `release-check` 4/4; descargas verificadas HTTP 200: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk`, `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-chat-latest.apk` (y las versionadas 2.87.5), PWA `app.`/`chat.sgcconstructorasd.com`. **En dev:** versión registrada (`--register-only`, ambos productos). **Sin prueba en teléfono** (`qa/release-2.87.5.md`, casillas sin marcar).
