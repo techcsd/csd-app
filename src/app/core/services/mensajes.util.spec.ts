@@ -57,6 +57,8 @@ describe('mensajes.util', () => {
     expect(ultimoEsMio(conv({ ultimo_autor_id: 'yo' }), 'yo')).toBe(true);
     expect(ultimoEsMio(conv({ ultimo_autor_id: 'otro' }), 'yo')).toBe(false);
     expect(ultimoEsMio(conv({ ultimo_autor_id: 'yo', ultimo_deleted_at: 'x' }), 'yo')).toBe(false);
+    // «Mi agente» guarda sus mensajes con autor_id = yo: nunca se pinta el check
+    expect(ultimoEsMio(conv({ ultimo_autor_id: 'yo', tipo: 'agente' }), 'yo')).toBe(false);
   });
   it('enLineaOtros excluye al propio usuario', () => {
     expect(enLineaOtros(['yo', 'a', 'a'], 'yo')).toEqual(['a']);

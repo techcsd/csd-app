@@ -154,6 +154,8 @@ export class MensajesThreadPage implements OnDestroy {
   // AN6 — meta de la conversación para el header (grupo → tappable + avatar).
   titulo = signal(this.i18n.t('Conversación'));
   esGrupo = signal(false);
+  /** «Mi agente»: sus mensajes llevan autor_id = yo, pero no son míos (no se borran). */
+  esAgente = signal(false);
   avatarUrl = signal<string | null>(null);
   subtitulo = signal('');
 
@@ -380,7 +382,8 @@ export class MensajesThreadPage implements OnDestroy {
     try {
       const conv = (await this.mensajes.listarConversaciones()).find((c) => c.id === this.conversacionId);
       if (conv) {
-        this.titulo.set(conv.nombre || this.i18n.t('Conversación'));
+        this.esAgente.set(conv.tipo === 'agente');
+        this.titulo.set(conv.nombre || this.i18n.t(conv.tipo === 'agente' ? 'Mi agente' : 'Conversación'));
         this.esGrupo.set(conv.tipo === 'grupo');
         this.noLeidosInicial.set(conv.no_leidos ?? 0);
         this.obraActual.set(conv.proyecto_id ? { id: conv.proyecto_id, nombre: conv.proyecto_nombre ?? '' } : null);
@@ -983,7 +986,7 @@ export class MensajesThreadPage implements OnDestroy {
   }
   /** Solo mensajes propios ya confirmados por el servidor, y con red (el borrado no pasa por el outbox). */
   puedeBorrar(m: Mensaje): boolean {
-    return this.esMio(m) && !esBorrado(m) && !this.pendEstado().has(m.id) && this.online;
+    return this.esMio(m) && !this.esAgente() && !esBorrado(m) && !this.pendEstado().has(m.id) && this.online;
   }
   puedeReenviar(m: Mensaje): boolean {
     return !esBorrado(m) && m.tipo !== 'sistema' && !this.pendEstado().has(m.id);
