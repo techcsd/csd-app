@@ -73,7 +73,9 @@ export function estadoUltimo(recibos: Recibo[], ultimoAt: string | null): Estado
 }
 
 /** ¿El último mensaje de la conversación es mío (y no está borrado)? */
-export function ultimoEsMio(c: Pick<Conversacion, 'ultimo_autor_id' | 'ultimo_deleted_at'>, yo: string | null | undefined): boolean {
+export function ultimoEsMio(c: Pick<Conversacion, 'ultimo_autor_id' | 'ultimo_deleted_at'> & { tipo?: string }, yo: string | null | undefined): boolean {
+  // «Mi agente»: sus mensajes se guardan con autor_id = el usuario (remitente_agente), pero NO son míos: sin check.
+  if (c.tipo === 'agente') return false;
   return !!yo && !c.ultimo_deleted_at && c.ultimo_autor_id === yo;
 }
 
