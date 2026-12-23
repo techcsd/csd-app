@@ -106,8 +106,8 @@
 
   <!-- CC3 — modal Establecer contraseña -->
   @if (setPwFor(); as u) {
-    <div class="ausr-modal" (click)="cerrarSetPassword()">
-      <div class="ausr-modal__box" (click)="$event.stopPropagation()">
+    <div class="ausr-modal" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarSetPassword()">
+      <div class="ausr-modal__box" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h2 class="ausr-modal__t">{{ 'Establecer contraseña' | t }}</h2>
         <p class="ausr-modal__sub">{{ u.nombre }}</p>
 

@@ -69,7 +69,7 @@
   </div>
 
   @if (lightboxUrl(); as lb) {
-    <div class="ech__lightbox" (click)="cerrarLightbox()">
+    <div class="ech__lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarLightbox()">
       <button type="button" class="ech__lightbox-x" (click)="cerrarLightbox()" aria-label="Cerrar">✕</button>
       <img [src]="lb" alt="Foto" />
     </div>

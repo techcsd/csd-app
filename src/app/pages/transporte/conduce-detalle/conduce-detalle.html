@@ -316,7 +316,7 @@
 
   <!-- AS5 — lightbox de evidencia -->
   @if (lightboxUrl(); as url) {
-    <div class="cdet__lightbox" (click)="cerrarLightbox()">
+    <div class="cdet__lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarLightbox()">
       <img [src]="url" [attr.alt]="'Evidencia' | t" />
       <button type="button" class="cdet__lightbox-close" (click)="cerrarLightbox()" [attr.aria-label]="'Cerrar' | t">✕</button>
     </div>

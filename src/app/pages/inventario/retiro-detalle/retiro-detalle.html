@@ -83,8 +83,8 @@
 
   <!-- Cancelar con motivo -->
   @if (confirmarCancelar()) {
-    <div class="ret-modal" (click)="cancelarCancelacion()">
-      <div class="ret-modal__box" (click)="$event.stopPropagation()">
+    <div class="ret-modal" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cancelarCancelacion()">
+      <div class="ret-modal__box" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h3 class="ret-modal__title">{{ 'Cancelar retiro' | t }}</h3>
         <p class="ret-modal__msg">{{ 'Escribe el motivo de la cancelación (obligatorio).' | t }}</p>
         <textarea class="field" rows="3" [ngModel]="motivoCancelar()" (ngModelChange)="motivoCancelar.set($event)" [placeholder]="'Motivo' | t"></textarea>

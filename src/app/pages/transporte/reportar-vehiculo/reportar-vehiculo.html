@@ -149,7 +149,7 @@
 
   <!-- X3-app — ver foto/acta en grande sin salir de la app -->
   @if (lightboxUrl(); as url) {
-    <div class="repv__lightbox" (click)="cerrarLightbox()">
+    <div class="repv__lightbox" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cerrarLightbox()">
       <img class="repv__lightbox-img" [src]="url" alt="Vista ampliada" />
       <button type="button" class="repv__lightbox-close" (click)="cerrarLightbox()" aria-label="Cerrar">✕</button>
     </div>

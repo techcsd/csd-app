@@ -127,8 +127,8 @@
 
   <!-- Anular con motivo -->
   @if (anularPaso()) {
-    <div class="ced__modal" (click)="cancelarAnular()">
-      <div class="ced__modal-box" (click)="$event.stopPropagation()">
+    <div class="ced__modal" animate.enter="mv-fade-in" animate.leave="mv-fade-out" (click)="cancelarAnular()">
+      <div class="ced__modal-box" animate.enter="mv-pop-in" animate.leave="mv-pop-out" (click)="$event.stopPropagation()">
         <h2 class="ced__modal-t">{{ 'Anular conduce externo' | t }}</h2>
         <p class="ced__modal-sub">{{ 'Esta acción no borra: deja el conduce como anulado con tu motivo.' | t }}</p>
         <textarea
