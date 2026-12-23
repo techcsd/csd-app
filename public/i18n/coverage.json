@@ -1,8 +1,8 @@
 {
   "en": 99.81,
   "ht": 99.81,
-  "literales": 9403,
-  "conT": 9398,
+  "literales": 9419,
+  "conT": 9414,
   "sinT": 5,
   "pantallas": 319,
   "byScreen": {
@@ -823,7 +823,7 @@
       "ht": 100
     },
     "pages/mensajes": {
-      "conT": 24,
+      "conT": 25,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -847,7 +847,7 @@
       "ht": 100
     },
     "pages/mensajes/thread": {
-      "conT": 78,
+      "conT": 93,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

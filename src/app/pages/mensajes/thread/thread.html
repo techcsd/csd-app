@@ -18,11 +18,17 @@
         <span class="thread__title">{{ titulo() }}</span>
         @if (presenciaTexto()) {
           <span class="thread__sub thread__sub--typing">{{ presenciaTexto() }}</span>
+        } @else if (enLineaTexto()) {
+          <span class="thread__sub thread__sub--online">{{ enLineaTexto() }}</span>
         } @else if (esGrupo() && subtitulo()) {
           <span class="thread__sub">{{ subtitulo() }} · {{ 'toca para ver info' | t }}</span>
         }
+        @if (obraActual(); as ob) {
+          <span class="thread__sub thread__sub--obra">{{ ob.nombre }}</span>
+        }
       </span>
     </button>
+    <button type="button" class="thread__hact" (click)="abrirObra()" [attr.aria-label]="'Obra de la conversación' | t"><app-icon name="obras" [size]="22" /></button>
     @if (esGrupo()) {
       <button type="button" class="thread__hact" (click)="abrirInfo()" [attr.aria-label]="'Información del grupo' | t">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 5a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 7zm1.4 10.5h-2.8v-6h2.8z"/></svg>
@@ -52,6 +58,8 @@
     }
   </ng-template>
 
+  <ng-template #fwd><span class="thread__fwd"><app-icon name="responder" [size]="12" /> {{ 'Reenviado' | t }}</span></ng-template>
+
   <div class="thread__body" #scroller>
     @if (loading()) {
       <app-skeleton [rows]="5" />
@@ -65,12 +73,23 @@
         }
         @if (esSistema(m)) {
           <div class="thread__evento"><span>{{ m.contenido }}</span></div>
-        } @else if (esSticker(m)) {
-          <div class="thread__msg thread__msg--sticker" [class.thread__msg--mio]="esMio(m)">
+        } @else if (esBorrado(m)) {
+          <!-- Borrado suave: nunca contenido ni adjunto -->
+          <div class="thread__msg" [class.thread__msg--mio]="esMio(m)">
             @if (!esMio(m) && esGrupo()) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
+            <span class="thread__burbuja thread__burbuja--borrado">
+              {{ 'Mensaje eliminado' | t }}
+              <span class="thread__meta thread__meta--in"><span class="thread__hora">{{ fmtHora(m.created_at) }}</span></span>
+            </span>
+          </div>
+        } @else if (esSticker(m)) {
+          <div class="thread__msg thread__msg--sticker" [class.thread__msg--mio]="esMio(m)"
+            (pointerdown)="esMio(m) && largoIniciar(m)" (pointerup)="largoCancelar()" (pointermove)="largoCancelar()" (pointercancel)="largoCancelar()" (pointerleave)="largoCancelar()">
+            @if (!esMio(m) && esGrupo()) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
+            @if (esReenviado(m)) { <ng-container [ngTemplateOutlet]="fwd" /> }
             <!-- AV4 — long-press (menú contextual) sobre un sticker recibido → guardar -->
             <img class="thread__sticker" [src]="stickerUrl(m.archivo_path)" [alt]="'Sticker' | t" loading="lazy"
-              (contextmenu)="$event.preventDefault(); abrirCtxSticker(m)" />
+              (contextmenu)="$event.preventDefault(); esMio(m) ? abrirMenuMsg(m) : abrirCtxSticker(m)" />
             <span class="thread__meta">
               <span class="thread__hora">{{ fmtHora(m.created_at) }}</span>
               <ng-container [ngTemplateOutlet]="tick" [ngTemplateOutletContext]="{ $implicit: m }" />
@@ -78,8 +97,10 @@
           </div>
         } @else if (esAudio(m)) {
           <!-- AV5 — nota de voz con player inline -->
-          <div class="thread__msg thread__msg--audio" [class.thread__msg--mio]="esMio(m)">
+          <div class="thread__msg thread__msg--audio" [class.thread__msg--mio]="esMio(m)"
+            (pointerdown)="largoIniciar(m)" (pointerup)="largoCancelar()" (pointermove)="largoCancelar()" (pointercancel)="largoCancelar()" (pointerleave)="largoCancelar()">
             @if (!esMio(m) && esGrupo()) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
+            @if (esReenviado(m)) { <ng-container [ngTemplateOutlet]="fwd" /> }
             <div class="thread__burbuja thread__burbuja--audio">
               @if (audioUrl(m); as au) {
                 <app-voice-player [src]="au" [duracion]="m.duracion_seg ?? null" [msgId]="m.id" [orden]="i" [mio]="esMio(m)" />
@@ -97,6 +118,7 @@
             (pointerdown)="largoIniciar(m)" (pointerup)="largoCancelar()" (pointermove)="largoCancelar()" (pointercancel)="largoCancelar()" (pointerleave)="largoCancelar()"
             (contextmenu)="$event.preventDefault(); abrirMenuMsg(m)">
             @if (!esMio(m) && esGrupo()) { <span class="thread__autor">{{ m.autor_nombre }}</span> }
+            @if (esReenviado(m)) { <ng-container [ngTemplateOutlet]="fwd" /> }
             @if (esImagen(m)) {
               @if (urlAdjunto(m); as u) {
                 <button type="button" class="thread__img-btn" (click)="verImagen(m)">
@@ -356,11 +378,58 @@
   @if (menuMsg(); as mm) {
     <div class="thread__adj-backdrop" (click)="menuMsg.set(null)"></div>
     <div class="thread__ctx thread__ctx--msg" role="menu">
-      <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="responderA(mm)"><app-icon name="responder" [size]="20" /> {{ 'Responder' | t }}</button>
-      @if (mm.contenido) {
-        <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="copiarMsg(mm)"><app-icon name="copiar" [size]="20" /> {{ 'Copiar' | t }}</button>
+      @if (confirmandoBorrar()) {
+        <p class="thread__ctx-txt">{{ '¿Eliminar este mensaje para todos?' | t }}</p>
+        <button type="button" class="thread__ctx-op thread__ctx-op--peligro" role="menuitem" (click)="borrarMsg(mm)">{{ 'Eliminar' | t }}</button>
+      } @else {
+        @if (mm.tipo !== 'audio' && mm.tipo !== 'sticker') {
+          <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="responderA(mm)"><app-icon name="responder" [size]="20" /> {{ 'Responder' | t }}</button>
+        }
+        @if (puedeReenviar(mm)) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="abrirReenviar(mm)"><app-icon name="share" [size]="20" /> {{ 'Reenviar' | t }}</button>
+        }
+        @if (mm.contenido) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--alt" role="menuitem" (click)="copiarMsg(mm)"><app-icon name="copiar" [size]="20" /> {{ 'Copiar' | t }}</button>
+        }
+        @if (puedeBorrar(mm)) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--peligro" role="menuitem" (click)="pedirBorrar()"><app-icon name="cerrar" [size]="20" /> {{ 'Eliminar' | t }}</button>
+        }
       }
       <button type="button" class="thread__ctx-op thread__ctx-op--cancel" (click)="menuMsg.set(null)">{{ 'Cancelar' | t }}</button>
+    </div>
+  }
+
+  <!-- Reenviar: elegir la conversación destino -->
+  @if (reenviarMsg()) {
+    <div class="thread__adj-backdrop" (click)="reenviarMsg.set(null)"></div>
+    <div class="thread__ctx thread__ctx--lista" role="dialog" [attr.aria-label]="'Reenviar a' | t">
+      <p class="thread__ctx-txt">{{ 'Reenviar a' | t }}</p>
+      <div class="thread__ctx-scroll">
+        @if (cargandoDestinos()) {
+          <p class="thread__ctx-txt">{{ 'Cargando…' | t }}</p>
+        }
+        @for (c of destinos(); track c.id) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--alt" (click)="reenviarA(c)">{{ nombreDestino(c) }}</button>
+        }
+      </div>
+      <button type="button" class="thread__ctx-op thread__ctx-op--cancel" (click)="reenviarMsg.set(null)">{{ 'Cancelar' | t }}</button>
+    </div>
+  }
+
+  <!-- Obra de la conversación: asignar / quitar -->
+  @if (obraAbierta()) {
+    <div class="thread__adj-backdrop" (click)="obraAbierta.set(false)"></div>
+    <div class="thread__ctx thread__ctx--lista" role="dialog" [attr.aria-label]="'Obra de la conversación' | t">
+      <p class="thread__ctx-txt">{{ 'Obra de la conversación' | t }}</p>
+      <div class="thread__ctx-scroll">
+        @if (obraActual()) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--peligro" (click)="asignarObra(null)">{{ 'Quitar obra' | t }}</button>
+        }
+        @for (p of obrasLista(); track p.id) {
+          <button type="button" class="thread__ctx-op thread__ctx-op--alt" [class.thread__ctx-op--on]="obraActual()?.id === p.id" (click)="asignarObra(p)">{{ p.nombre }}</button>
+        }
+      </div>
+      <button type="button" class="thread__ctx-op thread__ctx-op--cancel" (click)="obraAbierta.set(false)">{{ 'Cancelar' | t }}</button>
     </div>
   }
 

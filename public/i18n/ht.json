@@ -6735,5 +6735,18 @@
   "Lectura del horómetro (alquiler)": "Lekti konteur èdtan (lwaj)",
   "Vincular un conduce suelto (opcional)": "Lye yon konduse ki pa gen rekizisyon (opsyonèl)",
   "Conduce vinculado a la requisición.": "Konduse a lye ak rekizisyon an.",
-  "La requisición se aprobó, pero no se pudo vincular el conduce.": "Rekizisyon an apwouve, men pa t posib lye konduse a."
+  "La requisición se aprobó, pero no se pudo vincular el conduce.": "Rekizisyon an apwouve, men pa t posib lye konduse a.",
+  "Mensaje eliminado": "Mesaj efase",
+  "en línea": "sou entènèt",
+  "No se pudo eliminar el mensaje.": "Nou pa t kapab efase mesaj la.",
+  "Reenviando…": "N ap voye l ankò…",
+  "No se pudo reenviar el mensaje.": "Nou pa t kapab voye mesaj la ankò.",
+  "Necesitas conexión para cambiar la obra.": "Ou bezwen koneksyon pou chanje chantye a.",
+  "No se pudo cambiar la obra.": "Nou pa t kapab chanje chantye a.",
+  "Reenviado": "Voye ankò",
+  "¿Eliminar este mensaje para todos?": "Efase mesaj sa a pou tout moun?",
+  "Reenviar": "Voye ankò",
+  "Reenviar a": "Voye ankò bay",
+  "Obra de la conversación": "Chantye konvèsasyon an",
+  "Quitar obra": "Retire chantye"
 }

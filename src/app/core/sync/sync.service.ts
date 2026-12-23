@@ -615,7 +615,7 @@ export class SyncService {
   async opsMensajeria(
     conversacionId: string,
   ): Promise<Array<{ op: OutboxOp; fotos: Array<{ slot: string; blob: Blob }> }>> {
-    const TIPOS = new Set(['mensaje_enviar', 'nota_voz_enviar', 'sticker_enviar']);
+    const TIPOS = new Set(['mensaje_enviar', 'nota_voz_enviar', 'sticker_enviar', 'mensaje_reenviar']);
     const ops = (await db.outbox.orderBy('created_local').toArray()).filter(
       (o) => TIPOS.has(o.tipo_op) && o.payload['conversacion_id'] === conversacionId,
     );
