@@ -6732,5 +6732,8 @@
   "Volví al trabajo": "Mwen tounen travay",
   "Cuando retomas después de una pausa": "Lè w repran apre yon poz",
   "Cuando terminas el día": "Lè w fini jounen an",
-  "Lectura del horómetro (alquiler)": "Lekti konpteur èdtan (lokasyon)"
+  "Lectura del horómetro (alquiler)": "Lekti konpteur èdtan (lokasyon)",
+  "Vincular un conduce suelto (opcional)": "Lye yon konduse ki pa gen rekizisyon (opsyonèl)",
+  "Conduce vinculado a la requisición.": "Konduse a lye ak rekizisyon an.",
+  "La requisición se aprobó, pero no se pudo vincular el conduce.": "Rekizisyon an apwouve, men pa t posib lye konduse a."
 }
