@@ -220,6 +220,17 @@ export interface ConduceExternoSinVincular {
   mismo_proyecto?: boolean | null;
 }
 
+/** EM11.5 — conduce (salida de inventario) suelto: sin requisición, ofrecido al aprobar. */
+export interface ConduceSueltoParaVincular {
+  id: string;
+  fecha: string | null;
+  motivo: string | null;
+  proyecto_id: string | null;
+  estado: string | null;
+  despachante_nombre: string | null;
+  creado_en: string | null;
+}
+
 /**
  * AM1 — devolución a suplidor ("devolver a ferretería"): el ORIGEN (bodega) es
  * obligatorio y nombrado — sin destino de obra/almacén. Cierra el bug del
@@ -1499,6 +1510,34 @@ export class ConducesService {
     const { error } = await this.supabase.client.rpc('requisicion_vincular_conduce_externo', {
       p_solicitud_id: solicitudId,
       p_conduce_externo_id: conduceExternoId,
+    });
+    if (error) throw new Error(error.message);
+  }
+
+  /**
+   * EM11.5 — conduces (salidas) emitidos SIN requisición, para ligar uno al aprobar. RPC `conduces_sin_vincular`
+   * (lectura, la obra pedida filtra). Online: el aprobador ya está online (aprobar mueve stock). Degrada a [] si la
+   * RPC no existe o falla: aprobar nunca depende de esta lista.
+   */
+  async conducesSueltos(proyectoId: string | null): Promise<ConduceSueltoParaVincular[]> {
+    try {
+      const { data, error } = await this.supabase.client.rpc('conduces_sin_vincular', { p_proyecto_id: proyectoId });
+      if (error) return [];
+      return (Array.isArray(data) ? data : []) as ConduceSueltoParaVincular[];
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * EM11.5 — liga un conduce suelto a la requisición (`requisicion_vincular_conduce(p_solicitud_id, p_salida_id)`:
+   * pone `salidas_inventario.origen_requisicion_id`; idempotente, así que reintentar es seguro). Va directo y no por
+   * el outbox, igual que aprobar: es una acción de gestión online que debe contestar «sin permiso» al momento.
+   */
+  async vincularConduceSuelto(solicitudId: string, salidaId: string): Promise<void> {
+    const { error } = await this.supabase.client.rpc('requisicion_vincular_conduce', {
+      p_solicitud_id: solicitudId,
+      p_salida_id: salidaId,
     });
     if (error) throw new Error(error.message);
   }
