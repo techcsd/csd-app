@@ -1,5 +1,13 @@
 # HANDOFF — CSD App
 
+## 23-dic-2026 — Release 2.87.4 (EM6 movimiento, EM11.5, revisión ht, CI13) — EN PROD
+
+**En dev / En prod:** **En prod:** 2.87.4 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima` sigue en 2.71.5); `release-check` 4/4; `csd-app-latest.apk` y `csd-chat-latest.apk` subidos al bucket de prod; PWA `app.`/`chat.`. **En dev:** versión registrada (`--register-only`). **Sin prueba en teléfono** (`qa/release-2.87.4.md`).
+- Incluye: barrido de movimiento EM6 (`docs/MOVIMIENTO.md`), vincular conduce suelto al aprobar requisición (EM11.5), correcciones ht (`docs/i18n-revision-ht-2874.md`: falta un hablante nativo), `docs/TIENDAS-DATOS.md` al día (CI13).
+- SGC: hf2 (#517) y hf3 (#518) ya mergeados a `dev`; web 1.249.2 (panel «Horas de uso») ya en prod.
+- **Pendiente del padre (SGC):** aplicar `sql-para-sgc/2026-12-22-em10-app-lectura-reportes.sql` (`alquiler_mis_reportes`, la app degrada hasta entonces) y `...em7-listar-conversaciones-ultimo-autor.sql`; RPCs de chat aún inexistentes: filtro Obras, presencia, borrar/reenviar, doble-check.
+- **Pendiente de Xaviel:** política de privacidad y formularios Play/App Store (CI13); confirmar qué proveedor de IA usa la edge `alquiler-leer-horometro`; pruebas en teléfono.
+
 ## 23-dic-2026 — Hotfixes Alquiler 2.87.1 → 2.87.3 (todo EN PROD)
 
 **En dev / En prod:** **En prod:** 2.87.3 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima` sigue en 2.71.5); `csd-app-latest.apk` y `csd-chat-latest.apk` en el bucket de prod; PWA `app.`/`chat.`. **En dev:** versión registrada con `--register-only` (sin APK dev). **Sin prueba en teléfono** (cable roto): casillas en `qa/release-2.87.1.md`, `2.87.2.md`, `2.87.3.md`.
