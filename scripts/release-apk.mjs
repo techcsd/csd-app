@@ -49,11 +49,14 @@ const VERSION_CODE = codeFromVersion(VERSION);
 // Alineado con la fila `minima=true` en el app_versiones del entorno. 2.26.1 se forzó
 // como mínima en prod (con OK de Xaviel).
 const MIN_VERSION = '2.26.1';
-const RELEASED_AT = '2026-12-22';
+const RELEASED_AT = '2026-12-23';
 
-const TITULO = 'Choferes con el rol de alquiler siguen siendo choferes'
+const TITULO = 'Chat: «Mi agente» sin borrar, actualización in-app y alquiler más claro'
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Alquiler', d: 'Si a un chofer o empleado de CSD se le añade el rol de operador de alquiler, ya no se le esconde el resto de la app: sigue como chofer y además ve sus máquinas alquiladas. Solo quien tiene únicamente ese rol (persona externa) ve solo Alquiler.' },
+  { t: 'arreglo', m: 'CSD Chat', d: 'En «Mi agente» ya no aparece el ✓ de enviado en la lista ni se pueden eliminar los mensajes del agente, y el título del hilo dice «Mi agente».' },
+  { t: 'arreglo', m: 'CSD Chat', d: 'El aviso «Nueva versión… toca para actualizar» ahora abre la pantalla de actualización (antes no hacía nada en CSD Chat).' },
+  { t: 'arreglo', m: 'Alquiler', d: 'En «Mis máquinas alquiladas» el botón «Registrar combustible» ocupa todo el ancho, y el robot de Compa ya no tapa «Guardar combustible».' },
+  { t: 'mejora', m: 'App', d: 'La pantalla «Esto cambió» muestra los cambios reales de cada versión.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

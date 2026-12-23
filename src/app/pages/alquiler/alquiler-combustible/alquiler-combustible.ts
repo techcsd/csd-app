@@ -13,6 +13,7 @@ import { CapturedPhoto } from '../../../core/services/camera.service';
 import { fechaLocalISO, lecturaCreible } from '../../../core/util/alquiler.util';
 import { parseNumeroFlexible } from '../../../core/util/numero';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
+import { reservarEspacioCompa } from '../../../shared/util/compa-safe-bottom';
 
 /**
  * EM10 — combustible de la máquina alquilada (aparte del reporte del día). NO entra al combustible de Flota ni a sus
@@ -70,6 +71,8 @@ export class AlquilerCombustiblePage {
   hecho = signal(false);
 
   constructor() {
+    // La burbuja de Compa tapaba la esquina de «Guardar combustible» (footer fijo).
+    reservarEspacioCompa(76);
     void this.cargar();
   }
 
