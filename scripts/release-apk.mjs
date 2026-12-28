@@ -51,10 +51,10 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-23';
 
-const TITULO = 'Chat: «Mi agente» sin borrar, actualización in-app y alquiler más claro'
+const TITULO = 'Chat: «visto a las…», íconos nuevos y alquiler más claro';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'CSD Chat', d: 'En «Mi agente» ya no aparece el ✓ de enviado en la lista ni se pueden eliminar los mensajes del agente, y el título del hilo dice «Mi agente».' },
-  { t: 'arreglo', m: 'CSD Chat', d: 'El aviso «Nueva versión… toca para actualizar» ahora abre la pantalla de actualización (antes no hacía nada en CSD Chat).' },
+  { t: 'nuevo', m: 'CSD Chat', d: 'En las conversaciones de una persona, arriba aparece «visto a las…» cuando no está en línea.' },
+  { t: 'mejora', m: 'CSD Chat', d: 'Los botones de cámara, galería, salir del grupo, cerrar y agregar usan íconos nuevos en lugar de emojis.' },
   { t: 'arreglo', m: 'Alquiler', d: 'En «Mis máquinas alquiladas» el botón «Registrar combustible» ocupa todo el ancho, y el robot de Compa ya no tapa «Guardar combustible».' },
   { t: 'mejora', m: 'App', d: 'La pantalla «Esto cambió» muestra los cambios reales de cada versión.' },
 ];
