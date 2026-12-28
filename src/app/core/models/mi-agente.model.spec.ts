@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajustesAServidor, normalizarEquipo, normalizarPanel } from './mi-agente.model';
+import { ajustesAServidor, normalizarEquipoDetalle, normalizarEquipo, normalizarPanel } from './mi-agente.model';
 import { normalizarEvento } from './calendario.model';
 
 // Forma REAL de `sgc.agente_mi_panel()` en prod (18-dic-2026).
@@ -104,5 +104,18 @@ describe('agruparEntregas (EM-H2)', () => {
     expect(g[0].ruta).toBe('/admin/reportes');
     expect(g[0].proxima).toBe('2026-12-10T20:00:00Z');
     expect(g[0].estado).toBe('atrasado');
+  });
+});
+
+describe('normalizarEquipoDetalle (EN3)', () => {
+  it('lee la forma de agente_equipo_detalle', () => {
+    const d = normalizarEquipoDetalle({
+      atrasadas: [{ entrega_id: 'a', nombre: 'Checklist', vence_at: '2026-12-27T10:00:00Z', vehiculo: 'Kia · L1' }],
+      hoy: [],
+      recordado_hoy: true,
+    });
+    expect(d.atrasadas).toEqual([{ id: 'a', nombre: 'Checklist', limite: '2026-12-27T10:00:00Z', vehiculo: 'Kia · L1' }]);
+    expect(d.hoy).toEqual([]);
+    expect(d.recordadoHoy).toBe(true);
   });
 });

@@ -34,6 +34,8 @@ export interface PreusoReportData {
   resultado: ChecklistResultado;
   estadoMantenimiento: 'ok' | 'pre_cita' | 'vencido';
   proximoMantenimientoKm: number | null;
+  /** EN2 — 'h' para máquinas por horas. */
+  unidadUso?: 'km' | 'h';
   faltanMantenimientoKm: number | null;
   totalItems: number;
   respondidos: number;
@@ -306,12 +308,13 @@ function fmtFechaHora(iso: string): string {
 }
 function mantLinea(data: PreusoReportData): string {
   if (data.proximoMantenimientoKm == null) return '—';
-  const prox = `${fmtNum(data.proximoMantenimientoKm)} km`;
+  const u = data.unidadUso ?? 'km';
+  const prox = `${fmtNum(data.proximoMantenimientoKm)} ${u}`;
   if (data.estadoMantenimiento === 'vencido') {
-    return `VENCIDO (pasado con ${fmtNum(Math.abs(data.faltanMantenimientoKm ?? 0))} km) — próx. ${prox}`;
+    return `VENCIDO (pasado con ${fmtNum(Math.abs(data.faltanMantenimientoKm ?? 0))} ${u}) — próx. ${prox}`;
   }
   if (data.estadoMantenimiento === 'pre_cita') {
-    return `Pre-cita: faltan ${fmtNum(data.faltanMantenimientoKm ?? 0)} km — próx. ${prox}`;
+    return `Pre-cita: faltan ${fmtNum(data.faltanMantenimientoKm ?? 0)} ${u} — próx. ${prox}`;
   }
-  return `Faltan ${fmtNum(data.faltanMantenimientoKm ?? 0)} km — próx. ${prox}`;
+  return `Faltan ${fmtNum(data.faltanMantenimientoKm ?? 0)} ${u} — próx. ${prox}`;
 }

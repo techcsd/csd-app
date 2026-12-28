@@ -45,14 +45,14 @@
         <section class="agt__card">
           <h2 class="agt__h">{{ 'Entregas de tu gente esta semana' | t }}</h2>
           @for (m of e.miembros; track m.usuario_id) {
-            <div class="agt__row">
+            <button type="button" class="agt__row agt__row--btn" (click)="abrirMiembro(m)">
               <span class="agt__row-main">{{ m.nombre }}</span>
               <span class="agt__chip agt__chip--ok">✓ {{ m.entregadas }}</span>
               <span class="agt__chip">{{ m.pendientes }} {{ 'por entregar' | t }}</span>
               @if (m.atrasadas > 0) {
                 <span class="agt__chip agt__chip--mal">{{ m.atrasadas }} {{ 'atrasadas' | t }}</span>
               }
-            </div>
+            </button>
           } @empty {
             <p class="agt__hint">{{ 'Nadie en tu equipo tiene entregas esta semana.' | t }}</p>
           }
@@ -286,6 +286,36 @@
       </div>
     } @empty {
       <p class="agt__hint">{{ 'Nada pendiente aquí.' | t }}</p>
+    }
+  </app-bottom-sheet>
+
+  <app-bottom-sheet [open]="!!miembro()" [titulo]="miembro()?.nombre ?? ''" (closed)="cerrarMiembro()">
+    @if (detalleEquipo(); as r) {
+      @if (r.motivo === 'sin_senal') {
+        <p class="agt__hint">{{ 'Sin señal: no puedo traer sus entregas ahora.' | t }}</p>
+      } @else if (r.motivo === 'no_disponible') {
+        <p class="agt__hint">{{ 'El detalle todavía no está activado en el servidor.' | t }}</p>
+      } @else if (r.motivo === 'error') {
+        <p class="agt__hint">{{ 'No pude traer sus entregas. Intenta de nuevo.' | t }}</p>
+      } @else {
+        @for (g of gruposEquipo(); track g.titulo) {
+          <h3 class="agt__h">{{ g.titulo | t }}</h3>
+          @for (f of g.filas; track f.id) {
+            <div class="agt__row agt__row--col">
+              <span class="agt__row-main">{{ f.nombre }}</span>
+              <span class="agt__row-meta">{{ cuando(f.limite) }}@if (f.vehiculo) { · {{ f.vehiculo }} }</span>
+            </div>
+          }
+        } @empty {
+          <p class="agt__hint">{{ 'No tiene nada atrasado ni para hoy.' | t }}</p>
+        }
+        @if (gruposEquipo().length) {
+          <button type="button" class="btn-cta" [disabled]="recordado()" (click)="recordarle()">{{ (recordado() ? 'Ya se lo recordaste hoy' : 'Recordarle') | t }}</button>
+        }
+      }
+      <button type="button" class="btn-ghost" (click)="escribirle()">{{ 'Escribirle' | t }}</button>
+    } @else {
+      <app-skeleton [rows]="3" />
     }
   </app-bottom-sheet>
 

@@ -2,15 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model } from '@ang
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
-
-/** S19 — estado de mantenimiento derivado del km EN VIVO. */
-export interface KmMantenimiento {
-  estado: 'ok' | 'pre_cita' | 'vencido';
-  /** km que faltan para el próximo mantenimiento (negativo = vencido). */
-  faltan: number;
-  /** km del próximo mantenimiento. */
-  proximo: number;
-}
+import { DatosMantenimiento, estadoMantenimiento, EstadoMantenimiento } from '../../../core/util/mantenimiento';
 
 /**
  * S19 — input de kilometraje compartido (pre-uso, reporte semanal, recibir/
@@ -36,11 +28,8 @@ export class KmInput {
   value = model<number | null>(null);
   /** Último km registrado del vehículo (odómetro). */
   ultimo = input<number | null>(null);
-  /** km del último mantenimiento hecho + intervalo, para el cálculo en vivo. */
-  ultimoMantenimientoKm = input<number | null>(null);
-  intervaloMantenimientoKm = input<number | null>(5000);
-  /** Umbral "cerca del mantenimiento" (sgc.flota_config.umbral_precita_km). */
-  precitaKm = input(500);
+  /** EN2 — vehículo (último mantenimiento + intervalo + objetivo) para el cálculo en vivo. */
+  vehiculo = input<DatosMantenimiento | null>(null);
   /**
    * Y9 — flag defensivo explícito del servidor (`v_vehiculo_stats.mantenimiento_por_revisar`).
    * Aunque no se pase, se deriva localmente con la MISMA regla del server
@@ -63,21 +52,15 @@ export class KmInput {
    */
   mantPorRevisar = computed(() => {
     if (this.mantenimientoPorRevisar()) return true;
-    const base = this.ultimoMantenimientoKm();
+    const base = this.vehiculo()?.km_ultimo_mantenimiento ?? null;
     const u = this.ultimo();
     return base != null && u != null && base > u;
   });
 
   /** Estado de mantenimiento calculado con el km EN VIVO (null si no hay datos o el dato es incoherente). */
-  mant = computed<KmMantenimiento | null>(() => {
+  mant = computed<EstadoMantenimiento | null>(() => {
     if (this.mantPorRevisar()) return null; // Y9 — dato incoherente: no calcular
-    const v = this.value();
-    const base = this.ultimoMantenimientoKm();
-    if (v == null || v <= 0 || base == null) return null;
-    const proximo = base + (this.intervaloMantenimientoKm() ?? 5000);
-    const faltan = proximo - v;
-    const estado = faltan <= 0 ? 'vencido' : faltan <= this.precitaKm() ? 'pre_cita' : 'ok';
-    return { estado, faltan, proximo };
+    return estadoMantenimiento(this.vehiculo(), this.value());
   });
 
   onInput(v: string | number | null): void {

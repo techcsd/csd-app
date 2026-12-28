@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { ConductoresService } from './conductores.service';
 import { SupabaseService } from './supabase.service';
 import { UserContextService } from './user-context.service';
 import { CatalogService, ListaCatalogo } from '../sync/catalog.service';
@@ -130,6 +131,7 @@ export interface AlertasVehiculo {
   km_ultimo_mantenimiento: number | null;
   intervalo_mantenimiento_km: number | null;
   km_faltan_mantenimiento: number | null;
+  medida_uso?: string | null;
   avisos: { id: string; tipo: string; mensaje: string | null; severidad: string | null; estado: string; created_at: string }[];
   placas_pp: { id: string; placa_pp: string | null; vencimiento: string | null; estado: string | null }[];
 }
@@ -192,6 +194,7 @@ export class VehiculosService {
   private ctx = inject(UserContextService);
   private sync = inject(SyncService);
   private audioNotas = inject(AudioNotasService);
+  private conductores = inject(ConductoresService);
 
   constructor() {
     this.registerHandler();
@@ -280,13 +283,12 @@ export class VehiculosService {
     const data = await this.catalog.refresh<VehiculoDetalle>(
       `${CATALOG_VEH_DETALLE}:${id}`,
       async () => {
-        const { data, error } = await this.supabase.client
-          .from('vehiculos')
-          .select(
-            'id, placa, alias, marca, modelo, color, anio, uso, medida_uso, tipo, kilometraje, vencimiento_matricula, vencimiento_seguro, km_ultimo_mantenimiento, intervalo_mantenimiento_km, rendimiento_esperado_km_gal',
-          )
-          .eq('id', id)
-          .single();
+        const cols =
+          'id, placa, alias, marca, modelo, color, anio, uso, medida_uso, tipo, kilometraje, vencimiento_matricula, vencimiento_seguro, km_ultimo_mantenimiento, intervalo_mantenimiento_km, intervalo_mantenimiento_horas, rendimiento_esperado_km_gal';
+        const leer = (c: string) => this.supabase.client.from('vehiculos').select(c).eq('id', id).single();
+        let { data, error } = await leer(`${cols}, proximo_mantenimiento_objetivo`);
+        // 42703 = el servidor aún no tiene la columna (EN2): se lee como antes.
+        if (error?.code === '42703') ({ data, error } = await leer(cols));
         if (error) throw new Error(error.message);
         return data as unknown as VehiculoDetalle;
       },
@@ -296,7 +298,13 @@ export class VehiculosService {
     // pre-uso, semanal, mantenimiento) con un km MAYOR aún sin confirmar, mostramos
     // ese km efectivo. El servidor lo alcanzará al drenar (regla no-retroceso).
     const kmEfectivo = await this.sync.kmEfectivo(id, data.kilometraje ?? null);
-    return { ...data, kilometraje: kmEfectivo ?? data.kilometraje };
+    const cfg = await this.conductores.getFlotaConfig();
+    return {
+      ...data,
+      kilometraje: kmEfectivo ?? data.kilometraje,
+      proximo_objetivo: data.proximo_mantenimiento_objetivo ?? null,
+      topes: { km: cfg.precitaKm, horas: cfg.precitaHoras },
+    };
   }
 
   /** U1 — km efectivo (servidor + outbox pendiente) para KmInput/perfil directos. */

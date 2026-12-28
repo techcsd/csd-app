@@ -1,4 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { VehiculosService } from '../../../core/services/vehiculos.service';
+import { MantenimientoItem } from '../../../core/services/mantenimientos.service';
+import { VehiculoDetalle } from '../../../core/models/transporte.model';
+import { cierreExigeLectura, intervaloMantenimiento, objetivoValido } from '../../../core/util/mantenimiento';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MantenimientosService } from '../../../core/services/mantenimientos.service';
@@ -36,12 +40,21 @@ export class MantenimientoCierrePage {
   private toast = inject(ToastService);
   private i18n = inject(I18nService);
   private motion = inject(MotionService);
+  private vehiculos = inject(VehiculosService);
 
   readonly slots = Array.from({ length: MAX_FOTOS }, (_, i) => i);
 
   vehiculoId = '';
   mantenimientoId = '';
   km = signal<number | null>(null);
+  /** EN2-d — «Próximo mantenimiento a los», opcional. */
+  proximo = signal<number | null>(null);
+  private vehDetalle = signal<VehiculoDetalle | null>(null);
+  private mant = signal<MantenimientoItem | null>(null);
+  esHoras = computed(() => this.vehDetalle()?.medida_uso === 'horas');
+  unidad = computed(() => (this.esHoras() ? 'h' : 'km'));
+  /** EN1-b — preventivo (o que lo incluye): la lectura es obligatoria. */
+  exigeLectura = computed(() => cierreExigeLectura(this.mant()));
   costo = signal<number | null>(null);
   proveedor = signal(''); // CH2 — nombre del taller (del maestro o libre)
   tallerId = signal<string | null>(null); // CH2 — id del maestro (no lo consume el cierre aún)
@@ -54,6 +67,17 @@ export class MantenimientoCierrePage {
     this.vehiculoId = this.route.snapshot.paramMap.get('vehiculoId') ?? '';
     this.mantenimientoId = this.route.snapshot.paramMap.get('id') ?? '';
     void this.loadTalleres();
+    void this.loadContexto();
+  }
+
+  /** Vehículo (unidad, intervalo) y ficha (tipo); ambos salen de caché sin señal. */
+  private async loadContexto(): Promise<void> {
+    const [v, lista] = await Promise.all([
+      this.vehiculos.getVehiculoDetalle(this.vehiculoId).catch(() => null),
+      this.mantenimientos.mantenimientosPorVehiculo(this.vehiculoId).catch(() => []),
+    ]);
+    this.vehDetalle.set(v);
+    this.mant.set(lista.find((m) => m.id === this.mantenimientoId) ?? null);
   }
 
   private async loadTalleres(): Promise<void> {
@@ -82,12 +106,31 @@ export class MantenimientoCierrePage {
     });
   }
 
+  /** EN1-d — «Próximo mantenimiento: X km (faltan Y)». */
+  private textoProximo(km: number | null, anotado: number | null): string | null {
+    const v = this.vehDetalle();
+    if (!v || km == null || !this.exigeLectura()) return null;
+    const x = anotado ?? km + intervaloMantenimiento(v);
+    const faltan = x - Math.max(km, v.kilometraje ?? 0);
+    return this.i18n.t('Próximo mantenimiento: {x} {u} (faltan {y}).', { x, u: this.unidad(), y: faltan });
+  }
+
   back(): void {
     void this.router.navigate(['/transporte/mantenimientos', this.vehiculoId]);
   }
 
   async confirmar(): Promise<void> {
     if (this.guardando()) return;
+    const km = this.km() == null ? null : Math.round(this.km()!); // p_km es entero
+    if (this.exigeLectura() && !(km! > 0)) {
+      this.toast.error(this.i18n.t(this.esHoras() ? 'Escribe las horas de la máquina para cerrar.' : 'Escribe el kilometraje para cerrar.'));
+      return;
+    }
+    const proximo = this.exigeLectura() && this.proximo() != null ? Math.round(this.proximo()!) : null;
+    if (!objetivoValido(proximo, km)) {
+      this.toast.error(this.i18n.t('El próximo mantenimiento debe ser mayor que la lectura de este trabajo.'));
+      return;
+    }
     this.guardando.set(true);
     try {
       const fotosMap = this.fotos();
@@ -97,20 +140,19 @@ export class MantenimientoCierrePage {
       await this.mantenimientos.enqueueCierre({
         id: this.mantenimientoId,
         vehiculoId: this.vehiculoId,
-        km: this.km(),
+        km,
+        proximo,
+        porHoras: this.esHoras(),
         costo,
         proveedor: this.proveedor().trim() || null,
         notas: this.notas().trim() || null,
         fotos,
         placa: '',
       });
-      this.toast.success(
-        this.i18n.t(
-          this.network.online()
-            ? 'Mantenimiento cerrado.'
-            : 'Guardado. Se cerrará cuando tengas señal.',
-        ),
+      const cerrado = this.i18n.t(
+        this.network.online() ? 'Mantenimiento cerrado.' : 'Guardado. Se cerrará cuando tengas señal.',
       );
+      this.toast.success([cerrado, this.textoProximo(km, proximo)].filter(Boolean).join(' '));
       // CL2 F4 — momento mediano "mantenimiento" (la llave gira); corre igual offline
       // (aviso local; el cierre ya quedó encolado en el outbox).
       this.motion.momento('mantenimiento');

@@ -95,8 +95,7 @@
           [sufijo]="vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km'"
           [(value)]="km"
           [ultimo]="odometro()"
-          [ultimoMantenimientoKm]="vehDetalle()?.km_ultimo_mantenimiento ?? null"
-          [intervaloMantenimientoKm]="vehDetalle()?.intervalo_mantenimiento_km ?? 5000"
+          [vehiculo]="vehDetalle()"
         />
         <label class="field-label">{{ 'Nivel de combustible' | t }}</label>
         <div class="checklist__fuel">
@@ -188,7 +187,7 @@
         <ul class="resumen">
           <li><span>{{ 'Vehículo' | t }}</span><b>{{ placa() }}</b></li>
           <li><span>{{ 'Acción' | t }}</span><b>{{ tipo === 'recepcion' ? ('Recepción' | t) : ('Devolución' | t) }}</b></li>
-          <li><span>{{ 'Kilometraje' | t }}</span><b>{{ km() | number: '1.0-0' }} km</b></li>
+          <li><span>{{ 'Kilometraje' | t }}</span><b>{{ km() | number: '1.0-0' }} {{ vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km' }}</b></li>
           <li><span>{{ 'Combustible' | t }}</span><b>{{ combustible() }}</b></li>
           <li><span>{{ 'Fotos' | t }}</span><b>6 ✓</b></li>
           <li><span>{{ 'Daños' | t }}</span><b>{{ tieneDanos() ? danos().length : ('Ninguno' | t) }}</b></li>
@@ -206,8 +205,8 @@
         @if (mantenimiento(); as m) {
           @if (m.estado !== 'ok') {
             <p class="checklist__mant" [class.checklist__mant--venc]="m.estado === 'vencido'">
-              @if (m.estado === 'vencido') { 🔴 {{ 'Mantenimiento VENCIDO — pasado con' | t }} {{ -m.faltan | number: '1.0-0' }} km. }
-              @else { 🟠 {{ 'Cerca del mantenimiento — faltan' | t }} {{ m.faltan | number: '1.0-0' }} km. }
+              @if (m.estado === 'vencido') { 🔴 {{ 'Mantenimiento VENCIDO — pasado con' | t }} {{ -m.faltan | number: '1.0-0' }} {{ vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km' }}. }
+              @else { 🟠 {{ 'Cerca del mantenimiento — faltan' | t }} {{ m.faltan | number: '1.0-0' }} {{ vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km' }}. }
             </p>
           }
         }

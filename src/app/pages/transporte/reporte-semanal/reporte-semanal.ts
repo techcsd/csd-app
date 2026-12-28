@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { estadoMantenimiento } from '../../../core/util/mantenimiento';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -314,15 +315,7 @@ export class ReporteSemanalPage extends GuardedWizard {
   });
 
   /** S19 — estado de mantenimiento EN VIVO (para el aviso del resumen). */
-  mantenimiento = computed(() => {
-    const v = this.vehDetalle();
-    const km = this.km();
-    if (!v || v.km_ultimo_mantenimiento == null || km == null || km <= 0) return null;
-    const proximo = v.km_ultimo_mantenimiento + (v.intervalo_mantenimiento_km ?? 5000);
-    const faltan = proximo - km;
-    const estado: 'ok' | 'pre_cita' | 'vencido' = faltan <= 0 ? 'vencido' : faltan <= 500 ? 'pre_cita' : 'ok';
-    return { estado, faltan, proximo };
-  });
+  mantenimiento = computed(() => estadoMantenimiento(this.vehDetalle(), this.km()));
 
   resultadoLocal = computed<'aprobado' | 'con_hallazgos' | 'bloqueado'>(() => {
     const r = this.respuestas();

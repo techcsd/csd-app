@@ -84,6 +84,12 @@ export interface VehiculoDetalle {
   vencimiento_seguro: string | null;
   km_ultimo_mantenimiento: number | null;
   intervalo_mantenimiento_km: number | null;
+  intervalo_mantenimiento_horas?: number | null;
+  /** EN2 — columna del servidor; el helper la recibe como `proximo_objetivo`. */
+  proximo_mantenimiento_objetivo?: number | null;
+  proximo_objetivo?: number | null;
+  /** EN2 — topes del aviso (flota_config), para `estadoMantenimiento`. */
+  topes?: { km: number; horas: number };
   /** S20 — rendimiento de referencia definido por el usuario (esperado). */
   rendimiento_esperado_km_gal?: number | null;
 }

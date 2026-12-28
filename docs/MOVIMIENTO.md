@@ -40,6 +40,7 @@
 | Alquiler: supervisor del cliente confirma lo reportado / combustible de alquiler guardado | `pages/alquiler/alquiler-contrato/alquiler-contrato.ts` (`confirmar`); `pages/alquiler/alquiler-combustible/alquiler-combustible.ts` (`enviar`) | simple | toast con check (EM10) |
 | Conduce firmado / parada entregada | `pages/transporte/conduce-detalle/conduce-detalle.ts:179`; `conduces/conduces.ts:356` | simple | toast con check |
 | Solicitud de compra / movimiento enviada | `pages/compras/solicitud-compra/solicitud-compra.ts:155`; `transporte/solicitud-movimiento/crear-solicitud-movimiento.ts:183` | simple | toast con check |
+| Mantenimiento cerrado (con «Próximo mantenimiento…») / recordatorio a alguien de mi equipo | `transporte/mantenimiento-cierre` (`confirmar`); `mi-agente` (`recordarle`) | simple | toast con check (EN1/EN3); el cierre conserva su `motion.momento('mantenimiento')` |
 | Documento en cola, PDF guardado, transferencia ofrecida, etc. | varios `toast.success` | simple | toast con check |
 | A6 — "Hoy" (KPIs + feed de actividad del día) en Home | `pages/home/home.ts` (`cargarHoy`/polling 30s foreground) · `home.html`/`.scss` | simple | reutiliza `appCountUp` (KPIs) + `appStagger` (feed) + `appFadeIn` (entrada de la tarjeta) — IDs ya catalogados (`kpi-countup`/`lista`/`skeleton-fade`), sin ID ni overlay nuevo; sin Realtime/mapa en la app (decisión explícita de batería/datos — eso vive solo en el tablero en vivo de la web) |
 
