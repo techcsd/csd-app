@@ -18,8 +18,8 @@
           }
           @if (soyAdmin()) {
             <div class="ginfo__avatar-acciones">
-              <button type="button" (click)="cambiarAvatar('camara')" [disabled]="guardando()" [attr.aria-label]="'Tomar foto' | t">📷</button>
-              <button type="button" (click)="cambiarAvatar('galeria')" [disabled]="guardando()" [attr.aria-label]="'Elegir de galería' | t">🖼️</button>
+              <button type="button" (click)="cambiarAvatar('camara')" [disabled]="guardando()" [attr.aria-label]="'Tomar foto' | t"><app-icon name="camara" [size]="18" /></button>
+              <button type="button" (click)="cambiarAvatar('galeria')" [disabled]="guardando()" [attr.aria-label]="'Elegir de galería' | t"><app-icon name="imagen" [size]="18" /></button>
             </div>
           }
         </div>
@@ -97,7 +97,7 @@
         </div>
       </section>
 
-      <button type="button" class="ginfo__salir" (click)="salir()">🚪 {{ 'Salir del grupo' | t }}</button>
+      <button type="button" class="ginfo__salir" (click)="salir()"><app-icon name="salir" [size]="18" /> {{ 'Salir del grupo' | t }}</button>
 
       @if (!online) { <p class="ginfo__offline">{{ 'Sin conexión: la gestión del grupo necesita internet.' | t }}</p> }
     }

@@ -277,3 +277,12 @@
   color: var(--color-text-secondary);
   text-align: center;
 }
+
+// Botones con ícono SVG + texto/solo ícono.
+.ginfo__salir,
+.ginfo__avatar-acciones button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}

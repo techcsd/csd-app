@@ -6885,5 +6885,8 @@
   "Reenviar": "Forward",
   "Reenviar a": "Forward to",
   "Obra de la conversación": "Conversation project",
-  "Quitar obra": "Remove project"
+  "Quitar obra": "Remove project",
+  "visto a las {hora}": "seen at {hora}",
+  "visto ayer a las {hora}": "seen yesterday at {hora}",
+  "visto el {fecha}": "seen on {fecha}"
 }

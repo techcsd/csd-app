@@ -132,6 +132,16 @@ export function etiquetaDiaChat(ts: string | null | undefined): string {
   return formatFechaMedia(ts);
 }
 
+/** EM7 — «visto a las…» del chat: clave i18n + parámetros según el día; null si no hay fecha válida. */
+export function vistoChat(ts: string | null | undefined): { clave: string; params: Record<string, string> } | null {
+  const hora = formatHora(ts);
+  if (!hora) return null;
+  const etiqueta = etiquetaDiaChat(ts);
+  if (etiqueta === 'Hoy') return { clave: 'visto a las {hora}', params: { hora } };
+  if (etiqueta === 'Ayer') return { clave: 'visto ayer a las {hora}', params: { hora } };
+  return { clave: 'visto el {fecha}', params: { fecha: etiqueta } };
+}
+
 const DIAS_SEMANA = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
 
 /**
