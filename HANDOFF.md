@@ -1,5 +1,11 @@
 # HANDOFF — CSD App
 
+## 28-dic-2026 — Chat: íconos SVG restantes y «visto a las…» (rama feature/em-chat-detalles, sin publicar)
+
+**En dev / En prod:** nada publicado (commit local, sin push). **En prod:** sigue 2.87.7; 2.87.8 sigue solo en dev.
+- Emojis de Mensajes (info de grupo, nuevo grupo, stickers) → app-icon. Chat 1 a 1: «visto a las…» = hasta cuándo leyó la otra persona ese chat (conversacion_recibos; sin dato nuevo ni SQL).
+- Build y 434 pruebas verdes. Sin prueba visual ni en teléfono.
+
 ## 23-dic-2026 — Release 2.87.7 (hotfix de 2.87.5, probado en teléfono real) — EN PROD
 
 **En dev / En prod:** **En prod:** 2.87.7 de CSD App (`movil`) y CSD Chat (`movil_chat`) publicadas (`publicada=true`, `minima=false`, mínima sigue en 2.71.5); `release-check` 4/4; descargas HTTP 200: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk`, `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-chat-latest.apk`, PWA `app.`/`chat.sgcconstructorasd.com`. **En dev:** versión registrada (`--register-only`, ambos productos). 2.87.6 (Mi agente) quedó superada por 2.87.7.

@@ -21,7 +21,7 @@ import { pareceMarkdown } from '../../../core/util/informe-md.util';
 import { VoicePlayer } from '../../../shared/ui/voice-player/voice-player';
 import { PdfViewer } from '../../../shared/ui/pdf-viewer/pdf-viewer';
 import { StickerEditor } from '../../../shared/ui/sticker-editor/sticker-editor';
-import { formatHora, etiquetaDiaChat, esOtroDia } from '../../../core/util/fecha';
+import { formatHora, etiquetaDiaChat, esOtroDia, vistoChat } from '../../../core/util/fecha';
 import { TranslatePipe } from '../../../core/i18n/translate.pipe';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { MOTION_DIRECTIVES } from '../../../shared/motion';
@@ -172,6 +172,15 @@ export class MensajesThreadPage implements OnDestroy {
     const n = this.enLineaN();
     if (n <= 0 || !this.online) return '';
     return this.esGrupo() ? `${n} ${this.i18n.t('en línea')}` : this.i18n.t('en línea');
+  });
+
+  /** EM7 — 1-a-1: hasta cuándo leyó la otra persona este chat (cursor de recibo que ya se carga; no hay dato nuevo). */
+  vistoTexto = computed(() => {
+    if (this.esGrupo() || this.esAgente()) return '';
+    const otros = this.recibos();
+    if (otros.length !== 1) return '';
+    const v = vistoChat(otros[0].last_read_at);
+    return v ? this.i18n.t(v.clave, v.params) : '';
   });
 
   // AV4 — editor de sticker (imagen a editar antes de subir) + menús de packs.

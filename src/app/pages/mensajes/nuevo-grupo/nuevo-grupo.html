@@ -16,8 +16,8 @@
         }
       </div>
       <div class="ngrupo__foto-btns">
-        <button type="button" class="btn-ghost" appTapScale (click)="elegirFoto('camara')">📷 {{ 'Cámara' | t }}</button>
-        <button type="button" class="btn-ghost" appTapScale (click)="elegirFoto('galeria')">🖼️ {{ 'Galería' | t }}</button>
+        <button type="button" class="btn-ghost" appTapScale (click)="elegirFoto('camara')"><app-icon name="camara" [size]="18" /> {{ 'Cámara' | t }}</button>
+        <button type="button" class="btn-ghost" appTapScale (click)="elegirFoto('galeria')"><app-icon name="imagen" [size]="18" /> {{ 'Galería' | t }}</button>
       </div>
     </div>
 

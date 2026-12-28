@@ -6748,5 +6748,8 @@
   "Reenviar": "Voye ankò",
   "Reenviar a": "Voye ankò bay",
   "Obra de la conversación": "Chantye konvèsasyon an",
-  "Quitar obra": "Retire chantye"
+  "Quitar obra": "Retire chantye",
+  "visto a las {hora}": "te wè a {hora}",
+  "visto ayer a las {hora}": "te wè yè a {hora}",
+  "visto el {fecha}": "te wè {fecha}"
 }
