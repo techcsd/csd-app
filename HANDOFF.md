@@ -1,8 +1,12 @@
 # HANDOFF — CSD App
 
-## 28-dic-2026 — Chat: íconos SVG restantes y «visto a las…» (rama feature/em-chat-detalles, sin publicar)
+## 28-dic-2026 — v2.87.9 **EN DEV Y EN PROD** (chat «visto a las…», íconos SVG, alquiler de 2.87.8)
 
-**En dev / En prod:** nada publicado (commit local, sin push). **En prod:** sigue 2.87.7; 2.87.8 sigue solo en dev.
+**En dev / En prod:** **En dev y en prod:** 2.87.9 de CSD App y CSD Chat, publicada y vigente (reemplaza a 2.87.7 en prod). Descargas prod: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). PRs #313, #314 (dev) y #312 (main). Autorizado por Xaviel. **Sin prueba en teléfono:** casillas en `qa/release-2.87.9.md`. Publicar no fuerza la mínima (sigue 2.26.1).
+
+## 28-dic-2026 — Chat: íconos SVG restantes y «visto a las…» (detalle; ya publicado en 2.87.9)
+
+**En dev / En prod:** publicado después en 2.87.9 (ver arriba).
 - Emojis de Mensajes (info de grupo, nuevo grupo, stickers) → app-icon. Chat 1 a 1: «visto a las…» = hasta cuándo leyó la otra persona ese chat (conversacion_recibos; sin dato nuevo ni SQL).
 - Build y 434 pruebas verdes. Sin prueba visual ni en teléfono.
 
