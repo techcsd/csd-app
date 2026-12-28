@@ -1,5 +1,11 @@
 # HANDOFF — CSD App
 
+## 28-dic-2026 — Alquiler: Edward Mota no veía el telehandler (dato, sin release)
+
+- **En prod:** data-fix `scripts/data-fixes/2026-12-28-asignar-edward-mota-alq-00004.mjs` aplicado (operador de ALQ-00004, MT X1840). Verificado con «Entrar como» en la web. Sin cambios de código ni APK.
+- **En dev:** nada.
+- **Pendiente (SGC):** la web solo crea personas externas nuevas; no permite asignar personal propio como operador (Papo también entró por script). Asignar en Flota no lo añade al contrato. La web además pinta botones de gestor a los operadores, y ALQ-00004 tiene tarifa RD$ 0.
+
 ## 28-dic-2026 — v2.87.9 **EN DEV Y EN PROD** (chat «visto a las…», íconos SVG, alquiler de 2.87.8)
 
 **En dev / En prod:** **En dev y en prod:** 2.87.9 de CSD App y CSD Chat, publicada y vigente (reemplaza a 2.87.7 en prod). Descargas prod: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). PRs #313, #314 (dev) y #312 (main). Autorizado por Xaviel. **Sin prueba en teléfono:** casillas en `qa/release-2.87.9.md`. Publicar no fuerza la mínima (sigue 2.26.1).
