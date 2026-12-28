@@ -10,6 +10,7 @@ import { SyncService, throwSyncError } from '../sync/sync.service';
 import { CompaService } from './compa.service';
 import { NetworkService } from './network.service';
 import { I18nService } from '../i18n/i18n.service';
+import { fechaLocalISO } from '../util/fecha';
 import { AVISOS_CHANNEL_ID } from '../constants/notif';
 import { interpretarFrase, FraseRecordatorio } from '../util/frase-recordatorio';
 import {
@@ -17,6 +18,8 @@ import {
   AgentePanel,
   AgenteRecordatorio,
   MiEquipo,
+  EquipoDetalle,
+  normalizarEquipoDetalle,
   RepetirRegla,
   ajustesAServidor,
   normalizarEquipo,
@@ -40,6 +43,11 @@ export interface PanelResultado {
   /** El servidor todavía no tiene Mi agente (contrato 174 sin aplicar). */
   noDisponible: boolean;
   fromCache: boolean;
+}
+
+export interface EquipoDetalleResultado {
+  detalle: EquipoDetalle | null;
+  motivo: 'sin_senal' | 'no_disponible' | 'error' | null;
 }
 
 /** Resultado de «Recuérdame… / Pregúntale a…». */
@@ -110,6 +118,41 @@ export class MiAgenteService {
     const { data, error } = await this.supabase.client.rpc('agente_mi_equipo');
     if (error) return null;
     return normalizarEquipo(data);
+  }
+
+  /** EN3 — qué tiene atrasado y para hoy una persona de mi equipo. Nunca devuelve «vacío» ante un fallo. */
+  async equipoDetalle(usuarioId: string): Promise<EquipoDetalleResultado> {
+    if (!this.red.online()) return { detalle: null, motivo: 'sin_senal' };
+    const { data, error } = await this.supabase.client.rpc('agente_equipo_detalle', { p_usuario: usuarioId });
+    if (error) return { detalle: null, motivo: esContratoAusente(error) ? 'no_disponible' : 'error' };
+    if (!data) return { detalle: null, motivo: 'error' }; // fuera de mi equipo: nunca «no tiene nada»
+    return { detalle: normalizarEquipoDetalle(data), motivo: null };
+  }
+
+  /** «Recordarle»: máximo una vez por persona y día (lo impone el servidor; aquí se recuerda sin señal). */
+  yaRecordado(usuarioId: string): boolean {
+    try {
+      return localStorage.getItem(`csd.agente.recordado.${usuarioId}`) === fechaLocalISO();
+    } catch {
+      return false;
+    }
+  }
+
+  async recordarle(usuarioId: string, pregunta: string): Promise<void> {
+    if (this.yaRecordado(usuarioId)) return;
+    const hoy = fechaLocalISO();
+    await this.sync.enqueue({
+      id: `agente-recordarle-${usuarioId}-${hoy}`,
+      tipo_op: 'agente_solicitud_crear',
+      capturado_en: new Date().toISOString(),
+      payload: { para: usuarioId, pregunta },
+      resumen: { titulo: 'Recordatorio a tu equipo', detalle: pregunta },
+    });
+    try {
+      localStorage.setItem(`csd.agente.recordado.${usuarioId}`, hoy);
+    } catch {
+      /* sin almacenamiento: el id de la cola ya evita duplicar en el mismo envío */
+    }
   }
 
   /** Como `conversacionMia`, pero recuerda el id para poder armar rutas sin señal. */
@@ -415,6 +458,15 @@ export class MiAgenteService {
     this.sync.register('agente_solicitud_responder', async (payload) => {
       const { error } = await this.supabase.client.rpc('agente_solicitud_responder', { p_id: payload['id'], p_respuesta: payload['respuesta'] });
       if (error) throwSyncError(error);
+    });
+    this.sync.register('agente_solicitud_crear', async (payload) => {
+      const { error } = await this.supabase.client.rpc('agente_solicitud_crear', {
+        p_para: payload['para'],
+        p_pregunta: payload['pregunta'],
+        p_contexto: { origen: 'recordatorio_equipo' },
+      });
+      // Otro jefe ya le recordó hoy: no es un fallo que la persona deba corregir.
+      if (error && !/ya se le record/i.test(error.message ?? '')) throwSyncError(error);
     });
     this.sync.register('agente_frase', async (payload) => {
       const r = await this.compa.enviar(String(payload['texto'] ?? ''), null);

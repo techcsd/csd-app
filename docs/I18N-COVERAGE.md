@@ -3,8 +3,8 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.81%** · **Kreyòl: 99.81%** (9419 textos medidos en 319 pantallas)
-- Textos con t(): 9414 · sin t(): 5
+- **English: 99.83%** · **Kreyòl: 99.83%** (9432 textos medidos en 319 pantallas)
+- Textos con t(): 9427 · sin t(): 5
 - Pantallas `enforce:true`: 255 de 319
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
@@ -12,7 +12,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 290 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 291 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 187 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -107,7 +107,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/mensajes/grupo-info | 36 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/nuevo-grupo | 16 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/thread | 93 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mi-agente | 77 | 1 | 8 | 8 | 88% | 88% |  |
+| pages/mi-agente | 85 | 1 | 7 | 7 | 91% | 91% |  |
 | pages/mi-agente/oficina | 1 | 0 | 1 | 1 | 0% | 0% |  |
 | pages/mi-rendimiento | 39 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/notas | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -201,8 +201,8 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/transporte/ferreteria | 33 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/generar-conduce | 131 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/importar | 44 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/mantenimiento | 66 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/transporte/mantenimiento-cierre | 8 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/mantenimiento | 68 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/transporte/mantenimiento-cierre | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/mantenimientos-general | 20 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/mantenimientos-lista | 10 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/transporte/mi-actividad | 67 | 0 | 0 | 0 | 100% | 100% | ✅ |

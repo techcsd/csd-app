@@ -122,6 +122,9 @@ export interface MantenimientoItem {
 export interface MantenimientoCierre {
   id: string; // id del mantenimiento a cerrar
   km: number | null;
+  /** EN2-d — «próximo a los» anotado por el taller, en la unidad del vehículo. */
+  proximo?: number | null;
+  porHoras?: boolean;
   costo: number | null;
   proveedor: string | null;
   notas: string | null;
@@ -137,6 +140,9 @@ export interface MantenimientoCaptura {
   descripcion: string;
   fecha: string; // YYYY-MM-DD
   km: number | null;
+  /** EN2-d — «próximo a los» anotado por el taller, en la unidad del vehículo. */
+  proximo?: number | null;
+  porHoras?: boolean;
   /** X6-app — en visitas NO preventivas, si de paso se hizo preventivo. */
   incluyePreventivo: boolean;
   /** AL7 — costo opcional del trabajo. */
@@ -389,6 +395,8 @@ export class MantenimientosService {
         id: input.id,
         vehiculo_id: input.vehiculoId,
         km: input.km,
+        proximo: input.proximo ?? null,
+        por_horas: input.porHoras ?? false,
         costo: input.costo,
         proveedor: input.proveedor,
         notas: input.notas,
@@ -425,6 +433,8 @@ export class MantenimientosService {
         descripcion: input.descripcion,
         fecha: input.fecha,
         km: input.km,
+        proximo: input.proximo ?? null, // EN2
+        por_horas: input.porHoras ?? false,
         incluye_preventivo: input.incluyePreventivo,
         costo: input.costo ?? null, // AL7
         proveedor: input.proveedor ?? null, // AL7 (taller)
@@ -451,13 +461,28 @@ export class MantenimientosService {
     }
   }
 
+  /**
+   * EN2-d — manda el «próximo a los X» solo si se anotó (`p_proximo`; el servidor lo guarda en km u horas según el vehículo).
+   * Si el servidor aún no lo acepta (PGRST202), el mantenimiento NO se pierde: se envía sin
+   * el parámetro y el dato queda escrito en las notas.
+   */
+  private async rpcConProximo(fn: string, payload: Record<string, unknown>, args: Record<string, unknown>) {
+    const proximo = payload['proximo'] as number | null | undefined;
+    if (proximo == null) return this.supabase.client.rpc(fn, args);
+    const horas = !!payload['por_horas'];
+    const res = await this.supabase.client.rpc(fn, { ...args, p_proximo: proximo });
+    if (res.error?.code !== 'PGRST202') return res;
+    const nota = `Próximo mantenimiento a los: ${proximo} ${horas ? 'h' : 'km'}`;
+    return this.supabase.client.rpc(fn, { ...args, p_notas: [args['p_notas'], nota].filter(Boolean).join(' · ') });
+  }
+
   private registerHandler(): void {
     this.sync.register('mantenimiento', async (payload, photoPaths) => {
       const fotos = Object.entries(photoPaths)
         .filter(([slot]) => !slot.startsWith('audio_'))
         .map(([slot, path]) => ({ storage_path: path, slot }));
 
-      const { error } = await this.supabase.client.rpc('crear_mantenimiento_app', {
+      const { error } = await this.rpcConProximo('crear_mantenimiento_app', payload, {
         p_id: payload['id'],
         p_vehiculo_id: payload['vehiculo_id'],
         p_tipo: payload['tipo'],
@@ -504,7 +529,7 @@ export class MantenimientosService {
   private registerCierreHandler(): void {
     this.sync.register('mantenimiento_cierre', async (payload, photoPaths) => {
       const fotos = Object.entries(photoPaths).map(([slot, path]) => ({ storage_path: path, slot }));
-      const { error } = await this.supabase.client.rpc('completar_mantenimiento_app', {
+      const { error } = await this.rpcConProximo('completar_mantenimiento_app', payload, {
         p_id: payload['id'],
         p_km: payload['km'] ?? null,
         p_costo: payload['costo'] ?? null,

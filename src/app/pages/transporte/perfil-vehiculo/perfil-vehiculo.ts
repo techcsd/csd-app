@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import { estadoMantenimiento } from '../../../core/util/mantenimiento';
 import { DecimalPipe, Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
@@ -84,14 +85,9 @@ export class PerfilVehiculoPage {
   echadasVehiculo = signal<HistorialEchada[]>([]);
 
   /** U11 — alerta de mantenimiento comparando km efectivo vs próximo. */
-  mantAlerta = computed<{ estado: 'ok' | 'pre_cita' | 'vencido'; faltan: number; proximo: number } | null>(() => {
+  mantAlerta = computed(() => {
     const d = this.vehDetalle();
-    if (!d || d.km_ultimo_mantenimiento == null) return null;
-    const proximo = d.km_ultimo_mantenimiento + (d.intervalo_mantenimiento_km ?? 5000);
-    const km = d.kilometraje ?? 0;
-    const faltan = proximo - km;
-    const estado: 'ok' | 'pre_cita' | 'vencido' = faltan <= 0 ? 'vencido' : faltan <= 500 ? 'pre_cita' : 'ok';
-    return { estado, faltan, proximo };
+    return estadoMantenimiento(d, d?.kilometraje);
   });
   // AE — telehandler (medida_uso='horas'): el perfil habla de HORAS, no de km.
   esHoras = computed(() => this.vehDetalle()?.medida_uso === 'horas');
@@ -149,6 +145,7 @@ export class PerfilVehiculoPage {
     if (!id) return;
     try {
       this.stats.set(await this.vehiculos.getVehiculoStats(id));
+      this.vehDetalle.set(await this.vehiculos.getVehiculoDetalle(id)); // EN1 — ciclo nuevo
     } catch {
       /* best-effort: si falla, se mantiene el valor actual */
     }

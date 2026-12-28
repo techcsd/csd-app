@@ -9,12 +9,14 @@ const CATALOG_FLOTA_CONFIG = 'flota_config';
 
 export interface FlotaConfig {
   precitaKm: number;
+  precitaHoras: number;
   licenciaDias: number;
   consumoPct: number;
   umbralKmEchada: number; // AF19 — máximo km entre echadas consecutivas
 }
 const FLOTA_CONFIG_DEFAULT: FlotaConfig = {
   precitaKm: 500,
+  precitaHoras: 25,
   licenciaDias: 30,
   consumoPct: 20,
   umbralKmEchada: 1000,
@@ -418,6 +420,7 @@ export class ConductoresService {
       };
       return {
         precitaKm: val('umbral_precita_km', FLOTA_CONFIG_DEFAULT.precitaKm),
+        precitaHoras: val('umbral_precita_horas', FLOTA_CONFIG_DEFAULT.precitaHoras),
         licenciaDias: val('umbral_licencia_dias', FLOTA_CONFIG_DEFAULT.licenciaDias),
         consumoPct: val('umbral_consumo_pct', FLOTA_CONFIG_DEFAULT.consumoPct),
         umbralKmEchada: val('umbral_km_echada', FLOTA_CONFIG_DEFAULT.umbralKmEchada), // AF19

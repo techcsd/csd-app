@@ -86,9 +86,13 @@
           [sufijo]="vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km'"
           [(value)]="km"
           [ultimo]="odometro()"
-          [ultimoMantenimientoKm]="vehDetalle()?.km_ultimo_mantenimiento ?? null"
-          [intervaloMantenimientoKm]="vehDetalle()?.intervalo_mantenimiento_km ?? 5000"
+          [vehiculo]="vehDetalle()"
         />
+
+        @if (aplicaProximo()) {
+          <label class="field-label mantenimiento__mt" for="proximo">{{ 'Próximo mantenimiento a los ({u}) — opcional' | t: { u: unidad() } }}</label>
+          <input id="proximo" class="field" type="number" inputmode="numeric" min="0" [ngModel]="proximo()" (ngModelChange)="proximo.set($event)" />
+        }
 
         <!-- CH1 — veredicto del km contra las lecturas del vehículo (online) -->
         @if (online && kmValidacion()?.km_antes != null && kmValidacion()?.nivel !== 'error') {

@@ -1,5 +1,13 @@
 # HANDOFF — CSD App
 
+## 28-dic-2026 — 2.87.10 (hotfix RP-68 / RP-69 / RP-71) — **SIN commit, ni en dev ni en prod**
+
+**En dev / En prod:** nada publicado. Cambios en el worktree `../csd-app-en`, rama `hotfix/en-reportes-28122026` (desde `origin/main` f2e2039). Build y 446 pruebas verdes; sin prueba visual ni en teléfono (`qa/release-2.87.10.md`).
+- EN1: cerrar preventivo exige km/h; muestra el próximo; la ficha recarga el detalle tras sincronizar.
+- EN2: un solo cálculo en `core/util/mantenimiento.ts` (20 %, mín 100 km / 5 h, tope `flota_config`); máquinas por horas usan `intervalo_mantenimiento_horas`.
+- EN3: hoja por persona en Mi equipo (atrasadas, hoy, «Recordarle», «Escribirle»). **Pendiente de OK visual.**
+- **Servidor (SGC 1.251.4, `en1`–`en3` aplicadas en dev, nada en prod):** el contrato publicado en el HANDOFF de SGC coincide con la app. Para prod: primero las migraciones y la web, después los APK.
+
 ## 28-dic-2026 — v2.87.9 **EN DEV Y EN PROD** (chat «visto a las…», íconos SVG, alquiler de 2.87.8)
 
 **En dev / En prod:** **En dev y en prod:** 2.87.9 de CSD App y CSD Chat, publicada y vigente (reemplaza a 2.87.7 en prod). Descargas prod: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). PRs #313, #314 (dev) y #312 (main). Autorizado por Xaviel. **Sin prueba en teléfono:** casillas en `qa/release-2.87.9.md`. Publicar no fuerza la mínima (sigue 2.26.1).

@@ -7,6 +7,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { estadoMantenimiento, EstadoMantenimiento, intervaloMantenimiento, proximoMantenimiento } from '../../../core/util/mantenimiento';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -99,14 +100,7 @@ interface Hallazgo {
   comentario: string | null;
 }
 
-interface EstadoMantenimiento {
-  estado: 'ok' | 'pre_cita' | 'vencido';
-  faltan: number;
-  proximo: number;
-}
-
 const TOTAL_STEPS = 5;
-const PRECITA_KM = 500; // sgc.flota_config → umbral_precita_km
 
 /**
  * Pre-use vehicle inspection (v2). Licence/registration/insurance blocks up
@@ -181,7 +175,6 @@ export class PreusoPage extends GuardedWizard {
   /** AT4 — usuario_id del ayudante (opcional); le suma la inspección al incentivo. */
   ayudanteId = signal<string | null>(null);
   onAyudante = (u: AyudanteUsuario | null): void => this.ayudanteId.set(u?.id ?? null);
-  precitaKm = signal(PRECITA_KM); // sgc.flota_config.umbral_precita_km (cargado en loadContext)
 
   submitting = signal(false);
   done = signal(false);
@@ -308,15 +301,7 @@ export class PreusoPage extends GuardedWizard {
   });
 
   /** Maintenance line from the vehicle's km_ultimo + intervalo (mirrors server). */
-  mantenimiento = computed<EstadoMantenimiento | null>(() => {
-    const v = this.vehiculo();
-    const km = this.km();
-    if (!v || v.km_ultimo_mantenimiento == null || km == null || km <= 0) return null;
-    const proximo = v.km_ultimo_mantenimiento + (v.intervalo_mantenimiento_km ?? 5000);
-    const faltan = proximo - km;
-    const estado = faltan <= 0 ? 'vencido' : faltan <= this.precitaKm() ? 'pre_cita' : 'ok';
-    return { estado, faltan, proximo };
-  });
+  mantenimiento = computed<EstadoMantenimiento | null>(() => estadoMantenimiento(this.vehiculo(), this.km()));
 
   fotosCompletas = computed(() => this.fotosReq.every((f) => !!this.fotos()[f.slot]));
   /** V15 — how many of the 7 guided photos are still missing (for the button). */
@@ -328,9 +313,9 @@ export class PreusoPage extends GuardedWizard {
   /** V15 — card line: "Mantenimiento cada N km · próx. X". */
   mantResumen = computed(() => {
     const v = this.vehiculo();
-    if (!v || v.km_ultimo_mantenimiento == null) return null;
-    const intervalo = v.intervalo_mantenimiento_km ?? 5000;
-    return { intervalo, proximo: v.km_ultimo_mantenimiento + intervalo, ultimoKm: v.kilometraje };
+    const proximo = v && proximoMantenimiento(v);
+    if (!v || proximo == null) return null;
+    return { intervalo: intervaloMantenimiento(v), proximo, ultimoKm: v.kilometraje };
   });
 
   kmInvalido = computed(() => {
@@ -517,7 +502,6 @@ export class PreusoPage extends GuardedWizard {
       this.conductor.set(c);
       this.plantillas.set(list);
       this.categorias.set(cats);
-      this.precitaKm.set(cfg.precitaKm);
       this.licenciaUmbral.set(cfg.licenciaDias);
       // Z15 — elegir la plantilla vigente según el USO del vehículo: los
       // administrativos usan el pre-uso reducido (PRE-USO-ADMIN-V1); el resto,
@@ -833,6 +817,7 @@ export class PreusoPage extends GuardedWizard {
       resultado: this.veredicto(),
       estadoMantenimiento: mant?.estado ?? 'ok',
       proximoMantenimientoKm: mant?.proximo ?? null,
+      unidadUso: this.esHoras() ? 'h' : 'km',
       faltanMantenimientoKm: mant?.faltan ?? null,
       totalItems: this.totalItems(),
       respondidos: this.respondidos(),

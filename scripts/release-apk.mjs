@@ -51,12 +51,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-23';
 
-const TITULO = 'Chat: «visto a las…», íconos nuevos y alquiler más claro';
+const TITULO = 'Mantenimiento: aviso según el intervalo y atrasos de tu equipo';
 const CAMBIOS_CURADOS = [
-  { t: 'nuevo', m: 'CSD Chat', d: 'En las conversaciones de una persona, arriba aparece «visto a las…» cuando no está en línea.' },
-  { t: 'mejora', m: 'CSD Chat', d: 'Los botones de cámara, galería, salir del grupo, cerrar y agregar usan íconos nuevos en lugar de emojis.' },
-  { t: 'arreglo', m: 'Alquiler', d: 'En «Mis máquinas alquiladas» el botón «Registrar combustible» ocupa todo el ancho, y el robot de Compa ya no tapa «Guardar combustible».' },
-  { t: 'mejora', m: 'App', d: 'La pantalla «Esto cambió» muestra los cambios reales de cada versión.' },
+  { t: 'arreglo', m: 'Flota', d: 'El aviso de mantenimiento sale según el intervalo (mínimo 100 km o 5 horas) y las máquinas por horas se muestran en horas.' },
+  { t: 'mejora', m: 'Flota', d: 'Al cerrar un mantenimiento preventivo se pide el kilometraje o las horas, se muestra el próximo y puedes anotar el que indicó el taller.' },
+  { t: 'nuevo', m: 'Mi agente', d: 'En «Mi equipo» toca a una persona para ver lo atrasado y lo de hoy, recordárselo o escribirle.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

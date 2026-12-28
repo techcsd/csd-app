@@ -1,3 +1,4 @@
+import { objetivoValido } from '../../../core/util/mantenimiento';
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, untracked } from '@angular/core';
 import { DecimalPipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -122,6 +123,7 @@ export class MantenimientoPage implements OnDestroy {
   incluyePreventivo = signal(false); // X6-app — solo en visitas no preventivas
   descripcion = signal('');
   km = signal<number | null>(null);
+  proximo = signal<number | null>(null); // EN2-d — opcional
   costo = signal<number | null>(null); // AL7 — opcional
   taller = signal(''); // AL7/CH2 — nombre del taller/proveedor (del maestro o libre)
   tallerId = signal<string | null>(null); // CH2 — id del maestro (null = "Otro")
@@ -146,6 +148,10 @@ export class MantenimientoPage implements OnDestroy {
   kmValidacion = signal<ValidacionKm | null>(null);
   kmConfirmado = signal(false);
   private kmValTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** EN2-d — el «próximo a los» solo aplica si el trabajo es (o incluye) preventivo. */
+  aplicaProximo = computed(() => this.tipo() === 'preventivo' || (!!this.tipo() && this.incluyePreventivo()));
+  private proximoEnviar = computed(() => (this.aplicaProximo() && this.proximo() != null ? Math.round(this.proximo()!) : null));
 
   /** X6-app — el checkbox "incluyó preventivo" solo aplica si NO es preventivo. */
   mostrarIncluyePreventivo = computed(() => {
@@ -206,7 +212,7 @@ export class MantenimientoPage implements OnDestroy {
     this.navGuard.register(this.backHandler); // Q7 — botón físico Android
     // U15 — autosave (regla: todo formulario lo tiene).
     effect(() => {
-      const snap = { tipo: this.tipo(), incluyePreventivo: this.incluyePreventivo(), descripcion: this.descripcion(), km: this.km(), costo: this.costo(), taller: this.taller(), tallerId: this.tallerId(), notas: this.notas(), step: this.step() };
+      const snap = { tipo: this.tipo(), incluyePreventivo: this.incluyePreventivo(), descripcion: this.descripcion(), km: this.km(), proximo: this.proximo(), costo: this.costo(), taller: this.taller(), tallerId: this.tallerId(), notas: this.notas(), step: this.step() };
       if (!this.hydrated || this.submitting() || this.done()) return;
       this.autosave.queue(this.clave, snap, { tipo: 'mantenimiento', etiqueta: this.i18n.t('Mantenimiento'), ruta: this.location.path() });
     });
@@ -283,12 +289,13 @@ export class MantenimientoPage implements OnDestroy {
   }
 
   private async restoreDraft(): Promise<void> {
-    const draft = await this.borrador.load<{ tipo: MantenimientoTipo | null; incluyePreventivo?: boolean; descripcion: string; km: number | null; costo?: number | null; taller?: string; tallerId?: string | null; notas?: string; step: number }>(this.clave);
+    const draft = await this.borrador.load<{ tipo: MantenimientoTipo | null; incluyePreventivo?: boolean; descripcion: string; km: number | null; proximo?: number | null; costo?: number | null; taller?: string; tallerId?: string | null; notas?: string; step: number }>(this.clave);
     if (draft) {
       this.tipo.set(draft.tipo ?? null);
       this.incluyePreventivo.set(draft.incluyePreventivo ?? false);
       this.descripcion.set(draft.descripcion ?? '');
       this.km.set(draft.km ?? null);
+      this.proximo.set(draft.proximo ?? null);
       this.costo.set(draft.costo ?? null);
       this.taller.set(draft.taller ?? '');
       this.tallerId.set(draft.tallerId ?? null);
@@ -444,6 +451,10 @@ export class MantenimientoPage implements OnDestroy {
           this.toast.error(this.i18n.t('Confirma el kilometraje marcado o corrígelo.'));
           return false;
         }
+        if (!objetivoValido(this.proximoEnviar(), this.km() ?? this.odometro())) {
+          this.toast.error(this.i18n.t('El próximo mantenimiento debe ser mayor que la lectura de este trabajo.'));
+          return false;
+        }
         return true;
       case 3:
         if (this.fotosCount() < 1) {
@@ -532,6 +543,8 @@ export class MantenimientoPage implements OnDestroy {
         descripcion,
         fecha: fechaLocalISO(), // BL9 — día LOCAL (RD, UTC-4)
         km: this.km(),
+        proximo: this.proximoEnviar(),
+        porHoras: this.unidad() === 'h',
         costo: this.costo() != null ? Math.max(0, this.costo()!) : null, // AL7 (QA-23: sin negativos, igual que el cierre)
         proveedor: this.taller().trim() || null, // AL7/CH2 (nombre)
         proveedorId: this.tallerId(), // CH2 (id del maestro; null = "Otro")
