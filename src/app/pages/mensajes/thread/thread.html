@@ -20,6 +20,8 @@
           <span class="thread__sub thread__sub--typing">{{ presenciaTexto() }}</span>
         } @else if (enLineaTexto()) {
           <span class="thread__sub thread__sub--online">{{ enLineaTexto() }}</span>
+        } @else if (vistoTexto()) {
+          <span class="thread__sub">{{ vistoTexto() }}</span>
         } @else if (esGrupo() && subtitulo()) {
           <span class="thread__sub">{{ subtitulo() }} · {{ 'toca para ver info' | t }}</span>
         }
@@ -269,7 +271,7 @@
                     <button type="button" class="thread__stk-move" (click)="iniciarMoverSticker(s.id)" [attr.aria-label]="'Mover a otro pack' | t">↪</button>
                   }
                   @if (!pack.es_sistema && !s.es_asset) {
-                    <button type="button" class="thread__stk-del" (click)="eliminarStickerLocal(s.id)" [attr.aria-label]="'Eliminar sticker' | t">✕</button>
+                    <button type="button" class="thread__stk-del" (click)="eliminarStickerLocal(s.id)" [attr.aria-label]="'Eliminar sticker' | t"><app-icon name="cerrar" [size]="12" /></button>
                   }
                 </div>
               }
@@ -286,7 +288,7 @@
               <button type="button" class="thread__stk-move-dest" (click)="moverAPack(p.id)">{{ p.nombre }}</button>
             }
           }
-          <button type="button" class="thread__stk-move-dest thread__stk-move-dest--cancel" (click)="moverStickerId.set(null)">✕</button>
+          <button type="button" class="thread__stk-move-dest thread__stk-move-dest--cancel" (click)="moverStickerId.set(null)" [attr.aria-label]="'Cancelar' | t"><app-icon name="cerrar" [size]="16" /></button>
         </div>
       }
       <!-- AV4 — gestión de packs (crear pack nuevo) -->
@@ -294,12 +296,12 @@
         <div class="thread__stk-packs">
           <input class="field thread__stk-pack-input" type="text" [ngModel]="nuevoPackNombre()" (ngModelChange)="nuevoPackNombre.set($event)"
             [placeholder]="'Nombre del pack nuevo' | t" maxlength="30" />
-          <button type="button" class="thread__stk-pack-crear" [disabled]="!nuevoPackNombre().trim()" (click)="crearPack()">＋ {{ 'Crear pack' | t }}</button>
+          <button type="button" class="thread__stk-pack-crear" [disabled]="!nuevoPackNombre().trim()" (click)="crearPack()"><app-icon name="mas" [size]="16" /> {{ 'Crear pack' | t }}</button>
         </div>
       }
       <div class="thread__stk-footer">
         <button type="button" class="thread__stk-upload" [disabled]="stickerUploading()" (click)="onStickerFile()">
-          {{ stickerUploading() ? ('Subiendo…' | t) : '＋ ' + ('Subir sticker' | t) }}
+          @if (stickerUploading()) { {{ 'Subiendo…' | t }} } @else { <app-icon name="mas" [size]="16" /> {{ 'Subir sticker' | t }} }
         </button>
         <button type="button" class="thread__stk-packs-btn" (click)="togglePackMenu()">⚙ {{ 'Packs' | t }}</button>
       </div>
@@ -441,7 +443,7 @@
       <button type="button" class="thread__ctx-op" (click)="favoritoDesdeCtx()">
         ★ {{ (esFavorito(ctx.ref) ? 'Quitar de favoritos' : 'Añadir a favoritos') | t }}
       </button>
-      <button type="button" class="thread__ctx-op thread__ctx-op--alt" (click)="guardarStickerRecibido()">＋ {{ 'Guardar en un pack' | t }}</button>
+      <button type="button" class="thread__ctx-op thread__ctx-op--alt" (click)="guardarStickerRecibido()"><app-icon name="mas" [size]="18" /> {{ 'Guardar en un pack' | t }}</button>
       <button type="button" class="thread__ctx-op thread__ctx-op--cancel" (click)="cerrarCtxSticker()">{{ 'Cancelar' | t }}</button>
     </div>
   }

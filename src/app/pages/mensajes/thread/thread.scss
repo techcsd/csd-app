@@ -849,3 +849,14 @@
   max-height: 50vh;
   overflow-y: auto;
 }
+
+// Botones de stickers con ícono SVG.
+.thread__stk-del,
+.thread__stk-move-dest--cancel,
+.thread__stk-pack-crear,
+.thread__stk-upload {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
