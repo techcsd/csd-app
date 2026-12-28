@@ -2,7 +2,7 @@
 
 ## 28-dic-2026 — Alquiler: Edward Mota no veía el telehandler (dato, sin release)
 
-- **En prod:** data-fix `scripts/data-fixes/2026-12-28-asignar-edward-mota-alq-00004.mjs` aplicado (operador de ALQ-00004, MT X1840). Verificado con «Entrar como» en la web. Sin cambios de código ni APK.
+- **En prod:** data-fix `scripts/data-fixes/2026-12-28-asignar-edward-mota-alq-00004.mjs` aplicado (operador de ALQ-00004, MT X1840). Verificado con «Entrar como» en la web. Luego se le quitó el rol externo (`2026-12-28-quitar-rol-externo-edward-mota.mjs`). Sin cambios de código ni APK.
 - **En dev:** nada.
 - **Pendiente (SGC):** la web solo crea personas externas nuevas; no permite asignar personal propio como operador (Papo también entró por script). Asignar en Flota no lo añade al contrato. La web además pinta botones de gestor a los operadores, y ALQ-00004 tiene tarifa RD$ 0.
 
