@@ -13,3 +13,7 @@
 - [ ] Intervalo 300 km: con 171 faltantes no avisa; con 100 sí.
 - [ ] Mi equipo: tocar a un chofer, ver atrasadas y de hoy, «Recordarle» (una vez al día), «Escribirle».
 - [ ] Mi equipo sin señal: mensaje claro, no lista vacía.
+
+## Publicación en prod
+OK: Xaviel autoriza publicar 2.87.11 en prod (2026-12-29), con «its ok, continue working».
+Resultado de la prueba en teléfono: no quedó anotado; las casillas de arriba se dejan sin marcar.
