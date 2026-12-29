@@ -4,7 +4,9 @@
 
 **En dev / En prod:** **En dev:** 2.87.11 de CSD App y CSD Chat (incluye todo 2.87.10). **En prod:** nada (sigue 2.87.9).
 - Recorrido en navegador 390 px contra dev con `qa-flota-elevado`: cierre con km (toast «Próximo… (faltan 5000)»), aviso en la ficha (km y horas), alta por horas paso 2, hoja de Mi equipo, «Recordarle», «Escribirle». Datos de prueba restaurados (DEMO-002/003).
-- Sin probar: teléfono real, cierre en modo avión.
+- Cierre sin señal probado en navegador: queda pendiente sin señal y entra como completado (km y próximo) al reconectar. Sin probar: teléfono real.
+- Informe por fila: `qa/cobertura-en-28122026.md`.
+- **Pendiente aparte (previo a este hotfix):** `bienvenida.service.ts` guarda `bienvenida_app_v2_vista` con `set_mi_preferencia`, que el servidor no reconoce; SGC tiene `marcar_bienvenida_vista(p_canal)` (`cl3`). Efecto probable: la bienvenida reaparece en cada teléfono nuevo.
 - Ajeno a este hotfix, visto en consola: `mi_arranque` (42501), `registrar_version` (No autorizado) y `set_mi_preferencia` (`bienvenida_app_v2_vista` no reconocida) fallan en dev con esa cuenta.
 
 ## 28-dic-2026 — 2.87.10 (hotfix RP-68 / RP-69 / RP-71) — **EN DEV, nada en prod**
