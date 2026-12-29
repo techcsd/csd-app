@@ -5,7 +5,7 @@
 - **En prod:** `main` 9fe2f70; APK de CSD App y CSD Chat 2.87.11 publicados, sin mínima forzada. Descarga: `…/app-releases/csd-app-latest.apk` y `csd-chat-latest.apk` (proyecto prod), 200 verificado.
 - **En dev:** 2.87.11.
 - OK de Xaviel en `qa/release-2.87.11.md`; las casillas de prueba en teléfono quedaron sin marcar.
-- **Reunión de 49 min sin transcribir (REU1):** el arreglo es del servidor (SGC PR #550, en dev). Falta prod. La app no cambia.
+- **Reunión de 49 min sin transcribir (REU1):** arreglo del servidor EN PROD (SGC, 29-dic) y grabación reencolada. La app no cambia.
 
 ## 29-dic-2026 — 2.87.11 en dev (fecha repetida en Mi equipo) + verificación en navegador
 
