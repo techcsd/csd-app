@@ -9,7 +9,20 @@
     <!-- QA-23: el guard de regresión de km-input requiere [ultimo] (odómetro
          actual del vehículo); esta pantalla no carga el vehículo, así que no hay
          último km que pasar. Si en el futuro se carga, pasar [ultimo]="odometro". -->
-    <app-km-input [label]="'Kilometraje al cerrar — opcional' | t" sufijo="km" [(value)]="km" />
+    <app-km-input
+      [label]="(esHoras()
+        ? (exigeLectura() ? 'Horas de uso al cerrar' : 'Horas de uso al cerrar — opcional')
+        : (exigeLectura() ? 'Kilometraje al cerrar' : 'Kilometraje al cerrar — opcional')) | t"
+      [sufijo]="unidad()"
+      [(value)]="km"
+    />
+
+    @if (exigeLectura()) {
+      <label class="mant-cierre__field">
+        <span class="mant-cierre__label">{{ 'Próximo mantenimiento a los ({u}) — opcional' | t: { u: unidad() } }}</span>
+        <input class="mant-cierre__input" type="number" inputmode="numeric" min="0" [ngModel]="proximo()" (ngModelChange)="proximo.set($event)" />
+      </label>
+    }
 
     <label class="mant-cierre__field">
       <span class="mant-cierre__label">{{ 'Costo — opcional' | t }}</span>

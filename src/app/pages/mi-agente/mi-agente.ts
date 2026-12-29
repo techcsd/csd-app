@@ -9,13 +9,13 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { ToggleSwitch } from '../../shared/ui/toggle-switch/toggle-switch';
 import { VoiceRecorder } from '../../shared/ui/voice-recorder/voice-recorder';
 import { MarkdownView } from '../../shared/ui/markdown-view/markdown-view';
-import { MiAgenteService } from '../../core/services/mi-agente.service';
+import { EquipoDetalleResultado, MiAgenteService } from '../../core/services/mi-agente.service';
 import { CompaService } from '../../core/services/compa.service';
 import { NetworkService } from '../../core/services/network.service';
 import { ToastService } from '../../core/services/toast.service';
 import { I18nService } from '../../core/i18n/i18n.service';
 import { TranslatePipe } from '../../core/i18n/translate.pipe';
-import { formatFechaHumana } from '../../core/util/fecha';
+import { formatFecha, formatFechaHumana, formatFechaRelativa } from '../../core/util/fecha';
 import { esChat } from '../../core/producto';
 import { rutaPendienteDeWeb } from '../../core/util/ruta-pendiente.util';
 import { RutaPendienteService } from '../../core/services/ruta-pendiente.service';
@@ -23,7 +23,8 @@ import { abrirUrlExterna } from '../../core/utils/abrir-url.util';
 import { environment } from '../../../environments/environment';
 import { OficinaAgente, BurbujaOficina } from './oficina/oficina-agente';
 import { BottomSheet } from '../../shared/ui/bottom-sheet/bottom-sheet';
-import { agruparEntregas, AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo } from '../../core/models/mi-agente.model';
+import { agruparEntregas, AgenteAjustes, AgenteInforme, AgentePanel, AgenteRecordatorio, AgenteSolicitud, MiEquipo, AgenteMiembroEquipo, EquipoEntrega } from '../../core/models/mi-agente.model';
+import { MensajesService } from '../../core/services/mensajes.service';
 
 type Pestana = 'agente' | 'equipo';
 
@@ -43,6 +44,7 @@ type Pestana = 'agente' | 'equipo';
 })
 export class MiAgentePage implements OnInit {
   private svc = inject(MiAgenteService);
+  private mensajes = inject(MensajesService);
   private calendario = inject(CalendarioService);
   private compa = inject(CompaService);
   private red = inject(NetworkService);
@@ -53,6 +55,13 @@ export class MiAgentePage implements OnInit {
   private pendiente = inject(RutaPendienteService);
 
   fmt = formatFechaHumana;
+  /** EN3 — fecha/hora y, si trae hora, hace cuánto. */
+  cuando(limite: string | null): string {
+    if (!limite?.includes('T')) return formatFecha(limite);
+    const fecha = formatFechaHumana(limite);
+    const hace = formatFechaRelativa(limite);
+    return hace === fecha ? fecha : `${fecha} (${hace})`; // pasados 3 días la relativa ya es la fecha
+  }
   readonly enChat = esChat();
 
   // Emojis del EmptyState (componente compartido): viven en TS, no en la plantilla (guard AW12).
@@ -152,6 +161,57 @@ export class MiAgentePage implements OnInit {
 
   back(): void {
     this.location.back();
+  }
+
+  // ── Mi equipo: detalle por persona (EN3) ───────────────────────────────────────
+  miembro = signal<AgenteMiembroEquipo | null>(null);
+  detalleEquipo = signal<EquipoDetalleResultado | null>(null);
+  recordado = signal(false);
+  gruposEquipo = computed(() => {
+    const d = this.detalleEquipo()?.detalle;
+    if (!d) return [];
+    return [
+      { titulo: 'Atrasadas', filas: d.atrasadas },
+      { titulo: 'Para hoy', filas: d.hoy },
+    ].filter((g) => g.filas.length);
+  });
+
+  async abrirMiembro(m: AgenteMiembroEquipo): Promise<void> {
+    this.miembro.set(m);
+    this.recordado.set(this.svc.yaRecordado(m.usuario_id));
+    this.detalleEquipo.set(null);
+    const r = await this.svc.equipoDetalle(m.usuario_id);
+    if (this.miembro()?.usuario_id !== m.usuario_id) return;
+    this.detalleEquipo.set(r);
+    if (r.detalle?.recordadoHoy) this.recordado.set(true);
+  }
+
+  cerrarMiembro(): void {
+    this.miembro.set(null);
+  }
+
+  async recordarle(): Promise<void> {
+    const m = this.miembro();
+    const d = this.detalleEquipo()?.detalle;
+    if (!m || !d || this.recordado()) return;
+    const filas: EquipoEntrega[] = d.atrasadas.length ? d.atrasadas : d.hoy;
+    if (!filas.length) return;
+    this.recordado.set(true);
+    const lista = [...new Set(filas.map((f) => f.nombre))].join(', ');
+    await this.svc.recordarle(m.usuario_id, `Tienes pendiente: ${lista}. ¿Cuándo lo entregas?`);
+    this.toast.success(this.i18n.t('Listo, le llegará tu recordatorio.'));
+  }
+
+  async escribirle(): Promise<void> {
+    const m = this.miembro();
+    if (!m) return;
+    try {
+      const id = await this.mensajes.crearConversacionDirecta(m.usuario_id);
+      this.cerrarMiembro();
+      void this.router.navigate(['/mensajes', id]);
+    } catch {
+      this.toast.error(this.i18n.t('No pude abrir el chat. Revisa tu conexión.'));
+    }
   }
 
   // ── Barra «Recuérdame… / Pregúntale a…» ────────────────────────────────────────

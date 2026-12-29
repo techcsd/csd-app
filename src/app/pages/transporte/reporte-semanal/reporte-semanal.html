@@ -126,8 +126,7 @@
           [sufijo]="vehDetalle()?.medida_uso === 'horas' ? 'h' : 'km'"
           [(value)]="km"
           [ultimo]="odometro()"
-          [ultimoMantenimientoKm]="vehDetalle()?.km_ultimo_mantenimiento ?? null"
-          [intervaloMantenimientoKm]="vehDetalle()?.intervalo_mantenimiento_km ?? 5000"
+          [vehiculo]="vehDetalle()"
         />
         <label class="field-label">{{ 'Nivel de combustible' | t }}</label>
         <div class="rsem__niveles">

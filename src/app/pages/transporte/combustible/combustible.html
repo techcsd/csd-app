@@ -363,8 +363,7 @@
             [value]="km()"
             (valueChange)="onKmChange($event)"
             [ultimo]="odometro()"
-            [ultimoMantenimientoKm]="vehDetalle()?.km_ultimo_mantenimiento ?? null"
-            [intervaloMantenimientoKm]="vehDetalle()?.intervalo_mantenimiento_km ?? 5000"
+            [vehiculo]="vehDetalle()"
           />
           <!-- CZ1 — veredicto del km contra las lecturas con fecha del vehículo (online) -->
           @if (online && kmValidacion()?.nivel === 'error') {

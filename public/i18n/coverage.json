@@ -1,8 +1,8 @@
 {
-  "en": 99.81,
-  "ht": 99.81,
-  "literales": 9419,
-  "conT": 9414,
+  "en": 99.83,
+  "ht": 99.83,
+  "literales": 9432,
+  "conT": 9427,
   "sinT": 5,
   "pantallas": 319,
   "byScreen": {
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 290,
+      "conT": 291,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -855,12 +855,12 @@
       "ht": 100
     },
     "pages/mi-agente": {
-      "conT": 77,
+      "conT": 85,
       "sinT": 1,
-      "faltaEn": 8,
-      "faltaHt": 8,
-      "en": 88,
-      "ht": 88
+      "faltaEn": 7,
+      "faltaHt": 7,
+      "en": 91,
+      "ht": 91
     },
     "pages/mi-agente/oficina": {
       "conT": 1,
@@ -1607,7 +1607,7 @@
       "ht": 100
     },
     "pages/transporte/mantenimiento": {
-      "conT": 66,
+      "conT": 68,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1615,7 +1615,7 @@
       "ht": 100
     },
     "pages/transporte/mantenimiento-cierre": {
-      "conT": 8,
+      "conT": 10,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

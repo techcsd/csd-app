@@ -1,5 +1,28 @@
 # HANDOFF — CSD App
 
+## 29-dic-2026 — 2.87.11 en dev (fecha repetida en Mi equipo) + verificación en navegador
+
+**En dev / En prod:** **En dev:** 2.87.11 de CSD App y CSD Chat (incluye todo 2.87.10). **En prod:** nada (sigue 2.87.9).
+- Recorrido en navegador 390 px contra dev con `qa-flota-elevado`: cierre con km (toast «Próximo… (faltan 5000)»), aviso en la ficha (km y horas), alta por horas paso 2, hoja de Mi equipo, «Recordarle», «Escribirle». Datos de prueba restaurados (DEMO-002/003).
+- Cierre sin señal probado en navegador: queda pendiente sin señal y entra como completado (km y próximo) al reconectar. Sin probar: teléfono real.
+- Informe por fila: `qa/cobertura-en-28122026.md`.
+- **Pendiente aparte (previo a este hotfix):** `bienvenida.service.ts` guarda `bienvenida_app_v2_vista` con `set_mi_preferencia`, que el servidor no reconoce; SGC tiene `marcar_bienvenida_vista(p_canal)` (`cl3`). Efecto probable: la bienvenida reaparece en cada teléfono nuevo.
+- Ajeno a este hotfix, visto en consola: `mi_arranque` (42501), `registrar_version` (No autorizado) y `set_mi_preferencia` (`bienvenida_app_v2_vista` no reconocida) fallan en dev con esa cuenta.
+
+## 28-dic-2026 — 2.87.10 (hotfix RP-68 / RP-69 / RP-71) — **EN DEV, nada en prod**
+
+**En dev / En prod:** **En dev:** 2.87.10 de CSD App y CSD Chat publicada (PR #319 → `dev`, `app-dev.`). APK: `https://fzfrnrvndzrjwyvdpkgg.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). **En prod:** nada (sigue 2.87.9). Build, 446 pruebas y `test:canal` verdes; sin prueba visual ni en teléfono (`qa/release-2.87.10.md`).
+- EN1: cerrar preventivo exige km/h; muestra el próximo; la ficha recarga el detalle tras sincronizar.
+- EN2: un solo cálculo en `core/util/mantenimiento.ts` (20 %, mín 100 km / 5 h, tope `flota_config`); máquinas por horas usan `intervalo_mantenimiento_horas`.
+- EN3: hoja por persona en Mi equipo (atrasadas, hoy, «Recordarle», «Escribirle»). **Pendiente de OK visual.**
+- **Servidor (SGC 1.251.4, `en1`–`en3` aplicadas en dev, nada en prod):** el contrato publicado en el HANDOFF de SGC coincide con la app. Para prod: primero las migraciones y la web, después los APK.
+
+## 28-dic-2026 — Alquiler: Edward Mota no veía el telehandler (dato, sin release)
+
+- **En prod:** data-fix `scripts/data-fixes/2026-12-28-asignar-edward-mota-alq-00004.mjs` aplicado (operador de ALQ-00004, MT X1840). Verificado con «Entrar como» en la web. Luego se le quitó el rol externo (`2026-12-28-quitar-rol-externo-edward-mota.mjs`). Sin cambios de código ni APK.
+- **En dev:** nada.
+- **Resuelto en SGC (1.251.3, en prod):** «Agregar personal nuestro» en el contrato y acciones de gestión solo para gestores. Pendiente: ALQ-00004 tiene tarifa RD$ 0; asignar en Flota sigue sin añadir al contrato.
+
 ## 28-dic-2026 — v2.87.9 **EN DEV Y EN PROD** (chat «visto a las…», íconos SVG, alquiler de 2.87.8)
 
 **En dev / En prod:** **En dev y en prod:** 2.87.9 de CSD App y CSD Chat, publicada y vigente (reemplaza a 2.87.7 en prod). Descargas prod: `https://jeeqhgccqefbqilntcpu.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). PRs #313, #314 (dev) y #312 (main). Autorizado por Xaviel. **Sin prueba en teléfono:** casillas en `qa/release-2.87.9.md`. Publicar no fuerza la mínima (sigue 2.26.1).

@@ -118,8 +118,8 @@
               <div class="avis__card avis__card--wide" [class.avis__card--warn]="a.km_faltan_mantenimiento <= 0">
                 <span class="avis__card-label">{{ 'Mantenimiento' | t }}</span>
                 <span class="avis__card-value">
-                  @if (a.km_faltan_mantenimiento <= 0) { {{ 'Vencido' | t }} ({{ -a.km_faltan_mantenimiento }} km) }
-                  @else { {{ 'Faltan' | t }} {{ a.km_faltan_mantenimiento }} km }
+                  @if (a.km_faltan_mantenimiento <= 0) { {{ 'Vencido' | t }} ({{ -a.km_faltan_mantenimiento }} {{ a.medida_uso === 'horas' ? 'h' : 'km' }}) }
+                  @else { {{ 'Faltan' | t }} {{ a.km_faltan_mantenimiento }} {{ a.medida_uso === 'horas' ? 'h' : 'km' }} }
                 </span>
               </div>
             }

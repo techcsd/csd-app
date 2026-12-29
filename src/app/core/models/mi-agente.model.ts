@@ -318,3 +318,30 @@ export function normalizarEquipo(raw: unknown): MiEquipo {
     preguntas_sin_respuesta: lista.reduce((n, m) => n + Number(m['preguntas_sin_respuesta'] ?? 0), 0),
   };
 }
+
+/** EN3 — una entrega abierta de alguien de mi equipo (`agente_equipo_detalle`). Sin texto libre de la persona. */
+export interface EquipoEntrega {
+  id: string;
+  nombre: string;
+  limite: string | null;
+  vehiculo: string | null;
+}
+
+export interface EquipoDetalle {
+  atrasadas: EquipoEntrega[];
+  hoy: EquipoEntrega[];
+  /** El servidor permite un recordatorio por persona al día, venga de quien venga. */
+  recordadoHoy: boolean;
+}
+
+/** `{atrasadas, hoy, recordado_hoy}` de `agente_equipo_detalle`; filas con `entrega_id` y `vence_at`. */
+export function normalizarEquipoDetalle(raw: unknown): EquipoDetalle {
+  const una = (o: Obj): EquipoEntrega => ({
+    id: str(o['id'] ?? o['entrega_id']),
+    nombre: str(o['nombre'] ?? o['entregable']),
+    limite: strN(o['limite'] ?? o['vence_at'] ?? o['limite_at'] ?? o['periodo']),
+    vehiculo: strN(o['vehiculo'] ?? o['placa']),
+  });
+  const o = obj(raw);
+  return { atrasadas: arr(o['atrasadas']).map(una), hoy: arr(o['hoy']).map(una), recordadoHoy: o['recordado_hoy'] === true };
+}

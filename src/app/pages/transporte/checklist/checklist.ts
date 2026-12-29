@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { estadoMantenimiento } from '../../../core/util/mantenimiento';
 import { DecimalPipe, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -118,15 +119,7 @@ export class ChecklistPage implements OnDestroy {
     return km != null && odo != null && km < odo;
   });
   /** S19 — estado de mantenimiento EN VIVO (para el aviso del resumen, paso 6). */
-  mantenimiento = computed(() => {
-    const v = this.vehDetalle();
-    const km = this.km();
-    if (!v || v.km_ultimo_mantenimiento == null || km == null || km <= 0) return null;
-    const proximo = v.km_ultimo_mantenimiento + (v.intervalo_mantenimiento_km ?? 5000);
-    const faltan = proximo - km;
-    const estado: 'ok' | 'pre_cita' | 'vencido' = faltan <= 0 ? 'vencido' : faltan <= 500 ? 'pre_cita' : 'ok';
-    return { estado, faltan, proximo };
-  });
+  mantenimiento = computed(() => estadoMantenimiento(this.vehDetalle(), this.km()));
   combustible = signal<CombustibleNivel | null>(null);
   tieneDanos = signal<boolean | null>(null);
   danos = signal<DanoDraft[]>([]);
