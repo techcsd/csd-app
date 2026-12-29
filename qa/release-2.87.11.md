@@ -1,11 +1,11 @@
-# Release 2.87.10 — Hotfix 28-dic: mantenimiento (RP-68, RP-71) y atrasos por chofer (RP-69)
+# Release 2.87.11 — Hotfix 28-dic: mantenimiento (RP-68, RP-71) y atrasos por chofer (RP-69)
 - Equipo/dispositivo: (por llenar)
-- Versión de origen: **2.87.9** → **2.87.10** (CSD App y CSD Chat).
+- Versión de origen: **2.87.9** → **2.87.11** (CSD App y CSD Chat).
 - Verificado en la máquina: build y pruebas unitarias. **Sin prueba en teléfono. Vista pendiente de OK visual.**
 - Requiere antes el servidor de PROMPT-180 (`en1`–`en3`) en el mismo entorno.
 
 ## Casillas
-- [ ] Actualización 2.87.9 → 2.87.10 desde la app.
+- [ ] Actualización 2.87.9 → 2.87.11 desde la app.
 - [ ] Cerrar un preventivo sin km: no deja. Con km: muestra «Próximo mantenimiento: X km (faltan Y)».
 - [ ] Máquina por horas (Manitou): pide horas y todo se lee en «h».
 - [ ] Cerrar en modo avión y luego con señal: el km llega y la ficha se actualiza.

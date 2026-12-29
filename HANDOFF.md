@@ -1,5 +1,12 @@
 # HANDOFF — CSD App
 
+## 29-dic-2026 — 2.87.11 en dev (fecha repetida en Mi equipo) + verificación en navegador
+
+**En dev / En prod:** **En dev:** 2.87.11 de CSD App y CSD Chat (incluye todo 2.87.10). **En prod:** nada (sigue 2.87.9).
+- Recorrido en navegador 390 px contra dev con `qa-flota-elevado`: cierre con km (toast «Próximo… (faltan 5000)»), aviso en la ficha (km y horas), alta por horas paso 2, hoja de Mi equipo, «Recordarle», «Escribirle». Datos de prueba restaurados (DEMO-002/003).
+- Sin probar: teléfono real, cierre en modo avión.
+- Ajeno a este hotfix, visto en consola: `mi_arranque` (42501), `registrar_version` (No autorizado) y `set_mi_preferencia` (`bienvenida_app_v2_vista` no reconocida) fallan en dev con esa cuenta.
+
 ## 28-dic-2026 — 2.87.10 (hotfix RP-68 / RP-69 / RP-71) — **EN DEV, nada en prod**
 
 **En dev / En prod:** **En dev:** 2.87.10 de CSD App y CSD Chat publicada (PR #319 → `dev`, `app-dev.`). APK: `https://fzfrnrvndzrjwyvdpkgg.supabase.co/storage/v1/object/public/app-releases/csd-app-latest.apk` y `.../csd-chat-latest.apk` (200). **En prod:** nada (sigue 2.87.9). Build, 446 pruebas y `test:canal` verdes; sin prueba visual ni en teléfono (`qa/release-2.87.10.md`).

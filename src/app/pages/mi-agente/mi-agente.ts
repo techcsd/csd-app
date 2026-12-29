@@ -58,7 +58,9 @@ export class MiAgentePage implements OnInit {
   /** EN3 — fecha/hora y, si trae hora, hace cuánto. */
   cuando(limite: string | null): string {
     if (!limite?.includes('T')) return formatFecha(limite);
-    return `${formatFechaHumana(limite)} (${formatFechaRelativa(limite)})`;
+    const fecha = formatFechaHumana(limite);
+    const hace = formatFechaRelativa(limite);
+    return hace === fecha ? fecha : `${fecha} (${hace})`; // pasados 3 días la relativa ya es la fecha
   }
   readonly enChat = esChat();
 
