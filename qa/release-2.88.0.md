@@ -16,4 +16,4 @@
 - [ ] EO9: Reuniones (detalle, acta, grabar) sin controles sin estilo.
 - [ ] EO11 (requiere servidor): «Volver a procesar…» en los dos modos; aviso con acta aprobada.
 
-OK: 2026-12-30 publicación a prod autorizada por Xaviel («si, haz todo, pruebalo y envia a prod»), sin prueba en teléfono real.
+OK: 2026-12-30 APK de dev publicados y servidor EO en prod (aviso de la sesión SGC); publicación a prod autorizada por Xaviel («si, haz todo, pruebalo y envia a prod»), sin prueba en teléfono real.
