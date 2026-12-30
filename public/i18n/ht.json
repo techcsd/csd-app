@@ -6811,5 +6811,22 @@
   "¿Quién es quién?": "Kilès ki kilès?",
   "¿Falta alguien? Búscalo": "Gen yon moun ki manke? Chèche l",
   "Guardar y rehacer el acta": "Sove epi refè pwosè vèbal la",
-  "Sugerido": "Sijesyon"
+  "Sugerido": "Sijesyon",
+  "Audio de la reunión": "Odyo reyinyon an",
+  "Grabación": "Anrejistreman",
+  "Posición del audio": "Pozisyon odyo a",
+  "Escuchar": "Koute",
+  "Compartir o guardar el audio": "Pataje oswa sove odyo a",
+  "Enviar a un chat": "Voye nan yon chat",
+  "Pasa de 25 MB: para el chat no cabe, usa «Compartir».": "Li depase 25 MB: li pa ka ale nan chat, sèvi ak «Pataje».",
+  "Buscar chat": "Chèche chat",
+  "Chat": "Chat",
+  "No hay chats.": "Pa gen chat.",
+  "Para escuchar el audio necesitas conexión.": "Ou bezwen koneksyon pou koute odyo a.",
+  "No se pudo descargar el audio.": "Nou pa t ka telechaje odyo a.",
+  "Audio guardado en Documentos.": "Odyo a sove nan Dokiman.",
+  "No se pudo guardar el audio. Usa «Compartir».": "Nou pa t ka sove odyo a. Sèvi ak «Pataje».",
+  "Necesitas conexión para ver tus chats.": "Ou bezwen koneksyon pou wè chat ou yo.",
+  "Audio enviado al chat.": "Odyo a voye nan chat la.",
+  "Se enviará al recuperar señal.": "L ap voye lè siyal la tounen."
 }

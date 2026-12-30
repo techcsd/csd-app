@@ -703,6 +703,9 @@
     "shared/ui/articulo-picker": {
       "enforce": true
     },
+    "shared/ui/audio-reunion": {
+      "enforce": false
+    },
     "shared/ui/avatar-editor": {
       "enforce": true
     },
