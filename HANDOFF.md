@@ -1,7 +1,8 @@
 # HANDOFF — CSD App
 
 ## 2.88.1 — hotfix: escuchar y reenviar el audio de las reuniones (30-dic)
-- **En dev:** 2.88.1, APK de CSD App y CSD Chat publicados. **En prod:** sigue 2.88.0; falta el OK de Xaviel.
+- **En prod (30-dic):** 2.88.1, `main` (PR #333), APK de CSD App y CSD Chat publicados, sin mínima forzada. Descarga: `…/app-releases/csd-app-latest.apk` y `csd-chat-latest.apk` (proyecto prod), 200 verificado. PWA `app.` y `chat.` desplegadas.
+- **En dev:** 2.88.1.
 - Ficha y acta: reproductor continuo, compartir (un solo `.aac`), guardar y enviar a un chat. Sin SQL ni cambios de servidor.
 - Sin probar en teléfono real ni con un participante que no sea organizador. Casillas en `qa/release-2.88.1.md`.
 
