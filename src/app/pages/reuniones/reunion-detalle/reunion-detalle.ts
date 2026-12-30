@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -120,13 +120,16 @@ export class ReunionDetallePage {
   }
 
   private siguiendo = false;
-  /** Mientras haya fotos en la cola (≈30 s), refresca la galería a medida que suben. */
+  private destruida = false;
+  private alSalir = inject(DestroyRef).onDestroy(() => (this.destruida = true));
+  /** Mientras haya fotos en la cola, refresca la galería a medida que suben (también al volver la señal). */
   private async seguirSubida(): Promise<void> {
     if (this.siguiendo) return;
     this.siguiendo = true;
     try {
-      for (let i = 0; i < 15 && this.online && this.fotosPendientes() > 0; i++) {
+      while (!this.destruida && this.fotosPendientes() > 0) {
         await new Promise((r) => setTimeout(r, 2000));
+        if (!this.online) continue;
         const n = await this.service.fotosPendientes(this.id);
         if (n < this.fotosPendientes()) await this.cargarFotos(await this.service.detalle(this.id));
         this.fotosPendientes.set(n);

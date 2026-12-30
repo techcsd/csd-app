@@ -213,7 +213,7 @@ export class PerfilPage {
   faceIdBusy = signal(false);
 
   constructor() {
-    if (!esChat) void this.ingresoSvc.mio().then((r) => this.ingreso.set(r)).catch(() => undefined);
+    if (!this.enChat) void this.ingresoSvc.mio().then((r) => this.ingreso.set(r)).catch(() => undefined);
     void this.loadBiometria();
     // EK3c — preferencia actual de «Avisos de mensajes en» (best-effort; sin contrato queda en «chat»).
     void this.miAgente.panel().then((r) => r.panel && this.avisosMensajes.set(r.panel.ajustes.avisos_mensajes_en));

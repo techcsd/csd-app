@@ -8,7 +8,7 @@ Si algo de esto cambia antes de publicar, avisar para ajustar la app.
 - `reunion_hablantes` (select) y `reunion_hablantes_guardar(p_reunion_id, p_asignaciones)`.
 - `reunion_acuerdos.responsable_estado` (`lo_dijo`|`por_confirmar`|null) y `responsable_sugerido`; la app pone `responsable_estado = null` al cambiar el responsable (requiere `update` sobre la columna).
 - `reunion-procesar {reunion_id, modo, terminos_extra?, confirmar_aprobada}` → `{en_espera}` o `{error, codigo}`.
-- La app detecta el servidor nuevo por la tabla `reunion_actas_versiones`.
+- La app muestra «Volver a procesar…» y «¿Quién es quién?» según `reunion_puede_procesar(p_reunion_id)`.
 - `analisis.puntos_por_bloque[] = {desde_seg, hasta_seg, puntos}`.
 - Las fotos tomadas sin señal usan `storage.move` en el bucket `reuniones`: confirmar que la política lo permite al autor.
 

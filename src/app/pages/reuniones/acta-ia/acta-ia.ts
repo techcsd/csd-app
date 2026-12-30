@@ -80,8 +80,8 @@ export class ActaIaPage implements OnInit, OnDestroy {
   panelReprocesar = signal(false);
   modo = signal<'reanalizar' | 'retranscribir'>('reanalizar');
   terminos = signal('');
-  servidorEO = signal(false);
-  puedeReprocesar = computed(() => this.servidorEO() && (this.esOrganizador() || !!this.local()));
+  puedeReprocesar = signal(false);
+  private permisoPedido = false;
 
   // EO7 — ¿Quién es quién?
   voces = signal<Record<string, string>>({});
@@ -131,7 +131,6 @@ export class ActaIaPage implements OnInit, OnDestroy {
     this.local.set(r.local);
     this.reunionId.set(r.reunionId);
     this.cargarNombres();
-    if (this.network.online()) void this.actaSvc.servidorEO().then((v) => this.servidorEO.set(v)).catch(() => undefined);
     await this.cargar();
     this.timer = setInterval(() => void this.refrescar(), 6000);
   }
@@ -184,7 +183,11 @@ export class ActaIaPage implements OnInit, OnDestroy {
         this.acuerdos.set(await this.actaSvc.acuerdos(rid));
         const asignados = await this.actaSvc.hablantesAsignados(rid, this.contexto()?.participantes ?? []).catch(() => ({}));
         this.nombres.update((n) => ({ ...n, ...asignados }));
-        if (this.servidorEO() && !this.vocesTocadas) this.voces.set(await this.actaSvc.hablantesIds(rid));
+        if (!this.permisoPedido) {
+          this.permisoPedido = true;
+          this.puedeReprocesar.set(await this.actaSvc.puedeProcesar(rid));
+        }
+        if (this.puedeReprocesar() && !this.vocesTocadas) this.voces.set(await this.actaSvc.hablantesIds(rid));
       }
     } catch (e) {
       if (this.fase() === 'lista') this.error.set(e instanceof Error ? e.message : '');

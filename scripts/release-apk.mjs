@@ -55,6 +55,8 @@ const TITULO = 'Reuniones: la grabación sigue tras el PIN y varias fotos';
 const CAMBIOS_CURADOS = [
   { t: 'arreglo', m: 'Reuniones', d: 'Si el teléfono se bloquea mientras grabas, después del PIN vuelves a la grabación. En general, tras el PIN vuelves a la pantalla donde estabas.' },
   { t: 'arreglo', m: 'Reuniones', d: 'Puedes tomar varias fotos de pizarra y ver también las tuyas.' },
+  { t: 'nuevo', m: 'Reuniones', d: 'En el acta: punto por punto, decir quién es quién y volver a procesar.' },
+  { t: 'nuevo', m: 'RRHH', d: 'En Mi perfil, «Tu ingreso» muestra lo que te falta entregar y lo que debes marcar como visto.' },
   { t: 'mejora', m: 'Mi agente', d: 'Puedes escribir el mensaje del recordatorio antes de enviarlo a alguien de tu equipo.' },
 ];
 

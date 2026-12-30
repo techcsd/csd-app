@@ -140,9 +140,10 @@ export class ActaIaService {
   }
 
   /** ¿El servidor ya tiene la ronda EO (versiones del acta, hablantes, volver a procesar)? */
-  async servidorEO(): Promise<boolean> {
-    const { error } = await this.client.from('reunion_actas_versiones').select('id').limit(1);
-    return !error;
+  /** Misma regla que el servidor (organizador, admin o quien grabó). Sin la ronda EO la RPC no existe → false. */
+  async puedeProcesar(reunionId: string): Promise<boolean> {
+    const { data, error } = await this.client.rpc('reunion_puede_procesar', { p_reunion_id: reunionId });
+    return !error && data === true;
   }
 
   /** «¿Quién es quién?» — reemplaza todas las asignaciones de la reunión. */
@@ -167,7 +168,8 @@ export class ActaIaService {
       body: { reunion_id: reunionId, modo, ...(terminos.length ? { terminos_extra: terminos } : {}), confirmar_aprobada: confirmarAprobada },
     });
     if (r.error) throw new Error((await leerErrorEdge(r.error)).mensaje);
-    return { enEspera: !!(r.data as { en_espera?: unknown } | null)?.en_espera };
+    const d = r.data as { en_espera?: unknown; ya_en_proceso?: unknown } | null;
+    return { enEspera: !!(d?.en_espera || d?.ya_en_proceso) };
   }
 
   /** Último audio de la reunión: URL firmada del trozo que contiene ese segundo + el desplazamiento dentro del trozo. */
