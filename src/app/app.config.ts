@@ -190,6 +190,7 @@ export const appConfig: ApplicationConfig = {
       // EM10 — Alquiler de maquinaria: handlers de outbox alquiler_reporte / alquiler_combustible / alquiler_confirmar
       // (S30-class: sin bootearlo, un reporte guardado sin señal quedaría «En cola» hasta abrir el módulo). tipo_op únicos.
       bootLazy(() => import('./core/services/alquiler.service').then((m) => m.AlquilerService));
+      bootLazy(() => import('./core/services/rrhh-ingreso.service').then((m) => m.RrhhIngresoService)); // EO2 — rrhh_ingreso_marcar
       bootLazy(() => import('./core/services/grabacion-reunion.service').then((m) => m.GrabacionReunionService)); // reunion_grabacion_subir + «acta lista»
 
       // BJ5 — al estrenar versión, suelta las cachés de proyectos que pudieron

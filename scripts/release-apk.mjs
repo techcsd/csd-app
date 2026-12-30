@@ -51,11 +51,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-23';
 
-const TITULO = 'Mantenimiento: aviso según el intervalo y atrasos de tu equipo';
+const TITULO = 'Reuniones: la grabación sigue tras el PIN y varias fotos';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Flota', d: 'El aviso de mantenimiento sale según el intervalo (mínimo 100 km o 5 horas) y las máquinas por horas se muestran en horas.' },
-  { t: 'mejora', m: 'Flota', d: 'Al cerrar un mantenimiento preventivo se pide el kilometraje o las horas, se muestra el próximo y puedes anotar el que indicó el taller.' },
-  { t: 'nuevo', m: 'Mi agente', d: 'En «Mi equipo» toca a una persona para ver lo atrasado y lo de hoy, recordárselo o escribirle.' },
+  { t: 'arreglo', m: 'Reuniones', d: 'Si el teléfono se bloquea mientras grabas, después del PIN vuelves a la grabación. En general, tras el PIN vuelves a la pantalla donde estabas.' },
+  { t: 'arreglo', m: 'Reuniones', d: 'Puedes tomar varias fotos de pizarra y ver también las tuyas.' },
+  { t: 'mejora', m: 'Mi agente', d: 'Puedes escribir el mensaje del recordatorio antes de enviarlo a alguien de tu equipo.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

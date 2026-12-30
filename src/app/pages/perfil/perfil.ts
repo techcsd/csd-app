@@ -20,6 +20,8 @@ import { WebauthnService } from '../../core/services/webauthn.service';
 import { VersionService } from '../../core/services/version.service';
 import { ToastService } from '../../core/services/toast.service';
 import { MiAgenteService } from '../../core/services/mi-agente.service';
+import { RrhhIngresoService } from '../../core/services/rrhh-ingreso.service';
+import { BLOQUE_HERRAMIENTAS, IngresoBloque } from '../../core/models/rrhh-ingreso.model';
 import { CameraService } from '../../core/services/camera.service';
 import { PushService } from '../../core/services/push.service';
 import { VehiculosService, VehiculoAutorizado } from '../../core/services/vehiculos.service';
@@ -75,6 +77,20 @@ export class PerfilPage {
   private router = inject(Router);
   private location = inject(Location);
   private miAgente = inject(MiAgenteService);
+  private ingresoSvc = inject(RrhhIngresoService);
+
+  /** EO2 — «Tu ingreso»: lo que falta entregar (bloques 1-3) y «Cómo trabajamos aquí» (bloque 4). */
+  private ingreso = signal<IngresoBloque[] | null>(null);
+  porEntregar = computed(() =>
+    (this.ingreso() ?? []).filter((b) => b.bloque !== BLOQUE_HERRAMIENTAS).flatMap((b) => b.items.filter((i) => !i.hecho)),
+  );
+  herramientas = computed(() => (this.ingreso() ?? []).find((b) => b.bloque === BLOQUE_HERRAMIENTAS)?.items ?? []);
+  hayIngreso = computed(() => !!this.ingreso());
+
+  async marcarVisto(id: string): Promise<void> {
+    await this.ingresoSvc.marcarVisto(id);
+    this.ingreso.update((l) => l?.map((b) => ({ ...b, items: b.items.map((i) => (i.id === id ? { ...i, hecho: true } : i)) })) ?? null);
+  }
 
   /** EK3c — «Avisos de mensajes en»: chat | app | ambas (vive en los ajustes del agente personal). */
   avisosMensajes = signal<'chat' | 'app' | 'ambas'>('chat');
@@ -197,6 +213,7 @@ export class PerfilPage {
   faceIdBusy = signal(false);
 
   constructor() {
+    if (!esChat) void this.ingresoSvc.mio().then((r) => this.ingreso.set(r)).catch(() => undefined);
     void this.loadBiometria();
     // EK3c — preferencia actual de «Avisos de mensajes en» (best-effort; sin contrato queda en «chat»).
     void this.miAgente.panel().then((r) => r.panel && this.avisosMensajes.set(r.panel.ajustes.avisos_mensajes_en));

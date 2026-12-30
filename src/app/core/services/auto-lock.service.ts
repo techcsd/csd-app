@@ -5,6 +5,7 @@ import { PinService } from './pin.service';
 import { UserContextService } from './user-context.service';
 import { ToastService } from './toast.service';
 import { AutosaveService } from './autosave.service';
+import { DeepLinkService } from './deep-link.service';
 
 import { I18nService } from '../i18n/i18n.service';
 // Re-lock after this long in the background. Short enough to protect a phone
@@ -26,6 +27,7 @@ export class AutoLockService {
   private toast = inject(ToastService);
   private router = inject(Router);
   private autosave = inject(AutosaveService);
+  private deepLink = inject(DeepLinkService);
   private hiddenAt: number | null = null;
 
   init(): void {
@@ -63,6 +65,7 @@ export class AutoLockService {
     // AutosaveService ya hace flush en `visibilitychange→hidden`; esto es un
     // cinturón-y-tirantes por si el freeze del WebView cortó aquel flush.
     await this.autosave.flushAll();
+    this.deepLink.guardar(this.router.url); // EO5 — tras el PIN se vuelve a donde estaba
     this.session.lock();
     await this.router.navigate(['/auth/pin']);
   }

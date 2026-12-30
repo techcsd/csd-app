@@ -9,6 +9,7 @@ import { I18nService } from '../i18n/i18n.service';
 import { PermanentSyncError, SyncService, throwSyncError } from '../sync/sync.service';
 import { CODIGOS_EDGE_PERMANENTES, leerErrorEdge } from '../util/error-edge.util';
 import { NetworkService } from './network.service';
+import { DeepLinkService } from './deep-link.service';
 import {
   GrabacionLocal,
   GrabacionServidor,
@@ -93,6 +94,10 @@ export class GrabacionReunionService {
   private poll: ReturnType<typeof setInterval> | null = null;
   private cola: Promise<void> = Promise.resolve();
   private limiteTerminado = false;
+  private deepLink = inject(DeepLinkService);
+  private restauracion: Promise<void> = Promise.resolve();
+  /** EO5 — se volvió del PIN con la grabación en curso: la pantalla lo avisa una vez. */
+  volvioTrasBloqueo = signal(false);
 
   // Respaldo web
   private webStream: MediaStream | null = null;
@@ -111,7 +116,13 @@ export class GrabacionReunionService {
   constructor() {
     this.registrarHandler();
     if (this.nativo) void this.conectarNativo();
-    void this.restaurar();
+    this.restauracion = this.restaurar().catch(() => undefined);
+    this.deepLink.registrarPrioritario(async () => {
+      await this.restauracion;
+      if (!this.enCurso()) return null;
+      this.volvioTrasBloqueo.set(true);
+      return '/reuniones/grabar';
+    });
     // «Acta lista»: se revisa al abrir, al volver a primer plano y cada 30 s mientras haya algo procesando.
     void this.revisarProcesando();
     if (Capacitor.isNativePlatform()) CapApp.addListener('resume', () => void this.revisarProcesando()).catch(() => undefined);
@@ -165,6 +176,11 @@ export class GrabacionReunionService {
     let h = 0;
     for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
     return h;
+  }
+
+  /** Hay una grabación corriendo (o en pausa) en este momento. */
+  enCurso(): boolean {
+    return !!this.activa() && this.estado() !== 'idle';
   }
 
   // ── Permisos ──────────────────────────────────────────────────────────────────────────────
@@ -298,6 +314,8 @@ export class GrabacionReunionService {
     if (this.nativo) vivoId = (await MeetingRecorder.status().catch(() => null))?.grabacionId ?? null;
     const out: { rec: GrabacionLocal; nativoActivo: boolean }[] = [];
     for (const r of todas) {
+      // La que ya está enganchada no es «recuperable»: en PWA se marcaría interrumpida mientras sigue grabando.
+      if (this.enCurso() && this.activa()?.id === r.id) continue;
       const activoNativo = !!vivoId && vivoId === r.id && (await MeetingRecorder.status().catch(() => null))?.estado !== 'idle';
       if (!activoNativo && (r.estado === 'grabando' || r.estado === 'pausada')) {
         if (this.nativo) await this.sincronizarPartesNativas(r.id);

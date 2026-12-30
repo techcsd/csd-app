@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { CedulaPipe } from '../../../shared/pipes/cedula-pipe';
@@ -9,6 +9,8 @@ import { PhotoSlot } from '../../../shared/ui/photo-slot/photo-slot';
 import { ConfirmDialog } from '../../../shared/ui/confirm-dialog/confirm-dialog';
 import { CapturedPhoto } from '../../../core/services/camera.service';
 import { AudioNotasService } from '../../../core/services/audio-notas.service';
+import { RrhhIngresoService } from '../../../core/services/rrhh-ingreso.service';
+import { IngresoBloque } from '../../../core/models/rrhh-ingreso.model';
 import { RrhhService, Empleado, Asignacion, AsignacionEstado, AsignacionItemTipo } from '../../../core/services/rrhh.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
@@ -27,6 +29,13 @@ import { FechaPipe } from '../../../core/i18n/fecha.pipe';
 })
 export class RrhhEmpleadoPage {
   private rrhh = inject(RrhhService);
+  private ingresoSvc = inject(RrhhIngresoService);
+  /** EO2 — solo lectura; null = el servidor aún no lo tiene o no hay ingreso. */
+  ingreso = signal<IngresoBloque[] | null>(null);
+  progreso = computed(() => {
+    const items = (this.ingreso() ?? []).flatMap((b) => b.items);
+    return { hechos: items.filter((i) => i.hecho).length, total: items.length };
+  });
   private audio = inject(AudioNotasService);
   private route = inject(ActivatedRoute);
   private location = inject(Location);
@@ -64,6 +73,7 @@ export class RrhhEmpleadoPage {
       return;
     }
     this.loading.set(true);
+    void this.ingresoSvc.detalle(id).then((r) => this.ingreso.set(r));
     try {
       const [emp, asig] = await Promise.all([this.rrhh.empleado(id), this.rrhh.asignacionesDe(id)]);
       this.empleado.set(emp);

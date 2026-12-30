@@ -59,6 +59,8 @@ export interface ReunionNota {
   texto: string;
   /** CP8c — "Foto de pizarra" (capability: null hasta que el padre aplique cp8c). */
   foto_path: string | null;
+  /** EO4 — varias fotos por nota (ausente hasta que el servidor las publique). */
+  fotos?: { id: string; path: string }[] | null;
   es_mia: boolean;
 }
 

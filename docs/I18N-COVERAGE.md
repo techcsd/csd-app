@@ -3,16 +3,16 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.83%** · **Kreyòl: 99.83%** (9432 textos medidos en 319 pantallas)
-- Textos con t(): 9427 · sin t(): 5
+- **English: 99.83%** · **Kreyòl: 99.83%** (9468 textos medidos en 319 pantallas)
+- Textos con t(): 9463 · sin t(): 5
 - Pantallas `enforce:true`: 255 de 319
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/models | 238 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/models | 242 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 291 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 295 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 187 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -107,7 +107,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/mensajes/grupo-info | 36 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/nuevo-grupo | 16 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/mensajes/thread | 93 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/mi-agente | 85 | 1 | 7 | 7 | 91% | 91% |  |
+| pages/mi-agente | 87 | 1 | 7 | 7 | 91% | 91% |  |
 | pages/mi-agente/oficina | 1 | 0 | 1 | 1 | 0% | 0% |  |
 | pages/mi-rendimiento | 39 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/notas | 18 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -127,7 +127,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/obra/subcontratistas | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/pendientes | 65 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/pendientes/outbox-detalle | 32 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/perfil | 124 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/perfil | 128 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/perfil/a-mi-cargo | 7 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/perfil/claude | 24 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/perfil/mi-detalle | 20 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -141,13 +141,13 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos/personal/personal-legal | 41 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reportar | 25 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reportar/mis-reportes | 28 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/reuniones/acta-ia | 55 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/reuniones/acta-ia | 69 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/grabar | 37 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| pages/reuniones/reunion-detalle | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/reuniones/reunion-detalle | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reuniones/reuniones-lista | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/rrhh/aseguramiento | 30 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/rrhh/empleado | 35 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| pages/rrhh/empleado | 37 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/rrhh/empleados | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes | 5 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/solicitudes/bandeja | 27 | 0 | 0 | 0 | 100% | 100% | ✅ |

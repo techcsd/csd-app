@@ -75,13 +75,15 @@ export interface GrabacionServidor {
 export interface AnalisisReunion {
   resumen_corto?: string;
   resumen_detallado?: { tema: string; texto: string }[];
-  acuerdos?: { texto: string; responsable_nombre?: string | null; responsable_id?: string | null; fecha?: string | null; segundo?: number }[];
+  acuerdos?: { texto: string; responsable_nombre?: string | null; responsable_id?: string | null; fecha?: string | null; segundo?: number; responsable_estado?: string | null }[];
   decisiones?: string[];
   riesgos?: string[];
   preguntas_abiertas?: string[];
   obra_detectada?: string | null;
   palabras_clave?: string[];
   hablantes?: { etiqueta: string; nombre_probable?: string | null }[];
+  /** EO10 — lo que se dijo en cada bloque de ~5 min (actas nuevas). */
+  puntos_por_bloque?: { segundo: number; titulo: string; puntos: string[] }[];
   cronologia?: { segundo: number; titulo: string }[];
   sugerencias?: { tipo: string; titulo: string; detalle?: string; responsable_id?: string | null }[];
 }
@@ -113,6 +115,9 @@ export interface AcuerdoActa {
   responsable_id: string | null;
   fecha: string | null;
   tarea_id: string | null;
+  /** EO7 — 'lo_dijo' | 'por_confirmar' (actas nuevas; null tras cambiar el responsable a mano). */
+  responsable_estado?: string | null;
+  responsable_sugerido?: string | null;
 }
 
 /** Límites de la grabación (EJ4c): 3 h por reunión, aviso a las 2 h 45 min. */

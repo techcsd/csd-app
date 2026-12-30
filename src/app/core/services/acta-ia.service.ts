@@ -48,7 +48,7 @@ export class ActaIaService {
   async acta(reunionId: string): Promise<ActaIA | null> {
     const { data, error } = await this.client
       .from('reunion_actas')
-      .select('id, reunion_id, resumen, version, origen, aprobada_at, enviada_at, analisis, transcripcion, hablantes, costo_estimado, procesado_at')
+      .select('*')
       .eq('reunion_id', reunionId)
       .order('version', { ascending: false })
       .limit(1)
@@ -75,17 +75,23 @@ export class ActaIaService {
   async acuerdos(reunionId: string): Promise<AcuerdoActa[]> {
     const { data, error } = await this.client
       .from('reunion_acuerdos')
-      .select('id, texto, responsable_id, fecha, tarea_id')
+      .select('*')
       .eq('reunion_id', reunionId)
       .order('created_at', { ascending: true });
     if (error) throw new Error(error.message);
     return (data ?? []) as AcuerdoActa[];
   }
 
-  async guardarAcuerdo(a: Pick<AcuerdoActa, 'id' | 'texto' | 'responsable_id' | 'fecha'>): Promise<void> {
+  async guardarAcuerdo(a: Pick<AcuerdoActa, 'id' | 'texto' | 'responsable_id' | 'fecha' | 'responsable_estado'>): Promise<void> {
     const { error } = await this.client
       .from('reunion_acuerdos')
-      .update({ texto: a.texto.trim(), responsable_id: a.responsable_id, fecha: a.fecha || null })
+      // `responsable_estado` solo viaja si el servidor ya tiene la columna (la fila la trae).
+      .update({
+        texto: a.texto.trim(),
+        responsable_id: a.responsable_id,
+        fecha: a.fecha || null,
+        ...(a.responsable_estado !== undefined ? { responsable_estado: a.responsable_estado } : {}),
+      })
       .eq('id', a.id);
     if (error) throw new Error(error.message);
   }
@@ -116,6 +122,52 @@ export class ActaIaService {
   async guardarHablantes(actaId: string, nombres: Record<string, string>): Promise<boolean> {
     const { error } = await this.client.from('reunion_actas').update({ hablantes: nombres }).eq('id', actaId);
     return !error;
+  }
+
+  /** EO7 — quién es cada voz, asignado en el SGC (`reunion_hablantes`). Vacío si el servidor aún no lo tiene. */
+  async hablantesAsignados(reunionId: string, participantes: ParticipanteActa[]): Promise<Record<string, string>> {
+    const { data, error } = await this.client.from('reunion_hablantes').select('etiqueta, usuario_id').eq('reunion_id', reunionId);
+    if (error) return {};
+    const filas = ((data ?? []) as { etiqueta: string; usuario_id: string | null }[]).filter((f) => !!f.usuario_id);
+    if (!filas.length) return {};
+    const nombres = new Map(participantes.flatMap((p) => (p.usuario_id && p.nombre ? [[p.usuario_id, p.nombre] as const] : [])));
+    const faltan = filas.map((f) => f.usuario_id!).filter((id) => !nombres.has(id));
+    if (faltan.length) {
+      const { data: u } = await this.client.rpc('usuarios_por_ids', { p_ids: faltan });
+      for (const x of (u as { id: string; nombre: string }[] | null) ?? []) nombres.set(x.id, x.nombre);
+    }
+    return Object.fromEntries(filas.flatMap((f) => (nombres.has(f.usuario_id!) ? [[f.etiqueta, nombres.get(f.usuario_id!)!]] : [])));
+  }
+
+  /** ¿El servidor ya tiene la ronda EO (versiones del acta, hablantes, volver a procesar)? */
+  async servidorEO(): Promise<boolean> {
+    const { error } = await this.client.from('reunion_actas_versiones').select('id').limit(1);
+    return !error;
+  }
+
+  /** «¿Quién es quién?» — reemplaza todas las asignaciones de la reunión. */
+  async asignarHablantes(reunionId: string, asignaciones: { etiqueta: string; usuario_id: string }[]): Promise<void> {
+    const { error } = await this.client.rpc('reunion_hablantes_guardar', { p_reunion_id: reunionId, p_asignaciones: asignaciones });
+    if (error) throw new Error(error.message);
+  }
+
+  async hablantesIds(reunionId: string): Promise<Record<string, string>> {
+    const { data } = await this.client.from('reunion_hablantes').select('etiqueta, usuario_id').eq('reunion_id', reunionId);
+    return Object.fromEntries(((data ?? []) as { etiqueta: string; usuario_id: string }[]).map((f) => [f.etiqueta, f.usuario_id]));
+  }
+
+  /** EO11 — rehace el acta (con la transcripción guardada) o vuelve a transcribir el audio. Devuelve si quedó en espera. */
+  async reprocesar(
+    reunionId: string,
+    modo: 'reanalizar' | 'retranscribir',
+    terminos: string[],
+    confirmarAprobada: boolean,
+  ): Promise<{ enEspera: boolean }> {
+    const r = await this.client.functions.invoke('reunion-procesar', {
+      body: { reunion_id: reunionId, modo, ...(terminos.length ? { terminos_extra: terminos } : {}), confirmar_aprobada: confirmarAprobada },
+    });
+    if (r.error) throw new Error((await leerErrorEdge(r.error)).mensaje);
+    return { enEspera: !!(r.data as { en_espera?: unknown } | null)?.en_espera };
   }
 
   /** Último audio de la reunión: URL firmada del trozo que contiene ese segundo + el desplazamiento dentro del trozo. */

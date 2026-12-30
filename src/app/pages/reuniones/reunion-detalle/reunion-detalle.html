@@ -47,13 +47,6 @@
           [placeholder]="'Escribe o dicta lo que acordaron…' | t"
         ></textarea>
 
-        @if (notaFoto(); as f) {
-          <div class="rd__foto-prev">
-            <img [src]="f.previewUrl" alt="" />
-            <button type="button" class="rd__foto-quitar" (click)="quitarFotoPizarra()">{{ 'Quitar' | t }}</button>
-          </div>
-        }
-
         @if (grabandoVoz()) {
           <app-voice-recorder mode="push" (recorded)="onVozGrabada($event)" />
         } @else {
@@ -64,15 +57,21 @@
             <button type="button" class="btn-ghost" (click)="tomarFotoPizarra()">{{ glyph.foto }} {{ 'Foto de pizarra' | t }}</button>
           </div>
         }
-        <button type="button" class="btn-cta" [disabled]="notaGuardando() || (!notaTexto().trim() && !notaFoto())" (click)="guardarNota()">
+        <button type="button" class="btn-cta" [disabled]="notaGuardando() || !notaTexto().trim()" (click)="guardarNota()">
           {{ (notaGuardando() ? 'Guardando…' : 'Guardar nota') | t }}
         </button>
 
-        @for (n of d.notas; track n.id) {
-          @if (!n.es_mia && fotoPizarraUrls()[n.id]) {
+        @if (fotosPendientes()) { <p class="rd__participante">{{ 'Fotos por subir' | t }}: {{ fotosPendientes() }}</p> }
+        @for (f of fotos(); track f.url) {
+          @if (f.mia) {
+            <div class="rd__foto-prev">
+              <img [src]="f.url" alt="" />
+              @if (f.id; as fid) { <button type="button" class="rd__foto-quitar" (click)="quitarFoto(fid)">{{ 'Quitar' | t }}</button> }
+            </div>
+          } @else {
             <div class="rd__foto-ajena">
-              <span class="rd__foto-ajena-autor">{{ n.usuario_nombre }}</span>
-              <img [src]="fotoPizarraUrls()[n.id]" alt="" />
+              <span class="rd__foto-ajena-autor">{{ f.autor }}</span>
+              <img [src]="f.url" alt="" />
             </div>
           }
         }

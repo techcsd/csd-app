@@ -9,6 +9,7 @@ import { NetworkService } from '../../../core/services/network.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { ActaIaService, ReunionActaCtx } from '../../../core/services/acta-ia.service';
+import { ReunionesService } from '../../../core/services/reuniones.service';
 import { GrabacionReunionService } from '../../../core/services/grabacion-reunion.service';
 import { ActaIA, AcuerdoActa, GrabacionLocal, SegmentoTranscripcion } from '../../../core/models/grabacion-reunion.model';
 import { fmtCosto, fmtCrono, nombreHablante, resumenSubida } from '../../../core/util/grabacion-reunion.util';
@@ -40,6 +41,7 @@ const RUTA_BORRADOR: Record<string, string> = {
 })
 export class ActaIaPage implements OnInit, OnDestroy {
   private actaSvc = inject(ActaIaService);
+  private reuniones = inject(ReunionesService);
   private grab = inject(GrabacionReunionService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -72,6 +74,26 @@ export class ActaIaPage implements OnInit, OnDestroy {
   seleccionAudio = signal<number | null>(null);
   copiado = signal(false);
   private timer: ReturnType<typeof setInterval> | null = null;
+
+  // EO11 — volver a procesar
+  reprocesando = signal(false);
+  panelReprocesar = signal(false);
+  modo = signal<'reanalizar' | 'retranscribir'>('reanalizar');
+  terminos = signal('');
+  servidorEO = signal(false);
+  puedeReprocesar = computed(() => this.servidorEO() && (this.esOrganizador() || !!this.local()));
+
+  // EO7 — ¿Quién es quién?
+  voces = signal<Record<string, string>>({});
+  private vocesTocadas = false;
+  personasExtra = signal<{ id: string; nombre: string }[]>([]);
+  resultadosPersona = signal<{ id: string; nombre: string }[]>([]);
+  personas = computed(() => {
+    const m = new Map<string, string>();
+    for (const p of this.responsables()) m.set(p.usuario_id!, p.nombre ?? '');
+    for (const p of this.personasExtra()) m.set(p.id, p.nombre);
+    return [...m].map(([id, nombre]) => ({ id, nombre }));
+  });
 
   /** Fase: subiendo / procesando / error / lista (con acta). */
   fase = computed<'subiendo' | 'procesando' | 'error' | 'lista'>(() => {
@@ -109,6 +131,7 @@ export class ActaIaPage implements OnInit, OnDestroy {
     this.local.set(r.local);
     this.reunionId.set(r.reunionId);
     this.cargarNombres();
+    if (this.network.online()) void this.actaSvc.servidorEO().then((v) => this.servidorEO.set(v)).catch(() => undefined);
     await this.cargar();
     this.timer = setInterval(() => void this.refrescar(), 6000);
   }
@@ -159,6 +182,9 @@ export class ActaIaPage implements OnInit, OnDestroy {
         if (!this.editandoResumen()) this.resumenEdit.set(a.resumen ?? a.analisis?.resumen_corto ?? '');
         if (a.hablantes && Object.keys(a.hablantes).length) this.nombres.update((n) => ({ ...a.hablantes, ...n }));
         this.acuerdos.set(await this.actaSvc.acuerdos(rid));
+        const asignados = await this.actaSvc.hablantesAsignados(rid, this.contexto()?.participantes ?? []).catch(() => ({}));
+        this.nombres.update((n) => ({ ...n, ...asignados }));
+        if (this.servidorEO() && !this.vocesTocadas) this.voces.set(await this.actaSvc.hablantesIds(rid));
       }
     } catch (e) {
       if (this.fase() === 'lista') this.error.set(e instanceof Error ? e.message : '');
@@ -218,7 +244,15 @@ export class ActaIaPage implements OnInit, OnDestroy {
 
   // ── Acuerdos ───────────────────────────────────────────────────────────────────────────────────
   setAcuerdo(id: string, campo: 'texto' | 'responsable_id' | 'fecha', v: string): void {
-    this.acuerdos.update((l) => l.map((a) => (a.id === id ? { ...a, [campo]: campo === 'texto' ? v : v || null } : a)));
+    this.acuerdos.update((l) =>
+      l.map((a) => {
+        if (a.id !== id) return a;
+        const nuevo = { ...a, [campo]: campo === 'texto' ? v : v || null };
+        // Cambiado a mano: ya no se puede decir que «lo dijo él».
+        if (campo === 'responsable_id' && nuevo.responsable_id !== a.responsable_id && a.responsable_estado !== undefined) nuevo.responsable_estado = null;
+        return nuevo;
+      }),
+    );
   }
   async guardarAcuerdo(a: AcuerdoActa): Promise<void> {
     this.busy.set(true);
@@ -249,6 +283,72 @@ export class ActaIaPage implements OnInit, OnDestroy {
   }
   responsableNombre(id: string | null): string {
     return this.responsables().find((p) => p.usuario_id === id)?.nombre ?? '';
+  }
+
+  /** «lo dijo él» / «por confirmar»; vacío en actas viejas. */
+  estadoResponsable(a: AcuerdoActa): 'dicho' | 'confirmar' | null {
+    const e = a.responsable_estado !== undefined ? a.responsable_estado : this.analisis().acuerdos?.find((x) => x.texto === a.texto)?.responsable_estado;
+    if (e === 'por_confirmar') return 'confirmar';
+    return e === 'lo_dijo' && a.responsable_id ? 'dicho' : null;
+  }
+
+  // ── ¿Quién es quién? ───────────────────────────────────────────────────────────────────────────
+  setVoz(etiqueta: string, usuarioId: string): void {
+    this.vocesTocadas = true;
+    this.voces.update((v) => ({ ...v, [etiqueta]: usuarioId }));
+  }
+  private busquedaPersona: ReturnType<typeof setTimeout> | null = null;
+  buscarPersona(q: string): void {
+    if (this.busquedaPersona) clearTimeout(this.busquedaPersona);
+    this.busquedaPersona = setTimeout(async () => this.resultadosPersona.set(await this.reuniones.buscarUsuarios(q)), 300);
+  }
+  agregarPersona(p: { id: string; nombre: string }): void {
+    this.personasExtra.update((l) => [...l, { id: p.id, nombre: p.nombre }]);
+    this.resultadosPersona.set([]);
+  }
+  async guardarVoces(): Promise<void> {
+    const rid = this.reunionId();
+    if (!rid || this.reprocesando()) return;
+    if (!this.network.online()) {
+      this.toast.error(this.i18n.t('Necesitas conexión para volver a procesar.'));
+      return;
+    }
+    const asignaciones = Object.entries(this.voces()).flatMap(([etiqueta, usuario_id]) => (usuario_id ? [{ etiqueta, usuario_id }] : []));
+    try {
+      await this.actaSvc.asignarHablantes(rid, asignaciones);
+    } catch (e) {
+      this.toast.error(e instanceof Error ? this.i18n.t(e.message) : this.i18n.t('No se pudo guardar.'));
+      return;
+    }
+    this.vocesTocadas = false;
+    this.modo.set('reanalizar');
+    await this.reprocesar();
+  }
+
+  // ── Volver a procesar ──────────────────────────────────────────────────────────────────────────
+  async reprocesar(): Promise<void> {
+    const rid = this.reunionId();
+    if (!rid || this.reprocesando()) return;
+    if (!this.network.online()) {
+      this.toast.error(this.i18n.t('Necesitas conexión para volver a procesar.'));
+      return;
+    }
+    this.reprocesando.set(true);
+    try {
+      const terminos = this.terminos()
+        .split(/[,\n]/)
+        .map((t) => t.trim())
+        .filter(Boolean);
+      // Con el acta aprobada la pantalla ya avisó que vuelve a borrador.
+      const r = await this.actaSvc.reprocesar(rid, this.modo(), terminos, this.aprobada());
+      this.panelReprocesar.set(false);
+      this.toast.success(this.i18n.t(r.enEspera ? 'Procesando: se completa en unos minutos.' : 'Acta rehecha.'));
+      await this.refrescar();
+    } catch (e) {
+      this.toast.error(e instanceof Error ? this.i18n.t(e.message) : this.i18n.t('No se pudo volver a procesar.'));
+    } finally {
+      this.reprocesando.set(false);
+    }
   }
 
   // ── Aprobar ────────────────────────────────────────────────────────────────────────────────────
