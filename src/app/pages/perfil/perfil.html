@@ -195,6 +195,23 @@
       }
     </div>
 
+    @if (hayIngreso()) {
+      <div class="perfil__seccion">
+        <span class="perfil__seccion-label">{{ 'Tu ingreso' | t }}</span>
+        @if (porEntregar().length) {
+          <p class="perfil__seccion-note">{{ 'Te falta entregar:' | t }}</p>
+          @for (i of porEntregar(); track i.id) { <p class="perfil__seccion-note">○ {{ i.titulo }}</p> }
+        }
+        @if (herramientas().length) {
+          <p class="perfil__seccion-note"><strong>{{ 'Cómo trabajamos aquí' | t }}</strong></p>
+          @for (i of herramientas(); track i.id) {
+            <p class="perfil__seccion-note">{{ i.titulo }}@if (i.nota) { · {{ i.nota }} }</p>
+            @if (!i.hecho) { <button type="button" class="btn-ghost perfil__btn" (click)="marcarVisto(i.id)">{{ 'Marcar como visto' | t }}</button> }
+          }
+        }
+      </div>
+    }
+
     @if (!enChat) {
       <!-- EK3 — acceso visible a CSD Chat (Android: abre la app o la instala; iPhone/PC: PWA por «Compartir › Agregar a inicio»). -->
       <div class="perfil__seccion">

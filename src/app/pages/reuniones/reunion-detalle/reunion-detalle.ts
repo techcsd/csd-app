@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -57,12 +57,13 @@ export class ReunionDetallePage {
   detalle = signal<ReunionDetalle | null>(null);
 
   notaTexto = signal('');
-  notaFoto = signal<{ blob: Blob; previewUrl: string } | null>(null);
+  fotosPendientes = signal(0);
   notaGuardando = signal(false);
   grabandoVoz = signal(false);
   transcribiendo = signal(false);
 
-  fotoPizarraUrls = signal<Record<string, string>>({});
+  /** Fotos de todos (las mías incluidas). `id` null = foto única antigua (no se puede quitar). */
+  fotos = signal<{ id: string | null; url: string; autor: string; mia: boolean }[]>([]);
 
   /** "Mis acuerdos de reuniones anteriores" (mock) — cruza TODAS mis reuniones, no solo esta. */
   misAcuerdos = signal<ReunionAcuerdoPendiente[]>([]);
@@ -93,7 +94,11 @@ export class ReunionDetallePage {
       this.detalle.set(d);
       const mia = d.notas.find((n) => n.es_mia);
       this.notaTexto.set(mia?.texto ?? '');
-      void this.cargarFotosPizarra(d);
+      void this.cargarFotos(d);
+      void this.service.fotosPendientes(this.id).then((n) => {
+        this.fotosPendientes.set(n);
+        void this.seguirSubida();
+      });
       void this.programarRecordatorio(d);
       void this.service.acuerdosPendientesMios().then((a) => this.misAcuerdos.set(a)).catch(() => {});
     } catch (e) {
@@ -103,12 +108,49 @@ export class ReunionDetallePage {
     }
   }
 
-  /** Resuelve las URLs firmadas de cada foto de pizarra ya guardada (best-effort). */
-  private async cargarFotosPizarra(d: ReunionDetalle): Promise<void> {
-    const conFoto = d.notas.filter((n) => n.foto_path);
-    for (const n of conFoto) {
-      const url = await this.service.fotoNotaUrl(n.foto_path!);
-      if (url) this.fotoPizarraUrls.update((m) => ({ ...m, [n.id]: url }));
+  /** URLs firmadas de todas las fotos guardadas (best-effort). */
+  private async cargarFotos(d: ReunionDetalle): Promise<void> {
+    const lista = d.notas.flatMap((n) => {
+      const nuevas = (n.fotos ?? []).map((f) => ({ id: f.id as string | null, path: f.path, autor: n.usuario_nombre, mia: n.es_mia }));
+      const vieja = n.foto_path && !nuevas.some((f) => f.path === n.foto_path) ? [{ id: null, path: n.foto_path, autor: n.usuario_nombre, mia: n.es_mia }] : [];
+      return [...vieja, ...nuevas];
+    });
+    const conUrl = await Promise.all(lista.map(async (f) => ({ ...f, url: await this.service.fotoNotaUrl(f.path) })));
+    this.fotos.set(conUrl.flatMap((f) => (f.url ? [{ id: f.id, url: f.url, autor: f.autor, mia: f.mia }] : [])));
+  }
+
+  private siguiendo = false;
+  private destruida = false;
+  private alSalir = inject(DestroyRef).onDestroy(() => (this.destruida = true));
+  /** Mientras haya fotos en la cola, refresca la galería a medida que suben (también al volver la señal). */
+  private async seguirSubida(): Promise<void> {
+    if (this.siguiendo) return;
+    this.siguiendo = true;
+    try {
+      while (!this.destruida && this.fotosPendientes() > 0) {
+        await new Promise((r) => setTimeout(r, 2000));
+        if (!this.online) continue;
+        const n = await this.service.fotosPendientes(this.id);
+        if (n < this.fotosPendientes()) await this.cargarFotos(await this.service.detalle(this.id));
+        this.fotosPendientes.set(n);
+      }
+    } catch {
+      /* se verá al volver a entrar */
+    } finally {
+      this.siguiendo = false;
+    }
+  }
+
+  async quitarFoto(id: string): Promise<void> {
+    if (!this.online) {
+      this.toast.error(this.i18n.t('Necesitas conexión para quitar la foto.'));
+      return;
+    }
+    try {
+      await this.service.fotoQuitar(id);
+      this.fotos.update((l) => l.filter((f) => f.id !== id));
+    } catch (e) {
+      this.toast.error(e instanceof Error ? humanizeError(e).mensaje : this.i18n.t('No se pudo quitar la foto.'));
     }
   }
 
@@ -181,21 +223,25 @@ export class ReunionDetallePage {
 
   async tomarFotoPizarra(): Promise<void> {
     const foto = await this.camera.takePhoto();
-    if (foto) this.notaFoto.set(foto);
-  }
-
-  quitarFotoPizarra(): void {
-    this.notaFoto.set(null);
+    if (!foto) return;
+    try {
+      const mias = this.fotos().filter((f) => f.mia).length;
+      await this.service.fotoAgregar({ reunionId: this.id }, foto.blob, mias);
+      this.fotosPendientes.set(await this.service.fotosPendientes(this.id));
+      void this.seguirSubida();
+      this.toast.success(this.online ? this.i18n.t('Foto de pizarra guardada.') : this.i18n.t('Foto guardada. Se enviará al recuperar señal.'));
+    } catch (e) {
+      this.toast.error(e instanceof Error ? this.i18n.t(e.message) : this.i18n.t('No se pudo guardar la foto.'));
+    }
   }
 
   async guardarNota(): Promise<void> {
     if (this.notaGuardando()) return;
     const texto = this.notaTexto().trim();
-    if (!texto && !this.notaFoto()) return;
+    if (!texto) return;
     this.notaGuardando.set(true);
     try {
-      await this.service.notaGuardar(this.id, texto, this.notaFoto()?.blob);
-      this.notaFoto.set(null);
+      await this.service.notaGuardar(this.id, texto);
       this.toast.success(this.online ? this.i18n.t('Nota guardada.') : this.i18n.t('Nota guardada. Se enviará al recuperar señal.'));
     } catch (e) {
       this.toast.error(e instanceof Error ? e.message : this.i18n.t('No se pudo guardar la nota.'));

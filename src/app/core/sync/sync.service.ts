@@ -46,6 +46,8 @@ export type SyncErrorKind =
   | 'desconocido';
 
 /** A server-side rejection that retrying won't fix (e.g. validation). */
+export class AplazarSyncError extends Error {}
+
 export class PermanentSyncError extends Error {
   kind: SyncErrorKind;
   /** BC3 — campo señalado por el servidor (error tipado 22023). */
@@ -910,6 +912,11 @@ export class SyncService {
         await db.mis_registros.delete(op.id);
         await db.outbox.delete(op.id);
       });
+      return;
+    }
+    // EO4 — el servidor todavía no puede recibirlo (RPC sin publicar): espera sin gastar intentos.
+    if (err instanceof AplazarSyncError) {
+      await db.outbox.update(op.id, { estado: 'pending', proximo_intento: Date.now() + 15 * 60_000, error_msg: err.message });
       return;
     }
     const permanent = err instanceof PermanentSyncError;

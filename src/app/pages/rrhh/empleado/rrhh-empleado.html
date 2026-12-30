@@ -22,6 +22,20 @@
         </div>
       </div>
 
+      <!-- Ingreso -->
+      @if (ingreso(); as bloques) {
+        <div class="re-card">
+          <h2 class="re-h2">{{ 'Ingreso' | t }}</h2>
+          <p class="re-cargo">{{ progreso().hechos }} {{ 'de' | t }} {{ progreso().total }}</p>
+          @for (b of bloques; track b.bloque) {
+            <div class="re-datos">
+              <p><strong>{{ b.titulo | t }}</strong></p>
+              @for (i of b.items; track i.id) { <p>{{ i.hecho ? '✓' : '○' }} {{ i.titulo }}</p> }
+            </div>
+          }
+        </div>
+      }
+
       <!-- Asignaciones -->
       <div class="re-asig-head">
         <h2 class="re-h2">{{ 'Asignaciones' | t }}</h2>

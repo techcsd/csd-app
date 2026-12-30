@@ -110,10 +110,18 @@ export function parseAnalisis(raw: unknown): AnalisisReunion {
             responsable_id: x['responsable_id'] ? String(x['responsable_id']) : null,
             fecha: typeof x['fecha'] === 'string' && /^\d{4}-\d{2}-\d{2}/.test(x['fecha'] as string) ? (x['fecha'] as string).slice(0, 10) : null,
             segundo: num(x['segundo']),
+            responsable_estado: x['responsable_estado'] ? String(x['responsable_estado']) : null,
           }
         : null,
     ),
     decisiones: arrStr(a['decisiones']),
+    puntos_por_bloque: lista(a['puntos_por_bloque'], (x) => {
+      const crudo = Array.isArray(x['puntos']) ? (x['puntos'] as unknown[]) : [x['puntos'] ?? x['texto']];
+      const puntos = crudo
+        .map((p) => (typeof p === 'string' ? p : p && typeof p === 'object' ? String((p as Record<string, unknown>)['texto'] ?? '') : ''))
+        .filter((p) => !!p.trim());
+      return puntos.length ? { segundo: num(x['desde_seg'] ?? x['segundo']), titulo: String(x['titulo'] ?? x['tema'] ?? ''), puntos } : null;
+    }),
     riesgos: arrStr(a['riesgos']),
     preguntas_abiertas: arrStr(a['preguntas_abiertas']),
     obra_detectada: a['obra_detectada'] ? String(a['obra_detectada']) : null,

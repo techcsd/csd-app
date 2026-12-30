@@ -17,6 +17,22 @@ export class DeepLinkService {
   private memoria: { ruta: string; en: number } | null = null;
   private static readonly TTL_MS = 15 * 60 * 1000;
 
+  private prioritarios: (() => Promise<string | null>)[] = [];
+
+  /** EO5 — algo en curso (una grabación) que manda sobre el destino guardado al desbloquear. */
+  registrarPrioritario(fn: () => Promise<string | null>): void {
+    this.prioritarios.push(fn);
+  }
+
+  async destinoTrasPin(): Promise<string | null> {
+    const guardado = this.consumir();
+    for (const fn of this.prioritarios) {
+      const r = await fn().catch(() => null);
+      if (r) return r;
+    }
+    return guardado;
+  }
+
   /** Recuerda el destino pendiente (ignora rutas de auth y la raíz). */
   guardar(ruta: string | null | undefined): void {
     if (!ruta || !ruta.startsWith('/') || ruta.startsWith('/auth') || ruta === '/' || ruta === '/home') return;

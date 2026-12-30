@@ -68,6 +68,7 @@ export class GrabarReunionPage implements OnInit, OnDestroy {
   reunionIdExistente = signal<string | null>(null);
 
   recuperables = signal<Recuperable[]>([]);
+  avisoBloqueo = signal(false);
   bateria = signal<number | null>(null);
 
   // Onda de nivel: últimas N muestras.
@@ -94,9 +95,23 @@ export class GrabarReunionPage implements OnInit, OnDestroy {
     this.reunionIdExistente.set(this.route.snapshot.queryParamMap.get('reunion'));
     const [obras, rec] = await Promise.all([this.reuniones.obras().catch(() => []), this.grab.recuperables().catch(() => [])]);
     this.obras.set(obras);
-    this.recuperables.set(rec.map((x) => ({ rec: x.rec, acciones: accionesDeRecuperacion(x.rec, x.nativoActivo) })));
-    // Si el servicio nativo sigue grabando (la app se cerró y se reabrió), se vuelve a la pantalla de grabación.
-    if (this.grab.activa() && this.grab.estado() !== 'idle') this.arrancarVisuales();
+    // EO5 — si el servicio nativo sigue grabando, la pantalla se engancha sola (sin tocar «Continuar»).
+    let pendientes = rec;
+    const vivo = rec.find((x) => x.nativoActivo);
+    if (vivo && !this.grab.enCurso()) {
+      try {
+        await this.grab.continuar(vivo.rec.id);
+        pendientes = rec.filter((x) => x !== vivo);
+      } catch {
+        /* terminó mientras tanto: queda en la lista de recuperables */
+      }
+    }
+    this.recuperables.set(pendientes.map((x) => ({ rec: x.rec, acciones: accionesDeRecuperacion(x.rec, x.nativoActivo) })));
+    if (this.grab.enCurso()) {
+      this.arrancarVisuales();
+      if (this.grab.volvioTrasBloqueo()) this.avisoBloqueo.set(true);
+    }
+    this.grab.volvioTrasBloqueo.set(false);
     void this.leerBateria();
     this.bateriaTimer = setInterval(() => void this.leerBateria(), 30_000);
   }
@@ -168,15 +183,16 @@ export class GrabarReunionPage implements OnInit, OnDestroy {
     const t = { acuerdo: 'Acuerdo', tarea: 'Tarea', pizarra: 'Foto de pizarra' }[tipo];
     this.toast.success(`${this.i18n.t(t)} · ${fmtCrono(this.segundos())}`);
     if (tipo !== 'pizarra') return;
-    const rid = this.activa()?.reunionIdSrv;
-    if (!rid) {
-      this.toast.error(this.i18n.t('Sin señal todavía: la foto de pizarra se podrá guardar cuando haya conexión.'));
-      return;
-    }
+    const a = this.activa();
+    if (!a) return;
     const foto = await this.camera.takePhoto().catch(() => null);
     if (!foto) return;
-    await this.reuniones.notaGuardar(rid, this.i18n.t('Foto de pizarra'), foto.blob);
-    this.toast.success(this.i18n.t('Foto de pizarra guardada.'));
+    try {
+      await this.reuniones.fotoAgregar({ reunionId: a.reunionIdSrv ?? a.reunionIdExistente, grabacionLocalId: a.id }, foto.blob);
+      this.toast.success(this.i18n.t('Foto de pizarra guardada.'));
+    } catch (e) {
+      this.toast.error(e instanceof Error ? this.i18n.t(e.message) : this.i18n.t('No se pudo guardar la foto.'));
+    }
   }
 
   pedirTerminar(): void {

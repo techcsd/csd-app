@@ -43,7 +43,7 @@ export class PinUnlockPage {
     this.session.markUnlocked();
     this.logoReveal.disparar();
     // DS-52 — si un enlace (QR / push) llegó con la app bloqueada, se retoma tras el PIN.
-    const destino = this.deepLink.consumir();
+    const destino = await this.deepLink.destinoTrasPin();
     await this.router.navigateByUrl(destino ?? '/home');
   }
 
