@@ -1,5 +1,13 @@
 # HANDOFF — CSD App
 
+## 30-dic-2026 — 2.88.0 EN PROD (ronda EO)
+
+- **En prod:** `main` (PR #329); APK de CSD App y CSD Chat 2.88.0 publicados, sin mínima forzada. Descarga: `…/app-releases/csd-app-latest.apk` y `csd-chat-latest.apk` (proyecto prod), 200 verificado.
+- **En dev:** 2.88.0.
+- Servidor EO en prod (SGC 1.252.0). OK de Xaviel en `qa/release-2.88.0.md`.
+- **Sin probar en teléfono real:** actualización in-app desde 2.87.11 y grabar, bloquear 1 min y desbloquear (EO5). Tampoco EO3, EO8 ni «retranscribir».
+- La app no usa todavía `reunion_acuerdo_responsable` (escribe el acuerdo directo, como antes).
+
 ## 30-dic-2026 — 2.88.0 ronda EO (app) — rama `feature/eo-ronda-29122026` (worktree `csd-app-eo`), **en dev**
 
 **En dev / En prod:** **En dev:** 2.88.0 (CSD App y CSD Chat). **En prod:** nada (sigue 2.87.11); espera a que SGC publique el servidor EO.
