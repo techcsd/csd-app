@@ -1,10 +1,10 @@
 # HANDOFF — CSD App
 
-## 30-dic-2026 — 2.88.0 ronda EO (app) — rama `feature/eo-ronda-29122026` (worktree `csd-app-eo`), **commit y push hechos, SIN publicar ni mezclar a dev**
+## 30-dic-2026 — 2.88.0 ronda EO (app) — rama `feature/eo-ronda-29122026` (worktree `csd-app-eo`), **en dev**
 
-**En dev / En prod:** **En dev:** nada de 2.88.0 todavía. **En prod:** nada (sigue 2.87.11).
+**En dev / En prod:** **En dev:** 2.88.0 (CSD App y CSD Chat). **En prod:** nada (sigue 2.87.11); espera a que SGC publique el servidor EO.
 - Hecho: EO5 (tras el PIN se vuelve a donde estabas o a la grabación), EO4 (una op del outbox por foto, se ven las propias), EO1 (burbuja «Tu equipo» y mensaje editable), EO2 (Ingreso, solo lectura + «visto»), EO7/EO8/EO10/EO11 (acta). Build y 457 pruebas verdes. Sin probar en navegador ni teléfono. Pendiente de OK visual.
-- **Falta del padre:** el servidor EO existe solo como borrador sin commit en `dev\SGC-eo`; la app se alineó contra él el 30-dic (`sql-para-sgc/2026-12-30-eo-contrato-esperado-por-la-app.md`). Releer el contrato cuando SGC lo publique.
+- **Padre:** servidor EO en dev (30-dic); el SGC publica prod desde su sesión y avisa. La app no sale a prod antes.
 - QA: `qa/release-2.88.0.md`.
 
 ## 29-dic-2026 — 2.87.11 EN PROD (RP-00068, 00069, 00071)
