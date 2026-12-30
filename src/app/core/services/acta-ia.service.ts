@@ -11,6 +11,12 @@ export interface ParticipanteActa {
   nombre: string | null;
 }
 
+export interface GrabacionAudio {
+  id: string;
+  fecha: string;
+  partes: { orden: number; path: string; segundos: number }[];
+}
+
 export interface ReunionActaCtx {
   id: string;
   titulo: string;
@@ -172,30 +178,36 @@ export class ActaIaService {
     return { enEspera: !!(d?.en_espera || d?.ya_en_proceso) };
   }
 
-  /** Último audio de la reunión: URL firmada del trozo que contiene ese segundo + el desplazamiento dentro del trozo. */
-  async audioEn(reunionId: string, segundo: number): Promise<{ url: string; offset: number } | null> {
-    const { data: g } = await this.client
+  /** Grabaciones de la reunión con audio guardado (la más reciente primero). `borradas` = hubo audio y ya no está. */
+  async grabaciones(reunionId: string): Promise<{ grabaciones: GrabacionAudio[]; borradas: boolean }> {
+    const { data, error } = await this.client
       .from('reunion_grabaciones')
-      .select('id, audio_borrado_at')
+      .select('id, audio_borrado_at, created_at')
       .eq('reunion_id', reunionId)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const gr = g as { id: string; audio_borrado_at: string | null } | null;
-    if (!gr || gr.audio_borrado_at) return null;
-    const { data: partes } = await this.client.from('reunion_grabacion_partes').select('orden, path, segundos').eq('grabacion_id', gr.id).order('orden');
-    const lista = (partes ?? []) as { orden: number; path: string; segundos: number }[];
-    let acum = 0;
-    for (let i = 0; i < lista.length; i++) {
-      const p = lista[i];
-      if (segundo < acum + (p.segundos || 0) || i === lista.length - 1) {
-        const s = await this.client.storage.from(BUCKET).createSignedUrl(p.path, 3600);
-        if (s.error || !s.data?.signedUrl) return null;
-        return { url: s.data.signedUrl, offset: Math.max(0, segundo - acum) };
-      }
-      acum += p.segundos || 0;
+      .order('created_at', { ascending: false });
+    if (error) throw new Error(error.message);
+    const filas = (data ?? []) as { id: string; audio_borrado_at: string | null; created_at: string }[];
+    const grabaciones: GrabacionAudio[] = [];
+    for (const g of filas.filter((f) => !f.audio_borrado_at)) {
+      const r = await this.client.from('reunion_grabacion_partes').select('orden, path, segundos').eq('grabacion_id', g.id).order('orden');
+      if (r.error) throw new Error(r.error.message);
+      const partes = (r.data ?? []) as GrabacionAudio['partes'];
+      if (partes.length) grabaciones.push({ id: g.id, fecha: g.created_at, partes });
     }
-    return null;
+    return { grabaciones, borradas: !grabaciones.length && filas.some((f) => !!f.audio_borrado_at) };
+  }
+
+  /** URLs firmadas (6 h: una reunión larga se escucha con pausas) de todos los trozos, en orden. */
+  async audioUrls(paths: string[]): Promise<string[]> {
+    const { data, error } = await this.client.storage.from(BUCKET).createSignedUrls(paths, 6 * 3600);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((d) => d.signedUrl ?? '');
+  }
+
+  async descargarAudio(path: string): Promise<Blob> {
+    const { data, error } = await this.client.storage.from(BUCKET).download(path);
+    if (error || !data) throw new Error(error?.message ?? this.i18n.t('No se pudo descargar el audio.'));
+    return data;
   }
 
   /** «Pregúntale a la reunión»: edge `reunion-preguntar` → { respuesta }. Lanza con el texto simple del servidor si falla. */

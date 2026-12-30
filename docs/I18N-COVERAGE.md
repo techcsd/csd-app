@@ -3,16 +3,16 @@
 Generado por `scripts/i18n-coverage.mjs` (HTML + `.ts`). La unidad es la **pantalla**; el alcance es **toda la app**.
 Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP-12).
 
-- **English: 99.83%** · **Kreyòl: 99.83%** (9468 textos medidos en 319 pantallas)
-- Textos con t(): 9463 · sin t(): 5
-- Pantallas `enforce:true`: 255 de 319
+- **English: 99.83%** · **Kreyòl: 99.83%** (9489 textos medidos en 320 pantallas)
+- Textos con t(): 9484 · sin t(): 5
+- Pantallas `enforce:true`: 255 de 320
 
 | Pantalla | con t() | sin t() | falta en | falta ht | en % | ht % | enforce |
 |---|---:|---:|---:|---:|---:|---:|:--:|
 | (raíz) | 22 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/models | 242 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/practica | 156 | 0 | 0 | 0 | 100% | 100% | ✅ |
-| core/services | 295 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| core/services | 296 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/util | 187 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | core/utils | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/actualizar | 29 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -141,7 +141,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | pages/proyectos/personal/personal-legal | 41 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reportar | 25 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reportar/mis-reportes | 28 | 0 | 0 | 0 | 100% | 100% |  |
-| pages/reuniones/acta-ia | 69 | 0 | 0 | 0 | 100% | 100% |  |
+| pages/reuniones/acta-ia | 67 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/grabar | 37 | 0 | 0 | 0 | 100% | 100% |  |
 | pages/reuniones/reunion-crear | 23 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | pages/reuniones/reunion-detalle | 28 | 0 | 0 | 0 | 100% | 100% | ✅ |
@@ -243,6 +243,7 @@ Un idioma se ofrece sin «beta» solo cuando el número medido llega a 100 % (DP
 | shared/components/permisos-onboarding | 13 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/components/tienda-aviso | 3 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/articulo-picker | 14 | 0 | 0 | 0 | 100% | 100% | ✅ |
+| shared/ui/audio-reunion | 22 | 0 | 0 | 0 | 100% | 100% |  |
 | shared/ui/avatar-editor | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/ayudante-picker | 6 | 0 | 0 | 0 | 100% | 100% | ✅ |
 | shared/ui/celebracion | 9 | 0 | 0 | 0 | 100% | 100% | ✅ |

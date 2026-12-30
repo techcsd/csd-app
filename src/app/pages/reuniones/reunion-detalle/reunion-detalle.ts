@@ -7,6 +7,7 @@ import { LocalNotifications } from '@capacitor/local-notifications';
 import { AVISOS_CHANNEL_ID } from '../../../core/constants/notif';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
 import { VoiceRecorder } from '../../../shared/ui/voice-recorder/voice-recorder';
+import { AudioReunion } from '../../../shared/ui/audio-reunion/audio-reunion';
 import { ReunionesService } from '../../../core/services/reuniones.service';
 import { CompaService } from '../../../core/services/compa.service';
 import { CameraService } from '../../../core/services/camera.service';
@@ -29,7 +30,7 @@ import { I18nService } from '../../../core/i18n/i18n.service';
   selector: 'app-reunion-detalle',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Skeleton, VoiceRecorder, TranslatePipe],
+  imports: [FormsModule, Skeleton, VoiceRecorder, TranslatePipe, AudioReunion],
   templateUrl: './reunion-detalle.html',
   styleUrl: './reunion-detalle.scss',
 })

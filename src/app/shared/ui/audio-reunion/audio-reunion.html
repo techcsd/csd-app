@@ -1,0 +1,48 @@
+@if (grabaciones().length) {
+  <section class="au">
+    <h2 class="au__tit">{{ 'Audio de la reunión' | t }}</h2>
+
+    @if (grabaciones().length > 1) {
+      <select class="field" [ngModel]="elegida()" (ngModelChange)="elegir($event)" [attr.aria-label]="'Grabación' | t">
+        @for (g of grabaciones(); track g.id; let i = $index) {
+          <option [ngValue]="i">{{ 'Grabación' | t }} {{ grabaciones().length - i }} · {{ fmtFecha(g.fecha) }}</option>
+        }
+      </select>
+    }
+
+    <input class="au__barra" type="range" min="0" step="1" [max]="total()" [value]="posicion()" (input)="mover($any($event.target).value)" [attr.aria-label]="'Posición del audio' | t" />
+    <div class="au__tiempos"><span>{{ fmt(posicion()) }}</span><span>{{ fmt(total()) }}</span></div>
+
+    <div class="au__fila">
+      <button type="button" class="au__btn" (click)="saltar(-15)">−15 s</button>
+      <button type="button" class="au__btn au__btn--main" (click)="alternar()">{{ (sonando() ? 'Pausar' : 'Escuchar') | t }}</button>
+      <button type="button" class="au__btn" (click)="saltar(15)">+15 s</button>
+      <button type="button" class="au__btn" (click)="cambiarVelocidad()">{{ velocidad() }}×</button>
+    </div>
+
+    @if (!archivos().length) {
+      <button type="button" class="au__btn" [disabled]="!!preparando()" (click)="preparar()">
+        @if (preparando()) { {{ 'Preparando…' | t }} {{ preparando() }} } @else { {{ 'Compartir o guardar el audio' | t }} }
+      </button>
+    } @else {
+      <div class="au__fila">
+        <button type="button" class="au__btn au__btn--main" (click)="compartir()">{{ 'Compartir' | t }}</button>
+        <button type="button" class="au__btn" (click)="guardar()">{{ 'Guardar' | t }}</button>
+        @if (cabeEnChat()) { <button type="button" class="au__btn" (click)="abrirChats()">{{ 'Enviar a un chat' | t }}</button> }
+      </div>
+      @if (!cabeEnChat()) { <p class="au__hint">{{ 'Pasa de 25 MB: para el chat no cabe, usa «Compartir».' | t }}</p> }
+      @if (chats()) {
+        <input class="field" type="search" [ngModel]="filtro()" (ngModelChange)="filtro.set($event)" [placeholder]="'Buscar chat' | t" />
+        @for (c of chatsFiltrados(); track c.id) {
+          <button type="button" class="au__btn" [disabled]="enviando()" (click)="enviarA(c)">{{ c.nombre || ('Chat' | t) }}</button>
+        } @empty {
+          <p class="au__hint">{{ 'No hay chats.' | t }}</p>
+        }
+      }
+    }
+  </section>
+} @else if (borrado()) {
+  <p class="au__hint">{{ 'El audio ya no está disponible (se borra a los 90 días).' | t }}</p>
+} @else if (sinCargar()) {
+  <p class="au__hint">{{ 'Para escuchar el audio necesitas conexión.' | t }}</p>
+}

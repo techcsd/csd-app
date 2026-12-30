@@ -28,6 +28,8 @@
         <button type="button" class="btn-ghost rd__unirse" (click)="verActaIa(d.reunion.id)">{{ 'Ver acta con IA' | t }}</button>
       }
 
+      <app-audio-reunion [reunionId]="d.reunion.id" [titulo]="d.reunion.titulo" />
+
       @if (d.agenda.length) {
         <div class="rd-card">
           <h2 class="rd-card__tit">{{ 'Agenda' | t }}</h2>

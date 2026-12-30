@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,6 +8,7 @@ import { ToastService } from '../../../core/services/toast.service';
 import { NetworkService } from '../../../core/services/network.service';
 import { UserContextService } from '../../../core/services/user-context.service';
 import { Skeleton } from '../../../shared/ui/skeleton/skeleton';
+import { AudioReunion } from '../../../shared/ui/audio-reunion/audio-reunion';
 import { ActaIaService, ReunionActaCtx } from '../../../core/services/acta-ia.service';
 import { ReunionesService } from '../../../core/services/reuniones.service';
 import { GrabacionReunionService } from '../../../core/services/grabacion-reunion.service';
@@ -35,7 +36,7 @@ const RUTA_BORRADOR: Record<string, string> = {
   selector: 'app-acta-ia',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslatePipe, Skeleton],
+  imports: [FormsModule, TranslatePipe, Skeleton, AudioReunion],
   templateUrl: './acta-ia.html',
   styleUrl: './acta-ia.scss',
 })
@@ -377,33 +378,15 @@ export class ActaIaPage implements OnInit, OnDestroy {
   }
 
   // ── Texto: tocar un renglón reproduce ese momento ─────────────────────────────────────────────────────
-  private audio: HTMLAudioElement | null = null;
-  async reproducir(seg: SegmentoTranscripcion): Promise<void> {
-    const rid = this.reunionId();
-    if (!rid) return;
+  private reproductor = viewChild(AudioReunion);
+  reproducir(seg: SegmentoTranscripcion): void {
     this.seleccionAudio.set(seg.segundo);
-    try {
-      const a = await this.actaSvc.audioEn(rid, seg.segundo);
-      if (!a) {
-        this.toast.error(this.i18n.t('El audio ya no está disponible (se borra a los 90 días).'));
-        return;
-      }
-      this.audio?.pause();
-      const el = new Audio(a.url);
-      el.currentTime = a.offset;
-      el.addEventListener('loadedmetadata', () => {
-        el.currentTime = a.offset;
-      });
-      this.audio = el;
-      await el.play();
-    } catch {
-      this.toast.error(this.i18n.t('No se pudo reproducir el audio.'));
-    }
+    this.reproductor()?.irA(seg.segundo);
   }
   irA(segundo: number): void {
     this.tab.set('texto');
     const t = this.transcripcion().find((x) => x.segundo >= segundo);
-    if (t) void this.reproducir(t);
+    if (t) this.reproducir(t);
   }
 
   // ── Pregúntale a la reunión ───────────────────────────────────────────────────────────────────────────
