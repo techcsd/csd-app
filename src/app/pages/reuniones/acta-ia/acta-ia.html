@@ -5,6 +5,9 @@
   </header>
 
   <div class="screen__body">
+    @if (reunionId(); as rid) {
+      <app-audio-reunion [reunionId]="rid" [titulo]="contexto()?.titulo || local()?.titulo || ''" />
+    }
     @if (loading()) {
       <app-skeleton [rows]="5" />
     } @else {

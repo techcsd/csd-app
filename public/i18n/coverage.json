@@ -1,10 +1,10 @@
 {
   "en": 99.83,
   "ht": 99.83,
-  "literales": 9468,
-  "conT": 9463,
+  "literales": 9489,
+  "conT": 9484,
   "sinT": 5,
-  "pantallas": 319,
+  "pantallas": 320,
   "byScreen": {
     "": {
       "conT": 22,
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 295,
+      "conT": 296,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1127,7 +1127,7 @@
       "ht": 100
     },
     "pages/reuniones/acta-ia": {
-      "conT": 69,
+      "conT": 67,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -2000,6 +2000,14 @@
     },
     "shared/ui/articulo-picker": {
       "conT": 14,
+      "sinT": 0,
+      "faltaEn": 0,
+      "faltaHt": 0,
+      "en": 100,
+      "ht": 100
+    },
+    "shared/ui/audio-reunion": {
+      "conT": 22,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

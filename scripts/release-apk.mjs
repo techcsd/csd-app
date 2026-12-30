@@ -51,13 +51,11 @@ const VERSION_CODE = codeFromVersion(VERSION);
 const MIN_VERSION = '2.26.1';
 const RELEASED_AT = '2026-12-23';
 
-const TITULO = 'Reuniones: la grabación sigue tras el PIN y varias fotos';
+const TITULO = 'Reuniones: escuchar y reenviar el audio';
 const CAMBIOS_CURADOS = [
-  { t: 'arreglo', m: 'Reuniones', d: 'Si el teléfono se bloquea mientras grabas, después del PIN vuelves a la grabación. En general, tras el PIN vuelves a la pantalla donde estabas.' },
-  { t: 'arreglo', m: 'Reuniones', d: 'Puedes tomar varias fotos de pizarra y ver también las tuyas.' },
-  { t: 'nuevo', m: 'Reuniones', d: 'En el acta: punto por punto, decir quién es quién y volver a procesar.' },
-  { t: 'nuevo', m: 'RRHH', d: 'En Mi perfil, «Tu ingreso» muestra lo que te falta entregar y lo que debes marcar como visto.' },
-  { t: 'mejora', m: 'Mi agente', d: 'Puedes escribir el mensaje del recordatorio antes de enviarlo a alguien de tu equipo.' },
+  { t: 'nuevo', m: 'Reuniones', d: 'Escucha el audio de la reunión desde la ficha o el acta: seguido, saltando y a 1×, 1.5× o 2×.' },
+  { t: 'nuevo', m: 'Reuniones', d: 'Comparte el audio por WhatsApp u otra app, guárdalo en el teléfono o envíalo a un chat.' },
+  { t: 'mejora', m: 'Reuniones', d: 'En la transcripción, tocar un renglón mueve el mismo reproductor a ese momento.' },
 ];
 
 const TIPO_POR_COMMIT = { feat: 'nuevo', fix: 'arreglo', perf: 'mejora', refactor: 'mejora', style: 'mejora', sec: 'seguridad', security: 'seguridad' };

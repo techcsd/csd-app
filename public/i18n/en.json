@@ -6948,5 +6948,22 @@
   "¿Quién es quién?": "Who is who?",
   "¿Falta alguien? Búscalo": "Someone missing? Search",
   "Guardar y rehacer el acta": "Save and redo the minutes",
-  "Sugerido": "Suggested"
+  "Sugerido": "Suggested",
+  "Audio de la reunión": "Meeting audio",
+  "Grabación": "Recording",
+  "Posición del audio": "Audio position",
+  "Escuchar": "Play",
+  "Compartir o guardar el audio": "Share or save the audio",
+  "Enviar a un chat": "Send to a chat",
+  "Pasa de 25 MB: para el chat no cabe, usa «Compartir».": "Over 25 MB: too big for chat, use “Share”.",
+  "Buscar chat": "Search chat",
+  "Chat": "Chat",
+  "No hay chats.": "No chats.",
+  "Para escuchar el audio necesitas conexión.": "You need a connection to play the audio.",
+  "No se pudo descargar el audio.": "Couldn't download the audio.",
+  "Audio guardado en Documentos.": "Audio saved to Documents.",
+  "No se pudo guardar el audio. Usa «Compartir».": "Couldn't save the audio. Use “Share”.",
+  "Necesitas conexión para ver tus chats.": "You need a connection to see your chats.",
+  "Audio enviado al chat.": "Audio sent to the chat.",
+  "Se enviará al recuperar señal.": "It will be sent when you're back online."
 }
