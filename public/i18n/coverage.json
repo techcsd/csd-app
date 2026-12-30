@@ -1,8 +1,8 @@
 {
   "en": 99.83,
   "ht": 99.83,
-  "literales": 9432,
-  "conT": 9427,
+  "literales": 9468,
+  "conT": 9463,
   "sinT": 5,
   "pantallas": 319,
   "byScreen": {
@@ -63,7 +63,7 @@
       "ht": 100
     },
     "core/models": {
-      "conT": 238,
+      "conT": 242,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -87,7 +87,7 @@
       "ht": 100
     },
     "core/services": {
-      "conT": 291,
+      "conT": 295,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -855,7 +855,7 @@
       "ht": 100
     },
     "pages/mi-agente": {
-      "conT": 85,
+      "conT": 87,
       "sinT": 1,
       "faltaEn": 7,
       "faltaHt": 7,
@@ -1015,7 +1015,7 @@
       "ht": 100
     },
     "pages/perfil": {
-      "conT": 124,
+      "conT": 128,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1127,7 +1127,7 @@
       "ht": 100
     },
     "pages/reuniones/acta-ia": {
-      "conT": 55,
+      "conT": 69,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1151,7 +1151,7 @@
       "ht": 100
     },
     "pages/reuniones/reunion-detalle": {
-      "conT": 22,
+      "conT": 28,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,
@@ -1175,7 +1175,7 @@
       "ht": 100
     },
     "pages/rrhh/empleado": {
-      "conT": 35,
+      "conT": 37,
       "sinT": 0,
       "faltaEn": 0,
       "faltaHt": 0,

@@ -75,7 +75,7 @@
         </div>
         @if (vista() === 'oficina') {
           @defer {
-            <app-oficina-agente [burbujas]="burbujas()" [nombre]="'Tú' | t" (elegida)="burbujaAbierta.set($event)" />
+            <app-oficina-agente [burbujas]="burbujas()" [nombre]="'Tú' | t" (elegida)="elegirBurbuja($event)" />
           } @placeholder {
             <app-skeleton [rows]="3" />
           }
@@ -310,7 +310,9 @@
           <p class="agt__hint">{{ 'No tiene nada atrasado ni para hoy.' | t }}</p>
         }
         @if (gruposEquipo().length) {
-          <button type="button" class="btn-cta" [disabled]="recordado()" (click)="recordarle()">{{ (recordado() ? 'Ya se lo recordaste hoy' : 'Recordarle') | t }}</button>
+          <label class="field-label">{{ 'Mensaje del recordatorio' | t }}</label>
+          <textarea class="field" rows="3" [value]="mensajeRecordatorio()" (input)="mensajeRecordatorio.set($any($event.target).value)" [disabled]="recordado()"></textarea>
+          <button type="button" class="btn-cta" [disabled]="recordado() || !mensajeRecordatorio().trim()" (click)="recordarle()">{{ (recordado() ? 'Ya se lo recordaste hoy' : 'Recordarle') | t }}</button>
         }
       }
       <button type="button" class="btn-ghost" (click)="escribirle()">{{ 'Escribirle' | t }}</button>

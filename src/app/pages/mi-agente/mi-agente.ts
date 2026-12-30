@@ -98,8 +98,20 @@ export class MiAgentePage implements OnInit {
       { clave: 'entregas', titulo: 'Por entregar', cuantos: this.porEntregar().length - this.atrasadas(), urgente: false },
       { clave: 'recordatorios', titulo: 'Recordatorios', cuantos: this.recordatoriosActivos().length, urgente: false },
       { clave: 'preguntas', titulo: 'Preguntas', cuantos: p.solicitudes.filter((s) => s.estado === 'abierta' && s.direccion === 'entrante').length, urgente: true },
+      // EO1 — solo jefes con gente atrasada.
+      ...(this.equipoAtrasado().length ? [{ clave: 'equipo', titulo: 'Tu equipo', cuantos: this.equipoAtrasado().length, urgente: true }] : []),
     ];
   });
+  private equipoAtrasado = computed(() => this.equipo()?.miembros.filter((m) => m.atrasadas > 0) ?? []);
+  mensajeRecordatorio = signal('');
+
+  elegirBurbuja(clave: string): void {
+    if (clave !== 'equipo') return this.burbujaAbierta.set(clave);
+    const atrasados = this.equipoAtrasado();
+    if (atrasados.length === 1) void this.abrirMiembro(atrasados[0]);
+    else this.setPestana('equipo');
+  }
+
   /** Contenido de la hoja de la burbuja elegida. */
   detalleBurbuja = computed<{ texto: string; ruta: string | null }[]>(() => {
     const p = this.panel();
@@ -184,6 +196,10 @@ export class MiAgentePage implements OnInit {
     if (this.miembro()?.usuario_id !== m.usuario_id) return;
     this.detalleEquipo.set(r);
     if (r.detalle?.recordadoHoy) this.recordado.set(true);
+    const d = r.detalle;
+    const filas: EquipoEntrega[] = d ? (d.atrasadas.length ? d.atrasadas : d.hoy) : [];
+    const lista = [...new Set(filas.map((f) => f.nombre))].join(', ');
+    this.mensajeRecordatorio.set(lista ? `Tienes pendiente: ${lista}. ¿Cuándo lo entregas?` : '');
   }
 
   cerrarMiembro(): void {
@@ -192,13 +208,10 @@ export class MiAgentePage implements OnInit {
 
   async recordarle(): Promise<void> {
     const m = this.miembro();
-    const d = this.detalleEquipo()?.detalle;
-    if (!m || !d || this.recordado()) return;
-    const filas: EquipoEntrega[] = d.atrasadas.length ? d.atrasadas : d.hoy;
-    if (!filas.length) return;
+    const texto = this.mensajeRecordatorio().trim();
+    if (!m || !texto || this.recordado()) return;
     this.recordado.set(true);
-    const lista = [...new Set(filas.map((f) => f.nombre))].join(', ');
-    await this.svc.recordarle(m.usuario_id, `Tienes pendiente: ${lista}. ¿Cuándo lo entregas?`);
+    await this.svc.recordarle(m.usuario_id, texto);
     this.toast.success(this.i18n.t('Listo, le llegará tu recordatorio.'));
   }
 

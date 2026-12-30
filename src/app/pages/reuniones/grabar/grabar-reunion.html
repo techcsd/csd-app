@@ -25,7 +25,7 @@
     @if (!grabando()) {
       <!-- Inicio: datos + consentimiento -->
       @if (bateriaBaja()) { <div class="gr-warn">{{ 'Batería baja. Conecta el teléfono: una reunión larga gasta batería.' | t }}</div> }
-      @if (!nativo) { <div class="gr-note">{{ 'En iPhone deja la pantalla encendida mientras grabas.' | t }}</div> }
+      @if (!nativo) { <div class="gr-note">{{ 'En iPhone, no bloquees la pantalla mientras grabas.' | t }}</div> }
 
       <label class="gr-field">{{ 'Título' | t }}
         <input class="field" type="text" [ngModel]="titulo()" (ngModelChange)="titulo.set($event)" [placeholder]="tituloSugerido()" />
@@ -59,6 +59,7 @@
       </button>
     } @else {
       <!-- Grabando -->
+      @if (avisoBloqueo()) { <div class="gr-note">{{ 'La grabación siguió con el teléfono bloqueado.' | t }}</div> }
       @if (aviso(); as av) { <div class="gr-warn">{{ av | t }}</div> }
       @if (limite() === 'aviso') { <div class="gr-warn">{{ 'Faltan 15 minutos para el límite de 3 horas. Termina pronto o empieza otra grabación.' | t }}</div> }
       @if (bateriaBaja()) { <div class="gr-warn">{{ 'Batería baja. Conecta el teléfono para no perder la grabación.' | t }}</div> }
@@ -89,7 +90,7 @@
         <button type="button" class="gr-btn" (click)="pausaReanuda()">{{ (estado() === 'pausada' ? 'Reanudar' : 'Pausa') | t }}</button>
         <button type="button" class="gr-btn gr-btn--main" [disabled]="terminando()" (click)="pedirTerminar()">{{ (terminando() ? 'Cerrando…' : 'Terminar y crear acta') | t }}</button>
       </div>
-      @if (!nativo) { <p class="gr-note">{{ 'No cierres esta pantalla ni apagues el teléfono: en iPhone la grabación necesita la pantalla encendida.' | t }}</p> }
+      @if (!nativo) { <p class="gr-note">{{ 'En iPhone, no bloquees la pantalla mientras grabas.' | t }}</p> }
     }
   </div>
 

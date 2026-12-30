@@ -33,7 +33,8 @@ export class OficinaAgente {
       { x: 260, y: 70 },
       { x: 60, y: 250 },
       { x: 260, y: 250 },
+      { x: 130, y: 6 }, // EO1 — «Tu equipo»
     ];
-    return this.burbujas().slice(0, 4).map((b, i) => ({ ...b, ...pos[i] }));
+    return this.burbujas().slice(0, 5).map((b, i) => ({ ...b, ...pos[i] }));
   });
 }

@@ -1,5 +1,12 @@
 # HANDOFF — CSD App
 
+## 30-dic-2026 — 2.88.0 ronda EO (app) — rama `feature/eo-ronda-29122026` (worktree `csd-app-eo`), **en dev**
+
+**En dev / En prod:** **En dev:** 2.88.0 (CSD App y CSD Chat). **En prod:** nada (sigue 2.87.11); espera a que SGC publique el servidor EO.
+- Hecho: EO5 (tras el PIN se vuelve a donde estabas o a la grabación), EO4 (una op del outbox por foto, se ven las propias), EO1 (burbuja «Tu equipo» y mensaje editable), EO2 (Ingreso, solo lectura + «visto»), EO7/EO8/EO10/EO11 (acta). Build y 457 pruebas verdes. Sin probar en navegador ni teléfono. Pendiente de OK visual.
+- **Padre:** servidor EO en dev (30-dic); el SGC publica prod desde su sesión y avisa. La app no sale a prod antes.
+- QA: `qa/release-2.88.0.md`.
+
 ## 29-dic-2026 — 2.87.11 EN PROD (RP-00068, 00069, 00071)
 
 - **En prod:** `main` 9fe2f70; APK de CSD App y CSD Chat 2.87.11 publicados, sin mínima forzada. Descarga: `…/app-releases/csd-app-latest.apk` y `csd-chat-latest.apk` (proyecto prod), 200 verificado.
